@@ -329,7 +329,133 @@ SEQUENCE:2
 LAST-MODIFIED:20261021T110000Z
 DTSTART:20270203T233000Z
 DTEND:20270204T024500Z
-SUMMARY:Cereal Bowlers: week 16 (February championship night)
+SUMMARY:Cereal Bowlers: week 16
+LOCATION:Kingstown Bowl\, 6125 Post Road\, North Kingstown\, RI 02852
+DESCRIPTION:Drinks from 6:30 PM\, first ball at 7:15 PM. Standings and stats: https://cerealbowlers.org
+BEGIN:VALARM
+TRIGGER:-PT9H30M
+ACTION:DISPLAY
+DESCRIPTION:Bowling tonight: drinks 6:30 PM\, first ball 7:15 PM at Kingstown Bowl
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT1H
+ACTION:DISPLAY
+DESCRIPTION:Bowling in an hour at Kingstown Bowl
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:league-night-2027-02-10@buggybuilds.org
+DTSTAMP:20261021T110000Z
+SEQUENCE:2
+LAST-MODIFIED:20261021T110000Z
+DTSTART:20270210T233000Z
+DTEND:20270211T024500Z
+SUMMARY:Cereal Bowlers: week 17
+LOCATION:Kingstown Bowl\, 6125 Post Road\, North Kingstown\, RI 02852
+DESCRIPTION:Drinks from 6:30 PM\, first ball at 7:15 PM. Standings and stats: https://cerealbowlers.org
+BEGIN:VALARM
+TRIGGER:-PT9H30M
+ACTION:DISPLAY
+DESCRIPTION:Bowling tonight: drinks 6:30 PM\, first ball 7:15 PM at Kingstown Bowl
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT1H
+ACTION:DISPLAY
+DESCRIPTION:Bowling in an hour at Kingstown Bowl
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:league-night-2027-02-17@buggybuilds.org
+DTSTAMP:20261021T110000Z
+SEQUENCE:2
+LAST-MODIFIED:20261021T110000Z
+DTSTART:20270217T233000Z
+DTEND:20270218T024500Z
+SUMMARY:Cereal Bowlers: week 18
+LOCATION:Kingstown Bowl\, 6125 Post Road\, North Kingstown\, RI 02852
+DESCRIPTION:Drinks from 6:30 PM\, first ball at 7:15 PM. Standings and stats: https://cerealbowlers.org
+BEGIN:VALARM
+TRIGGER:-PT9H30M
+ACTION:DISPLAY
+DESCRIPTION:Bowling tonight: drinks 6:30 PM\, first ball 7:15 PM at Kingstown Bowl
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT1H
+ACTION:DISPLAY
+DESCRIPTION:Bowling in an hour at Kingstown Bowl
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:league-night-2027-02-24@buggybuilds.org
+DTSTAMP:20261021T110000Z
+SEQUENCE:2
+LAST-MODIFIED:20261021T110000Z
+DTSTART:20270224T233000Z
+DTEND:20270225T024500Z
+SUMMARY:Cereal Bowlers: week 19 (February championship night)
+LOCATION:Kingstown Bowl\, 6125 Post Road\, North Kingstown\, RI 02852
+DESCRIPTION:Drinks from 6:30 PM\, first ball at 7:15 PM. Standings and stats: https://cerealbowlers.org
+BEGIN:VALARM
+TRIGGER:-PT9H30M
+ACTION:DISPLAY
+DESCRIPTION:Bowling tonight: drinks 6:30 PM\, first ball 7:15 PM at Kingstown Bowl
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT1H
+ACTION:DISPLAY
+DESCRIPTION:Bowling in an hour at Kingstown Bowl
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:league-night-2027-03-03@buggybuilds.org
+DTSTAMP:20261021T110000Z
+SEQUENCE:2
+LAST-MODIFIED:20261021T110000Z
+DTSTART:20270303T233000Z
+DTEND:20270304T024500Z
+SUMMARY:Cereal Bowlers: week 20
+LOCATION:Kingstown Bowl\, 6125 Post Road\, North Kingstown\, RI 02852
+DESCRIPTION:Drinks from 6:30 PM\, first ball at 7:15 PM. Standings and stats: https://cerealbowlers.org
+BEGIN:VALARM
+TRIGGER:-PT9H30M
+ACTION:DISPLAY
+DESCRIPTION:Bowling tonight: drinks 6:30 PM\, first ball 7:15 PM at Kingstown Bowl
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT1H
+ACTION:DISPLAY
+DESCRIPTION:Bowling in an hour at Kingstown Bowl
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:league-night-2027-03-10@buggybuilds.org
+DTSTAMP:20261021T110000Z
+SEQUENCE:2
+LAST-MODIFIED:20261021T110000Z
+DTSTART:20270310T233000Z
+DTEND:20270311T024500Z
+SUMMARY:Cereal Bowlers: week 21
+LOCATION:Kingstown Bowl\, 6125 Post Road\, North Kingstown\, RI 02852
+DESCRIPTION:Drinks from 6:30 PM\, first ball at 7:15 PM. Standings and stats: https://cerealbowlers.org
+BEGIN:VALARM
+TRIGGER:-PT9H30M
+ACTION:DISPLAY
+DESCRIPTION:Bowling tonight: drinks 6:30 PM\, first ball 7:15 PM at Kingstown Bowl
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT1H
+ACTION:DISPLAY
+DESCRIPTION:Bowling in an hour at Kingstown Bowl
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:league-night-2027-03-17@buggybuilds.org
+DTSTAMP:20261021T110000Z
+SEQUENCE:2
+LAST-MODIFIED:20261021T110000Z
+DTSTART:20270317T223000Z
+DTEND:20270318T014500Z
+SUMMARY:Cereal Bowlers: week 22 (March championship night)
 LOCATION:Kingstown Bowl\, 6125 Post Road\, North Kingstown\, RI 02852
 DESCRIPTION:Drinks from 6:30 PM\, first ball at 7:15 PM. Standings and stats: https://cerealbowlers.org
 BEGIN:VALARM

@@ -593,7 +593,7 @@ export const BADGES = [
   { key: 'wildTurkey', name: 'Wild Turkey', desc: 'Three strikes in the 10th frame', frames: true, icon: 'XXX' },
   { key: 'cleanGame', name: 'Clean Game', desc: 'A game with no open frames', frames: true, icon: '✓' },
   { key: 'dutch200', name: 'Dutch 200', desc: 'Strike, spare, strike, spare… exactly 200', frames: true, icon: 'X/' },
-  { key: 'turkeyBuzzard', name: 'Turkey Buzzard', desc: 'Picked up three splits in a row', frames: true, icon: 'SSS' },
+  { key: 'turkeyBuzzard', name: 'Turkey Buzzard', desc: 'Three spares in a row', frames: true, icon: '///' },
   { key: 'splitHappens', name: 'Split Happens', desc: 'Picked up a split', frames: true, icon: 'S' },
   { key: 'club150', name: '150 Club', desc: 'Bowled a 150 game', icon: '150' },
   { key: 'club200', name: '200 Club', desc: 'Bowled a 200 game', icon: '200' },
@@ -675,7 +675,7 @@ export function achievements(data, nights, champs) {
           const mark = f => f.strike || f.balls[1]?.ch === '/';
           if (g.total === 200 && p.frames.every(mark) && p.frames.every((f, i) => i === 0 || f.strike !== p.frames[i - 1].strike)) give(r.pid, 'dutch200', n.date, 1, G());
           give(r.pid, 'splitHappens', n.date, g.frames.splitsMade, G());
-          { let run = 0, n3 = 0; for (const f of p.frames) { if (f.split && f.balls[1]?.ch === '/') { run++; if (run === 3) n3++; } else run = 0; } give(r.pid, 'turkeyBuzzard', n.date, n3, G('picked up three splits in a row')); }
+          { let run = 0, n3 = 0; for (const f of p.frames) { if (f.spare) { run++; if (run === 3) n3++; } else run = 0; } give(r.pid, 'turkeyBuzzard', n.date, n3, G('three spares in a row')); }
           if (g.frames.gutters >= 3) give(r.pid, 'gutterBunny', n.date, 1, G(`${g.frames.gutters} gutters`));
         }
       });

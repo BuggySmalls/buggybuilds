@@ -619,6 +619,7 @@ export const BADGES = [
   { key: 'milkRun', name: 'Milk Run', desc: 'Five weeks in a row improving your series', icon: '🥛' },
   // hall of shame
   { key: 'soggy', name: 'Soggy Cereal', desc: 'A game under 100', tone: 'shame', icon: '<100' },
+  { key: 'turkeyBuzzard', name: 'Turkey Buzzard', desc: 'Three splits in a row', frames: true, tone: 'shame', icon: 'SSS' },
   { key: 'gutterBunny', name: 'Gutter Bunny', desc: 'Three or more gutter balls in one game', frames: true, tone: 'shame', icon: 'G' },
   { key: 'heartbreaker', name: 'Heartbreaker', desc: 'Lost a game to someone by 1 pin', tone: 'shame', icon: '−1' },
   { key: 'fade', name: 'The Fade', desc: 'Each game worse than the last, down 50+ pins', tone: 'shame', icon: '↘' },
@@ -674,6 +675,7 @@ export function achievements(data, nights, champs) {
           const mark = f => f.strike || f.balls[1]?.ch === '/';
           if (g.total === 200 && p.frames.every(mark) && p.frames.every((f, i) => i === 0 || f.strike !== p.frames[i - 1].strike)) give(r.pid, 'dutch200', n.date, 1, G());
           give(r.pid, 'splitHappens', n.date, g.frames.splitsMade, G());
+          { let run = 0, n3 = 0; for (const f of p.frames) { if (f.split) { run++; if (run === 3) n3++; } else run = 0; } give(r.pid, 'turkeyBuzzard', n.date, n3, G('three splits in a row')); }
           if (g.frames.gutters >= 3) give(r.pid, 'gutterBunny', n.date, 1, G(`${g.frames.gutters} gutters`));
         }
       });

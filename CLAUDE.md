@@ -134,6 +134,7 @@ Nick cleared the old roster: bowlers now make their own profiles on the site. Lo
 - The FAQ page (`pages.faq` in app.js) explains all of this to the league — update it whenever a rule changes.
 - Averages truncate like a league sheet.
 - Seasons (Nick, Nov 30 2026: "we are officially into the next season which is December"): `league.seasons` = "October–November 2026" (Oct 21 – Nov 30) and "December 2026" (starts Wed Dec 2, `end: null` so the schedule/calendar keep running). Season standings, the crown, Top five, rank history and the hero season name all reset with the new season; all-time views keep everything. The Oct/Nov title race (`championship.combine`) is final; December is its own monthly race. When the next season starts, set the current one's `end` and add the new one (start on a Wednesday — `scheduleDates` steps 7 days from `start`).
+- Champion by hand (Nick, Dec 1 2026): `championship.champions["<month key>"] = {pid, by: 'points'|'average', note?}` crowns that bowler instead of the points leader (trophy, Champion badge, reigning champ, MCP). Oct–Nov (`2026-10/11`) went to N8 by season average (138 vs poopbird's 137) — Ryan felt average should decide it. The points table still shows as computed.
 - Nov 25 logged into `events` from the live frames (Nov 30 2026) with the drawn teams; Adam, James, Liam Curran (`curran`) and Chad (`chaddy-daddy`) added to `players[]` as account bowlers.
 
 ## Before every push

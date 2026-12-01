@@ -327,7 +327,10 @@ export function months(data, nights, today) {
       let c = 0;
       return { pid: r.id, pts: mNights.map(n => (c += n.byPid[r.id]?.points || 0)) };
     });
-    return { key, nights: mNights, table, remaining, done, champion: done ? table[0] : null, leader: table[0], race };
+    // Nick can crown a different champion by hand: championship.champions["<key>"] = {pid, by?, note?}
+    const fix = data.league?.championship?.champions?.[key], fixRow = fix && table.find(r => r.id === fix.pid);
+    const champion = done ? (fixRow || table[0]) : null;
+    return { key, nights: mNights, table, remaining, done, champion, champBy: fixRow ? (fix.by || 'points') : 'points', champNote: fixRow ? fix.note || null : null, leader: table[0], race };
   });
 }
 export function championships(data, nights, today) {

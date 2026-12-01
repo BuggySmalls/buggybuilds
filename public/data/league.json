@@ -55,7 +55,14 @@
           "2026-10",
           "2026-11"
         ]
-      ]
+      ],
+      "champions": {
+        "2026-10/11": {
+          "pid": "n8",
+          "by": "average",
+          "note": "Decided by season average (Nick, Dec 1 2026)"
+        }
+      }
     },
     "gamesPerNight": 3,
     "address": "6125 Post Road, North Kingstown, RI 02852",

@@ -764,13 +764,13 @@ pages.player = id => {
 function showcaseHTML(p, earned) {
   const list = (p.showcase || []).map(k => E.BADGES.find(b => b.key === k)).filter(b => b && earned[b.key]?.count).slice(0, 2);
   if (!list.length) return '';
-  return `<div class="showcase">${list.map(b => `<button type="button" class="show-badge ${b.tone === 'shame' ? 'poo' : 'gold'}" data-badge="${esc(p.id)}:${esc(b.key)}" aria-label="${esc(b.name)}, earned ${earned[b.key].count} time${earned[b.key].count === 1 ? '' : 's'}"><span class="sb-hex"><i>${esc(b.icon || '')}</i></span><span class="sb-txt"><b>${esc(b.name)}</b>${earned[b.key].count > 1 ? `<em>×${earned[b.key].count}</em>` : ''}</span></button>`).join('')}</div>`;
+  return `<div class="showcase">${list.map(b => `<button type="button" class="show-badge ${b.tone === 'shame' ? 'poo' : b.silver ? 'silver' : 'gold'}" data-badge="${esc(p.id)}:${esc(b.key)}" aria-label="${esc(b.name)}, earned ${earned[b.key].count} time${earned[b.key].count === 1 ? '' : 's'}"><span class="sb-hex"><i>${esc(b.icon || '')}</i></span><span class="sb-txt"><b>${esc(b.name)}</b>${earned[b.key].count > 1 ? `<em>×${earned[b.key].count}</em>` : ''}</span></button>`).join('')}</div>`;
 }
 function miniBadges(id, max = 7, clickable = false) {
   const earned = S.achievements[id] || {};
   const list = E.BADGES.filter(b => earned[b.key]?.count).sort((a, b) => earned[b.key].count - earned[a.key].count);
   if (!list.length) return '<div class="mini-badges empty-b">No badges yet</div>';
-  const cls = b => b.tone === 'shame' ? 'shame' : b.manual ? 'pick' : b.gold ? 'gold' : 'skill';
+  const cls = b => b.tone === 'shame' ? 'shame' : b.manual ? 'pick' : b.gold ? 'gold' : b.silver ? 'silver' : 'skill';
   return `<div class="mini-badges">${list.slice(0, max).map(b => (clickable ? `<button type="button" class="mini ${cls(b)}" data-badge="${esc(id)}:${esc(b.key)}" aria-label="${esc(b.name)}, earned ${earned[b.key].count} time${earned[b.key].count === 1 ? '' : 's'}">` : `<span class="mini ${cls(b)}" title="${esc(b.name)} ×${earned[b.key].count}">`) + `<i>${esc(b.icon || '')}</i><b>${earned[b.key].count}</b>` + (clickable ? '</button>' : '</span>')).join('')}${list.length > max ? (clickable ? `<button type="button" class="mini more" data-all-badges aria-label="See all badges">+${list.length - max}</button>` : `<span class="mini more">+${list.length - max}</span>`) : ''}</div>`;
 }
 function badgeGroups(earned, pid) {
@@ -784,7 +784,7 @@ function badgeGroups(earned, pid) {
 }
 function badgeHTML(b, got, pid) {
   const n = got?.count || 0;
-  const cls = b.tone === 'shame' ? 'shame' : b.manual ? 'pick' : b.gold ? 'gold' : 'skill';
+  const cls = b.tone === 'shame' ? 'shame' : b.manual ? 'pick' : b.gold ? 'gold' : b.silver ? 'silver' : 'skill';
   const when = got?.last ? (E.isPeriodKey(got.last) ? E.monthName(got.last, true) : fmtDate(got.last)) : '';
   const tag = pid ? 'button' : 'div';
   return `<${tag} ${pid ? `type="button" data-badge="${esc(pid)}:${esc(b.key)}"` : `title="${esc(b.desc)}"`} class="badge ${cls}${n ? '' : ' locked'}">
@@ -797,7 +797,7 @@ function badgeWhen(d) { return !d ? '' : E.isPeriodKey(d) ? E.monthName(d) : fmt
 function openBadge(pid, key) {
   const b = E.BADGES.find(x => x.key === key), p = S.players[pid]; if (!b || !p) return;
   const got = (S.achievements[pid] || {})[key];
-  const cls = b.tone === 'shame' ? 'shame' : b.manual ? 'pick' : b.gold ? 'gold' : 'skill';
+  const cls = b.tone === 'shame' ? 'shame' : b.manual ? 'pick' : b.gold ? 'gold' : b.silver ? 'silver' : 'skill';
   const log = [...(got?.log || [])].sort((x, y) => (y.date || '').localeCompare(x.date || '') || (y.game || 0) - (x.game || 0));
   const night = d => d && d.length === 10 && S.nights.some(n => n.date === d);
   const rows = log.map(e => {

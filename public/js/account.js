@@ -286,7 +286,7 @@ function showcasePicker(S, pr) {
   const list = BADGES.filter(b => earned[b.key]?.count);
   const on = new Set((pr.showcase || []).filter(k => earned[k]?.count));
   return `<div class="field"><span>Show off up to 2 badges next to your name</span>${list.length
-    ? `<div class="seg badge-pick" role="group" id="showSeg">${list.map(b => `<button type="button" data-show="${b.key}" class="${b.tone === 'shame' ? 'poo' : 'gold'}" aria-pressed="${on.has(b.key)}"><i>${C.esc(b.icon || '')}</i> ${C.esc(b.name)}</button>`).join('')}</div>`
+    ? `<div class="seg badge-pick" role="group" id="showSeg">${list.map(b => `<button type="button" data-show="${b.key}" class="${b.tone === 'shame' ? 'poo' : b.silver ? 'silver' : 'gold'}" aria-pressed="${on.has(b.key)}"><i>${C.esc(b.icon || '')}</i> ${C.esc(b.name)}</button>`).join('')}</div>`
     : '<p class="small muted">Earn a badge and you can show it off here.</p>'}</div>`;
 }
 function afterMe() {

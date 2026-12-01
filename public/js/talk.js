@@ -252,7 +252,7 @@ function badgeItems() {
   } catch (e) { console.error(e); }
   return out.sort((a, b) => b.date.localeCompare(a.date) || (b.game || 0) - (a.game || 0));
 }
-const bfCls = b => b.tone === 'shame' ? 'shame' : b.manual ? 'pick' : b.gold ? 'gold' : 'skill';
+const bfCls = b => b.tone === 'shame' ? 'shame' : b.manual ? 'pick' : b.gold ? 'gold' : b.silver ? 'silver' : 'skill';
 function badgeRow(x) {
   const { esc, avatar, P, fmtDate } = C, cls = bfCls;
   return `<button type="button" class="bf-item ${cls(x.b)}" data-badge="${esc(x.pid)}:${esc(x.b.key)}">

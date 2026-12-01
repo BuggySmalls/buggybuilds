@@ -615,6 +615,7 @@ export const BADGES = [
   { key: 'rivalry', name: 'Rivalry Dominator', desc: 'Won 10+ games against one bowler, 75% or more of them', icon: 'VS' },
   // league
   { key: 'firstChamp', name: 'Champion', desc: 'Won a monthly championship', icon: '★', gold: true },
+  { key: 'mostPoints', name: 'Most Points', desc: 'Most points in a title race the champion won another way', icon: 'PTS', silver: true },
   { key: 'threeChamp', name: 'Dynasty', desc: 'Every three monthly championships', icon: '★★★', gold: true },
   { key: 'improved', name: 'Most Improved', desc: 'Won a weekly Most Improved award', icon: '↑' },
   // Cereal Bowlers originals
@@ -714,6 +715,7 @@ export function achievements(data, nights, champs) {
     for (const [id, ms] of Object.entries(champs.counts)) {
       ms.forEach((m, i) => { give(id, 'firstChamp', m, 1, { detail: 'Monthly champion' }); if ((i + 1) % 3 === 0) give(id, 'threeChamp', m, 1, { detail: `Title #${i + 1}` }); });
     }
+    for (const m of champs.months.filter(m => m.done && m.champion && m.table[0] && m.table[0].id !== m.champion.id)) give(m.table[0].id, 'mostPoints', m.key, 1, { detail: `${m.table[0].points} points in ${monthName(m.key)}` });
     for (const m of champs.months.filter(m => m.done)) for (const r of m.table) if (r.nights === m.nights.length && m.nights.length >= 3) give(r.id, 'completeBreakfast', m.key, 1, { detail: `Bowled all ${m.nights.length} nights` });
   }
   // hand-given badges (only ones marked manual in BADGES)

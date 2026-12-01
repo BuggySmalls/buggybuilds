@@ -65,11 +65,19 @@ const AV_COLORS = ['#B83A3A', '#3C6FB8', '#2E8A64', '#8A55B8', '#B87A2E', '#2E8A
 const colorOf = p => p.color || avColor(p.id);
 function avColor(id) { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV_COLORS[h % AV_COLORS.length]; }
 function initials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase(); }
-// League leader's crown (Nick, Oct 28 2026): whoever is #1 in the season standings wears it on every avatar.
+// Avatar headwear (Nick, Dec 1 2026): gold crown 👑 = highest season average (3+ games),
+// silver top hat = most season points. Both → the crown sits on top of the hat.
 const leaderId = () => memo('leaderId', () => { const t = seasonTable()[0]; return t && t.points > 0 ? t.id : null; });
+const avgLeaderId = () => memo('avgLeaderId', () => { const t = seasonTable().filter(r => r.games >= 3).sort((a, b) => b.avgExact - a.avgExact)[0]; return t ? t.id : null; });
+const TOP_HAT = '<svg class="tophat" viewBox="0 0 40 36" aria-hidden="true"><defs><linearGradient id="thS" x1="0" x2="1"><stop offset="0" stop-color="#8E97AC"/><stop offset=".45" stop-color="#F4F6FB"/><stop offset="1" stop-color="#7F889D"/></linearGradient></defs><rect x="10" y="2" width="20" height="26" rx="2" fill="url(#thS)" stroke="#111" stroke-width="2"/><rect x="10" y="20" width="20" height="5" fill="#2B2F3D"/><ellipse cx="20" cy="29" rx="18" ry="5" fill="url(#thS)" stroke="#111" stroke-width="2"/></svg>';
 function avatar(p, size = 36) {
   const a = avatarPlain(p, size);
-  return p.id && p.id === leaderId() ? `<span class="crowned" style="--av:${size}px" title="League leader">${a}<span class="crown" aria-hidden="true">👑</span></span>` : a;
+  if (!p.id) return a;
+  const crown = p.id === avgLeaderId(), hat = p.id === leaderId();
+  if (!crown && !hat) return a;
+  const title = crown && hat ? 'Highest average + most points' : crown ? 'Highest average' : 'Most points';
+  const wear = hat ? `<span class="hat${crown ? ' both' : ''}" aria-hidden="true">${TOP_HAT}${crown ? '<span class="crown">👑</span>' : ''}</span>` : '<span class="crown" aria-hidden="true">👑</span>';
+  return `<span class="crowned" style="--av:${size}px" title="${title}">${a}${wear}</span>`;
 }
 function avatarPlain(p, size = 36) {
   const st = `--av:${size}px;--av-fs:${Math.round(size * .42)}px;--av-bg:${colorOf(p)}`;
@@ -1032,6 +1040,7 @@ pages.faq = () => {
     qa('What do wins and losses mean?', `<p>Every game, you play everyone else who bowled that game. Beat someone and it's a win, lose to them and it's a loss, same score is a tie. Game 1 is compared with game 1, game 2 with game 2, and so on.</p><p>With ${S.active.length || 16} bowlers, that's up to ${opp} matchups a game and ${opp * 3} a night. Win % counts ties as half a win. A <b>winning night</b> means more wins than losses that night. Wins and losses are always scratch, with no handicap.</p>`),
     qa('How do league points work?', `<p>Each week everyone is ranked by series, and points go by finishing place:</p><p class="faq-points">${cfg.points.map((p, i) => `<span><b>${E.ordinal(i + 1)}</b>${p}</span>`).join('')}<span><b>${E.ordinal(cfg.points.length + 1)}+</b>${cfg.minimum}</span></p><p>Everyone who bowls gets at least ${cfg.minimum} point. If two people tie, they split the points for the places they share. Two bowlers tied for 2nd each get ${(cfg.points[1] + cfg.points[2]) / 2}.</p>`),
     qa('How does the monthly championship work?', `<p>Your points from every night in a calendar month add up. Most points after the last ${esc(L.weekday)} of the month wins the title and a trophy on the site. Ties are broken by game wins that month, then total pins. Points start from zero each month.</p>${(cfg.combine || []).length ? `<p>${cfg.combine.map(g => `<b>${esc(E.monthName(`${g[0]}/${g.at(-1).slice(5)}`))}</b> is one title race`).join('; ')}, since the season starts late in October.</p>` : ''}`),
+    qa('What do the crown and top hat mean?', `<p>Two bragging rights show on your picture everywhere on the site, for the current season. The <b>gold crown 👑</b> goes to the <b>highest average</b> (3+ games). The <b>silver top hat 🎩</b> goes to whoever has the <b>most points</b>. Have both and you wear the crown on top of the hat.</p>`),
     qa(hFrom ? `Is the first month scratch or handicap?` : `Is it scratch or handicap?`, hFrom ? `<p>${esc(firstMonth)} is <b>scratch</b>: weekly finishes and points go by actual pins. Starting in <b>${esc(hFrom)}</b>, weekly finishes and championship points go by <b>handicap series</b>. By then everyone has an average, so the handicap is fair.</p>` : `<p><b>Scratch.</b> Weekly finishes, championship points and standings all go by actual pins, with no handicap. Handicap is only used to keep team scores even on team nights.</p>`),
   ])}
   ${sec('Handicap', [

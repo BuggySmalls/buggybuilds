@@ -186,7 +186,7 @@ function bowlerOptions(placeholder) {
 function postForm(compact = false) {
   if (!C.S.me) return C.S.apiDown ? '' : `<p class="small muted"><a href="#/login">Sign in</a> to chit chat.</p>`;
   return `<form class="talk-form" data-post>
-    <textarea class="txt" name="msg" maxlength="200" rows="${compact ? 2 : 3}" placeholder="Talk your sh*t… (paste a GIF or picture too)"></textarea>
+    <textarea class="txt" name="msg" maxlength="1000" rows="${compact ? 2 : 3}" placeholder="Talk your sh*t… (paste a GIF or picture too)"></textarea>
     <div class="att-prev" hidden><img alt=""><button type="button" class="att-x" data-att-x aria-label="Remove picture">×</button></div>
     <input class="txt att-gif" name="gif" type="url" inputmode="url" placeholder="Paste a Giphy or Tenor link" hidden>
     <div class="talk-row att-row"><label class="btn att-btn">📷 Photo / GIF<input type="file" name="file" accept="image/*" hidden></label><button type="button" class="btn att-btn" data-gif-link>GIF link</button></div>

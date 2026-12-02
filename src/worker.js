@@ -545,7 +545,7 @@ export class Accounts extends DurableObject {
         const raw = path === '/post-media';
         const body = raw ? { msg: url.searchParams.get('msg') || '', to: url.searchParams.get('to') || '' } : await request.json();
         const { to } = body;
-        let m = clean(body.msg, 200), media = null, buf = null, mime = null;
+        let m = clean(body.msg, 1000), media = null, buf = null, mime = null;
         if (raw) {
           buf = new Uint8Array(await request.arrayBuffer());
           if (!buf.length) return fail(400, 'Pick a picture first.');

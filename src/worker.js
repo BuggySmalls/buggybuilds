@@ -896,7 +896,8 @@ export class Accounts extends DurableObject {
   }
   // Guests with no account (teamNights[date].guests = [pid, …], each a players[] entry in league.json) join that
   // night's queue, team draw and lane draw as if they'd said Yes (Nick, Nov 25 2026).
-  nightGuests(L, date) { const g = L.teamNights?.[date]?.guests; return Array.isArray(g) ? g.filter(x => typeof x === 'string') : []; }
+  // Any night, team night or not: nightGuests["<date>"] = [pid, …] (Nick, Dec 2 2026).
+  nightGuests(L, date) { const g = [...(L.teamNights?.[date]?.guests || []), ...(L.nightGuests?.[date] || [])]; return [...new Set(g.filter(x => typeof x === 'string'))]; }
   withGuests(L, date, pool) { return [...new Set([...pool, ...this.nightGuests(L, date)])]; }
   // teamNights[date].avgs keys can be a pid, an account username, a display/scoresheet name, an alias or a first name.
   drawAvgs(L, date, pool) {
@@ -1091,8 +1092,9 @@ export class Accounts extends DurableObject {
       a[r.going ? 'yes' : 'no'].push({ pid: pidOf[r.ukey], at: r.at });
       if (me && r.ukey === me.ukey) a.mine = !!r.going;
     }
-    for (const date of Object.keys(L.teamNights || {})) for (const pid of this.nightGuests(L, date)) {
-      const a = attendance[date] ??= { lockAt: this.drawAt(L, date), drawAt: this.drawAt(L, date), yes: [], no: [], mine: null };
+    for (const date of new Set([...Object.keys(L.teamNights || {}), ...Object.keys(L.nightGuests || {})])) for (const pid of this.nightGuests(L, date)) {
+      const tn = !!L.teamNights?.[date];
+      const a = attendance[date] ??= { lockAt: tn ? this.drawAt(L, date) : this.lockAt(L, date), drawAt: tn ? this.drawAt(L, date) : null, yes: [], no: [], mine: null };
       if (!a.yes.some(y => y.pid === pid)) a.yes.push({ pid, at: 0, guest: true });
     }
     const teams = Object.fromEntries(this.sql.exec('SELECT date, teams, at FROM teamdraws').toArray().map(r => [r.date, { teams: this.swapTeams(L, r.date, JSON.parse(r.teams)), at: r.at }]));

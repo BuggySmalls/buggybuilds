@@ -1621,6 +1621,30 @@
       "lane": 0,
       "score": 95,
       "frames": "71 72 9- 8- S62 71 9/ 9- 9- 8-"
+    },
+    {
+      "date": "2026-12-02",
+      "pid": "curran",
+      "game": 3,
+      "lane": 0,
+      "score": 149,
+      "frames": "X S8- S8- 7/ X 9- 63 X 7/ 9/9"
+    },
+    {
+      "date": "2026-12-02",
+      "pid": "fontes",
+      "game": 3,
+      "lane": 0,
+      "score": 91,
+      "frames": "5/ 9- 9- 53 9- -/ -/ 15 9- 1-"
+    },
+    {
+      "date": "2026-12-02",
+      "pid": "natehasboobs",
+      "game": 3,
+      "lane": 0,
+      "score": 132,
+      "frames": "9- X 71 8/ S8- 52 9/ 71 8/ X9-"
     }
   ]
 }

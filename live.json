@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-26T03:14:17Z",
+  "fetchedAt": "2026-12-03T00:11:14Z",
   "live": [],
   "teams": {
     "2026-10-28": {
@@ -263,6 +263,44 @@
         }
       ],
       "at": 1795651505109
+    },
+    "2026-12-02": {
+      "lanes": [
+        {
+          "lane": 1,
+          "pids": [
+            "sydney",
+            "tony",
+            "liam"
+          ]
+        },
+        {
+          "lane": 2,
+          "pids": [
+            "poopbird",
+            "natehasboobs",
+            "kate",
+            "n8"
+          ]
+        },
+        {
+          "lane": 3,
+          "pids": [
+            "fontes",
+            "buggy",
+            "deedra"
+          ]
+        },
+        {
+          "lane": 4,
+          "pids": [
+            "kayleigh",
+            "curran",
+            "way-2-butch"
+          ]
+        }
+      ],
+      "at": 1796256305042
     }
   },
   "bets": [
@@ -419,7 +457,7 @@
       "status": "accepted",
       "at": 1794428812232,
       "answeredAt": 1794441671574,
-      "paidAt": null,
+      "paidAt": 1796153052468,
       "gotAt": null
     },
     {

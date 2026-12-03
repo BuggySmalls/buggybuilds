@@ -1,6 +1,20 @@
 {
-  "fetchedAt": "2026-11-26T03:14:17Z",
-  "poll": null,
+  "fetchedAt": "2026-12-03T00:11:14Z",
+  "poll": {
+    "id": "champ-scoring-2026-11",
+    "voters": 2,
+    "counts": {
+      "handicap": {
+        "scratch": 1,
+        "handicap": 1
+      },
+      "method": {
+        "h2h": 2
+      }
+    },
+    "texts": {},
+    "mine": null
+  },
   "attendance": {
     "2026-10-28": {
       "lockAt": 1793228700000,
@@ -271,6 +285,72 @@
           "at": 1795453355296
         }
       ],
+      "mine": null
+    },
+    "2026-12-02": {
+      "lockAt": 1796256900000,
+      "drawAt": null,
+      "yes": [
+        {
+          "pid": "curran",
+          "at": 1795667750809
+        },
+        {
+          "pid": "buggy",
+          "at": 1795700445627
+        },
+        {
+          "pid": "poopbird",
+          "at": 1795918893166
+        },
+        {
+          "pid": "deedra",
+          "at": 1796005722204
+        },
+        {
+          "pid": "natehasboobs",
+          "at": 1796077900303
+        },
+        {
+          "pid": "tony",
+          "at": 1796087585619
+        },
+        {
+          "pid": "kayleigh",
+          "at": 1796216033244
+        },
+        {
+          "pid": "n8",
+          "at": 1796235416981
+        },
+        {
+          "pid": "fontes",
+          "at": 1796241178367
+        },
+        {
+          "pid": "way-2-butch",
+          "at": 1796252478926
+        },
+        {
+          "pid": "kate",
+          "at": 1796254456361
+        },
+        {
+          "pid": "liam",
+          "at": 1796255893770
+        },
+        {
+          "pid": "sydney",
+          "at": 0,
+          "guest": true
+        },
+        {
+          "pid": "timmy",
+          "at": 0,
+          "guest": true
+        }
+      ],
+      "no": [],
       "mine": null
     }
   }

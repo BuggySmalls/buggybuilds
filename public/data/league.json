@@ -1739,6 +1739,35 @@
       "lane": 0,
       "score": 96,
       "frames": "-3 8/ 9/ S8- 81 36 9- 34 51 35"
+    },
+    {
+      "date": "2026-12-02",
+      "pid": "way-2-butch",
+      "game": 3,
+      "lane": 0,
+      "score": 126,
+      "frames": "-7 9- X 1/ 72 71 53 X 72 X7/"
+    },
+    {
+      "date": "2026-12-02",
+      "pid": "timmy",
+      "game": 3,
+      "lane": 0,
+      "score": 98
+    },
+    {
+      "date": "2026-12-02",
+      "pid": "kayleigh",
+      "game": 3,
+      "lane": 0,
+      "score": 94
+    },
+    {
+      "date": "2026-12-02",
+      "pid": "sydney",
+      "game": 3,
+      "lane": 0,
+      "score": 107
     }
   ]
 }

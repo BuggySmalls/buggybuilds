@@ -1541,6 +1541,38 @@
       "lane": 0,
       "score": 63,
       "frames": "8- -- 6- S81 42 -8 3- 53 -6 -9"
+    },
+    {
+      "date": "2026-12-02",
+      "pid": "poopbird",
+      "game": 1,
+      "lane": 0,
+      "score": 114,
+      "frames": "X 9/ 72 53 62 X 8- 9- 8- 9-"
+    },
+    {
+      "date": "2026-12-02",
+      "pid": "deedra",
+      "game": 1,
+      "lane": 0,
+      "score": 140,
+      "frames": "X S81 S6- 6- X 9/ 8/ X 3/ S6-"
+    },
+    {
+      "date": "2026-12-02",
+      "pid": "tony",
+      "game": 1,
+      "lane": 0,
+      "score": 149,
+      "frames": "72 6- X X X 61 X 1/ -/ 7-"
+    },
+    {
+      "date": "2026-12-02",
+      "pid": "kate",
+      "game": 1,
+      "lane": 0,
+      "score": 79,
+      "frames": "9- -8 36 8- 71 X 4- 3- 43 72"
     }
   ]
 }

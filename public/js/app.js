@@ -603,6 +603,8 @@ pages.standings = () => {
   const view = wkNight ? 'pick' : (q().view || 'season');
   // Live standings (Nick, Oct 28 2026): tonight's typed-in scores count as if the night ended now
   const ld = liveDate(), L = !wkNight && ld && liveQ !== '0' ? liveCalc(ld) : null;
+  // After midnight following the night (Nick, Dec 3 2026): the live board drops below the standings table
+  const liveLate = !!ld && S.todayISO > ld;
   const { nights, label } = wkNight
     ? (cum ? { nights: S.seasonNights.filter(n => n.idx <= wkNight.idx), label: `Running total through week ${wkN}, ${fmtDate(wkNight.date)}` } : { nights: [wkNight], label: `Week ${wkN}, ${fmtDate(wkNight.date)}` })
     : standingsFor(view, L);
@@ -629,7 +631,7 @@ pages.standings = () => {
   const views = [['week', 'This week'], ['month', 'This month'], ['season', 'Season'], ['all', 'All-time']];
   return `
   <div><div class="title-row"><h1 class="page-title">Standings</h1><a class="btn small upload-btn" href="#/scores">📷 Upload scores</a></div><p class="page-intro">${esc(label)}. Points come from where you finish each night on scratch series. Wins and losses count every game against every other bowler that night. Tap any column to sort. <a href="#/faq">How scoring works</a></p></div>
-  ${liveNow()}
+  ${liveLate ? '' : liveNow()}
   ${ld && !wkNight ? `<div class="live-note">${L ? `${liveDone(ld, L) ? `<b>All scores in</b> These standings include tonight’s final scores, unofficial until the night is logged.` : `<b>● Live</b> These standings include tonight’s unofficial scores, as if the night ended now.`} <a href="#/standings?view=${view}&live=0">Show before tonight</a>` : `Showing standings before tonight. <a href="#/standings?view=${view}">Show live</a>`}</div>` : ''}
   <div class="controls"><div class="seg" role="group" aria-label="Period">${views.map(([k, t]) => `<button data-q="view=${k}&wk=&cum=&fr=" aria-pressed="${view === k || (wkNight && k === 'week')}">${t}</button>`).join('')}</div>
     ${(view === 'week' || wkNight) && S.nights.length ? `<label class="field">Week<select data-qsel="wk">${S.nights.map((x, i) => `<option value="${i + 1}" ${(wkNight || S.nights.at(-1)) === x ? 'selected' : ''}>Week ${i + 1} · ${fmtDate(x.date)}</option>`).join('')}</select></label>` : ''}
@@ -640,6 +642,7 @@ pages.standings = () => {
     ${rows.map((r, i) => `<tr class="${i < 3 && r.games ? `top3 p${i + 1}` : ''}"><td class="l">${r.games ? `<div class="rk">${medal(i + 1)}${showMove ? rankMove(placeBefore[r.id], i + 1) : ''}</div>` : '<span class="rank">–</span>'}</td><td class="l sticky">${who(r.id, { size: 30, nick: false })}</td>${cols.map(([k]) => `<td>${cell(r, k)}</td>`).join('')}</tr>`).join('')}
     </tbody></table></div>` : empty('Nothing bowled in this period yet', 'Check back after the next league night.')}
   </section>`}
+  ${liveLate ? liveNow() : ''}
   ${!hasFrames && rows.some(r => r.games) ? '<p class="small muted">Strike and spare percentages appear once frame-by-frame scores are logged.</p>' : ''}
   ${S.data.league.format !== 'individual' ? '<p class="small muted">Team standings switch on when teams are set up.</p>' : ''}
   ${resultsList()}`;

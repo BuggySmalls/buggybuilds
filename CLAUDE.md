@@ -138,6 +138,10 @@ Nick cleared the old roster: bowlers now make their own profiles on the site. Lo
 - Champion by hand (Nick, Dec 1 2026): `championship.champions["<month key>"] = {pid, by: 'points'|'average', note?}` crowns that bowler instead of the points leader (trophy, Champion badge, reigning champ, MCP). Oct–Nov (`2026-10/11`) went to N8 by season average (138 vs poopbird's 137) — Ryan felt average should decide it. The points table still shows as computed. Most Points (Nick, Dec 1 2026): silver badge (`silver: true` in BADGES, styled silver everywhere incl. showcase) to the points leader of a finished title race when the title went to someone else — Ryan for Oct–Nov (106 pts).
 - Nov 25 logged into `events` from the live frames (Nov 30 2026) with the drawn teams; Adam, James, Liam Curran (`curran`) and Chad (`chaddy-daddy`) added to `players[]` as account bowlers.
 
+## Open items (update this list as things change)
+- Dec 2 2026 (December week 1) is only in `liveAdd`, not `events` yet. Log it from the printouts when Nick sends them (then clear liveAdd for that date). Frames missing (totals only): Kayleigh G2+G3, Sydney G2+G3, Timmy G3. Timmy G2 frames 5-6 were reconstructed (7 1, 2 5) with Nick's OK. Lane numbers for Dec 2 unknown (logged as lane 0).
+- Poll `champ-scoring-2026-11` is still open; December title race runs on current rules (scratch, points by weekly finish) until Nick decides.
+
 ## Before every push
 ```
 node scripts/validate.mjs && node scripts/test.mjs

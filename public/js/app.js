@@ -454,8 +454,8 @@ pages.home = () => {
   </section>
   `;
   return `
-  ${homePoll()}
   ${heroHTML}
+  ${homePoll()}
   ${homeGoalBoard()}
   ${homeTeamBoard()}
   ${homeLaneBoard()}

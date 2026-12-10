@@ -2004,19 +2004,35 @@
     },
     {
       "date": "2026-12-09",
-      "pid": "fontes",
-      "game": 3,
-      "lane": 0,
-      "score": 154,
-      "ok": false
-    },
-    {
-      "date": "2026-12-09",
       "pid": "bigmoney",
       "game": 3,
       "lane": 0,
       "score": 132,
       "frames": "X 7/ 8- 81 X S8- 8- X 7/ 61"
+    },
+    {
+      "date": "2026-12-09",
+      "pid": "buggy",
+      "game": 3,
+      "lane": 5,
+      "score": 124,
+      "frames": "54 X 8- X 8- 9- 6/ 8- X 9-"
+    },
+    {
+      "date": "2026-12-09",
+      "pid": "james",
+      "game": 3,
+      "lane": 5,
+      "score": 70,
+      "frames": "7- 7- 1- X 9- 45 4- -- 16 61"
+    },
+    {
+      "date": "2026-12-09",
+      "pid": "fontes",
+      "game": 3,
+      "lane": 5,
+      "score": 154,
+      "frames": "-/ X X 71 X 7/ 54 X 81 S81"
     }
   ]
 }

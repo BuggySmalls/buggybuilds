@@ -1873,6 +1873,86 @@
       "lane": 0,
       "score": 87,
       "frames": "1/ 7/ -1 7- 7- X 16 7- 43 7-"
+    },
+    {
+      "date": "2026-12-09",
+      "pid": "curran",
+      "game": 2,
+      "lane": 0,
+      "score": 169,
+      "frames": "9- X S8/ S8- 9- 71 X X X 9/8"
+    },
+    {
+      "date": "2026-12-09",
+      "pid": "liam",
+      "game": 2,
+      "lane": 0,
+      "score": 92,
+      "frames": "72 S81 -9 -3 9/ -- 8/ X 7- 53"
+    },
+    {
+      "date": "2026-12-09",
+      "pid": "n8",
+      "game": 2,
+      "lane": 0,
+      "score": 126,
+      "frames": "-7 6/ 62 7/ 72 9- 9/ 4/ X 62"
+    },
+    {
+      "date": "2026-12-09",
+      "pid": "curran",
+      "game": 3,
+      "lane": 0,
+      "score": 132,
+      "frames": "9/ 2/ 62 7- 8/ 35 X 81 7/ X9/"
+    },
+    {
+      "date": "2026-12-09",
+      "pid": "liam",
+      "game": 3,
+      "lane": 0,
+      "score": 103,
+      "frames": "7- 35 -- 8/ 9- 41 -7 7/ X 9-"
+    },
+    {
+      "date": "2026-12-09",
+      "pid": "n8",
+      "game": 3,
+      "lane": 0,
+      "score": 98,
+      "frames": "-8 9/ 7- 3- 7/ -- 72 9/ S7- X9/"
+    },
+    {
+      "date": "2026-12-09",
+      "pid": "kate",
+      "game": 2,
+      "lane": 0,
+      "score": 108,
+      "frames": "9- 63 7/ X 53 8- 9- 81 9- 63"
+    },
+    {
+      "date": "2026-12-09",
+      "pid": "deedra",
+      "game": 2,
+      "lane": 0,
+      "score": 84,
+      "frames": "9- 72 7- 7- 8- 9- 9- -9 72 S8-"
+    },
+    {
+      "date": "2026-12-09",
+      "pid": "sydney",
+      "game": 2,
+      "lane": 0,
+      "score": 58,
+      "frames": "6/ 1- -- 44 S7- 7- 14 S8/ -- 63"
+    },
+    {
+      "date": "2026-12-09",
+      "pid": "timmy",
+      "game": 2,
+      "lane": 0,
+      "score": 56,
+      "frames": "9- 9- 6- 13 X -- 18 -- S8- 1-"
     }
   ]
 }

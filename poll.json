@@ -1,14 +1,15 @@
 {
-  "fetchedAt": "2026-12-03T03:10:27Z",
+  "fetchedAt": "2026-12-10T00:10:56Z",
   "poll": {
     "id": "champ-scoring-2026-11",
-    "voters": 2,
+    "voters": 3,
     "counts": {
       "handicap": {
-        "scratch": 1,
+        "scratch": 2,
         "handicap": 1
       },
       "method": {
+        "average": 1,
         "h2h": 2
       }
     },
@@ -351,6 +352,59 @@
         }
       ],
       "no": [],
+      "mine": null
+    },
+    "2026-12-09": {
+      "lockAt": 1796861700000,
+      "drawAt": null,
+      "yes": [
+        {
+          "pid": "buggy",
+          "at": 1796302215031
+        },
+        {
+          "pid": "curran",
+          "at": 1796649723943
+        },
+        {
+          "pid": "deedra",
+          "at": 1796729044500
+        },
+        {
+          "pid": "james",
+          "at": 1796829867060
+        },
+        {
+          "pid": "kate",
+          "at": 1796837351258
+        },
+        {
+          "pid": "n8",
+          "at": 1796853223722
+        },
+        {
+          "pid": "fontes",
+          "at": 1796853905408
+        },
+        {
+          "pid": "timmy",
+          "at": 1796855542699
+        },
+        {
+          "pid": "sydney",
+          "at": 1796860703011
+        },
+        {
+          "pid": "liam",
+          "at": 1796861052045
+        }
+      ],
+      "no": [
+        {
+          "pid": "poopbird",
+          "at": 1796831606118
+        }
+      ],
       "mine": null
     }
   }

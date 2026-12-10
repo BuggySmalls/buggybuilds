@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-03T03:10:27Z",
+  "fetchedAt": "2026-12-10T00:10:56Z",
   "live": [],
   "teams": {
     "2026-10-28": {
@@ -301,6 +301,41 @@
         }
       ],
       "at": 1796256305042
+    },
+    "2026-12-09": {
+      "lanes": [
+        {
+          "lane": 1,
+          "pids": [
+            "curran",
+            "timmy"
+          ]
+        },
+        {
+          "lane": 2,
+          "pids": [
+            "sydney",
+            "liam"
+          ]
+        },
+        {
+          "lane": 3,
+          "pids": [
+            "kate",
+            "n8",
+            "buggy"
+          ]
+        },
+        {
+          "lane": 4,
+          "pids": [
+            "fontes",
+            "james",
+            "deedra"
+          ]
+        }
+      ],
+      "at": 1796861105004
     }
   },
   "bets": [

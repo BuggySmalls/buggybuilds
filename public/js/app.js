@@ -11,7 +11,7 @@ import { installIdeas, renderIdeas } from './ideas.js';
 import { installReact } from './react.js';
 import { installShowtime } from './showtime.js';
 import { installTeamDraw } from './teamdraw.js';
-import { installCliques, profileCliques, badgeCliques } from './cliques.js';
+import { installCliques, profileCliques, badgeCliques, allCliques } from './cliques.js';
 import { installArcade, arcadeButton } from './arcade.js';
 import { installSheets, homeSheets, sheetThumbs, liveNow, liveDate, liveCalc, liveDone } from './sheets.js';
 
@@ -422,6 +422,37 @@ function cakeArt(name) {
   </svg>`;
 }
 
+// Home page (Nick, Dec 16 2026; replaced the long page with the big hero): your card → tonight strip (countdown + Are you bowling?)
+// → anything live → six boxes → "Around the league" sections that open with a tap. What you've opened survives the 45s refresh.
+const BOX_ICONS = {
+  bars: '<path d="M4 20V10h4v10zM10 20V4h4v16zM16 20v-7h4v7z"/>', cam: '<path fill-rule="evenodd" d="M8 5l2-2h4l2 2h5v15H3V5zM12 8a4.5 4.5 0 100 9 4.5 4.5 0 000-9z"/>',
+  cash: '<path fill-rule="evenodd" d="M2 6h20v12H2zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/>', check: '<path d="M9.5 18.5L3 12l2.5-2.5 4 4 9-9L21 7z"/>',
+  chat: '<path d="M4 4h16v13H10l-5 4v-4H4z"/>', lock: '<path fill-rule="evenodd" d="M7 10V7a5 5 0 0110 0v3h2v11H5V10zM9.5 10h5V7a2.5 2.5 0 00-5 0z"/>',
+};
+const homeOpen = () => (S.homeOpen ??= new Set(innerWidth > 900 ? ['stand', 'res'] : ['stand']));
+document.addEventListener('toggle', e => { const d = e.target; if (d.dataset?.fold && d.isConnected) homeOpen()[d.open ? 'add' : 'delete'](d.dataset.fold); }, true);
+const fold = (k, title, sub, body) => body && body.trim() ? `<details class="fold" data-fold="${k}"${homeOpen().has(k) ? ' open' : ''}><summary><span><b>${title}</b><em>${sub}</em></span></summary><div class="fold-body">${body}</div></details>` : '';
+const homeBox = (href, icon, title, sub, color) => `<a class="hbox" href="${href}" style="--c:${color}"><svg viewBox="0 0 24 24" aria-hidden="true">${BOX_ICONS[icon]}</svg><b>${title}</b><span>${sub}</span></a>`;
+function meCard(table) {
+  const L = S.data.league, id = S.me?.playerId, p = id && S.players[id];
+  if (!p) return `<section class="me-card"><div class="me-top"><div><h1>${esc(L.name)}</h1><p>${esc(L.weekday)} nights at ${esc(L.venue)}, ${esc(L.town)}</p></div></div>${S.apiDown ? '' : '<div class="me-in"><a class="btn primary" href="#/login">Sign in</a><a class="btn" href="#/join">Make my profile</a></div>'}</section>`;
+  const i = table.findIndex(r => r.id === id), r = table[i], on = !!r?.games;
+  const line = (() => {
+    if (!on) return 'No games yet this season';
+    const gap = (a, b) => { const d = Math.round((a - b) * 10) / 10; return `${d} point${d === 1 ? '' : 's'}`; }, next = table[1];
+    if (i === 0) return !next?.games ? 'Leading the league' : next.points === r.points ? `Tied on points with ${esc(P(next.id).name)}` : `${gap(r.points, next.points)} ahead of ${esc(P(next.id).name)}`;
+    const up = table[i - 1]; return up.points === r.points ? `Tied on points with ${esc(P(up.id).name)}` : `${gap(up.points, r.points)} behind ${esc(P(up.id).name)} for ${E.ordinal(i)}`;
+  })();
+  const cell = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  return `<a class="me-card" href="#/player/${esc(id)}"><div class="me-top">${avatar(p, 58)}<div><h1>${esc(p.name)}</h1><p>${line}</p></div></div>
+    <div class="me-nums">${cell(on ? E.ordinal(i + 1) : '–', 'Season rank')}${cell(on ? r.points : 0, 'Points')}${cell(on ? r.avg : '–', 'Average')}</div></a>`;
+}
+function miniCount(next) {
+  if (!next) return ''; if (next.live) return 'LIVE NOW';
+  const s = Math.max(0, Math.floor((next.start - Date.now()) / 1000)), z = n => String(n).padStart(2, '0'), d = Math.floor(s / 86400);
+  if (d) return `${d}d ${Math.floor(s / 3600) % 24}h`;
+  return `${z(Math.floor(s / 3600) % 24)}:${z(Math.floor(s / 60) % 60)}:${z(s % 60)}`;
+}
 pages.home = () => {
   const L = S.data.league;
   const next = E.nextNight(S.data, new Date());
@@ -441,27 +472,29 @@ pages.home = () => {
   const movers = table.map((r, i) => ({ id: r.id, now: i + 1, was: prevRank[r.id] })).filter(m => m.was).map(m => ({ ...m, d: m.was - m.now })).filter(m => m.d).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 4);
 
   const banners = (S.data.announcements || []).filter(a => a.banner).sort((a, b) => b.date.localeCompare(a.date));
-  // The hero is always the first thing on the home page; only the attendance bar sits above it (Nick, Nov 25 2026).
-  const heroHTML = `
-  <section class="hero">
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <span class="hero-season">★ ${esc(S.season?.name || '')} ★ ${S.active.length} bowlers ★</span>
-        <h1 class="shade">${esc(L.name)}</h1>
-        <p class="where">${esc(L.weekday)} nights at ${esc(L.venue)}, ${esc(L.town)}</p>
-        ${next && next.date === S.todayISO ? `<div class="rumble" role="note"><span class="rumble-tag">★ Game day ★</span><b>LET’S GET READY TO <span class="rumble-word">RUMBOOOWWWWWWWLLLLL!</span></b></div>` : ''}
-        <div class="hero-art" aria-hidden="true">${pinsArt()}<span class="burst">STRIKE!</span></div>
-      </div>
-      <div class="hero-side"><div class="crt"><div class="board" id="countdown">${countdownHTML(next)}</div></div><a class="btn primary" href="webcal://cerealbowlers.org/calendar.ics">★ Add league nights to my calendar</a>${arcadeButton()}</div>
-    </div>
-  </section>
-  `;
+
+  const me = S.me?.playerId, g = S.games;
+  const strip = next ? `<section class="tonight"><div class="tn-top"><div><h2>${next.date === S.todayISO ? 'Tonight' : esc(fmtDate(next.date, { weekday: 'short', month: 'short', day: 'numeric' }))}, ${fmtTime(L.startTime).replace(/ [AP]M/, '')}</h2><p>${esc(L.venue)} · Drinks ${fmtTime(L.socialTime).replace(/ [AP]M/, '')}${E.isTeamNight(S.data, next.date) ? ' · <b>Team night</b>' : ''}</p></div><b class="tn-clock" id="countdown">${miniCount(next)}</b></div><div id="homeAttend" hidden></div></section>` : `<section class="tonight"><div class="tn-top"><h2>Season complete</h2></div></section>`;
+  const poll = S.data.poll, voted = !!g?.poll?.mine, closed = poll?.open === false;
+  const pollStrip = poll?.id ? `<a class="poll-strip" href="#/poll"><b>${closed ? 'Poll closed' : voted ? 'You voted' : 'Vote now'}</b><span>${esc(poll.title || 'League poll')}</span><i>${voted || closed ? 'Results' : ''} ›</i></a>` : '';
+  const bets = (g?.bets || []).filter(b => b.date === next?.date && b.status !== 'declined'), forMe = bets.filter(b => b.status === 'open' && b.to === me).length;
+  const picked = Object.keys(g?.picks?.[next?.date]?.mine || {}).length, myRank = me ? table.findIndex(r => r.id === me && r.games) + 1 : 0;
+  const inCliques = me ? allCliques().filter(c => c.mine).length : 0, latest = (g?.posts || [])[0], mw = matches()[0];
+  const boxes = `<nav class="hboxes" aria-label="Shortcuts">
+    ${homeBox('#/standings', 'bars', 'Standings', myRank ? `You’re ${E.ordinal(myRank)}` : leader?.games ? `${esc(P(leader.id).name)} leads` : 'Season table', 'var(--maple)')}
+    ${homeBox('#/scores', 'cam', 'Add scores', 'Snap the screen', 'var(--cyan)')}
+    ${homeBox('#/talk?betcha', 'cash', 'Betchas', forMe ? `${forMe} waiting on you` : bets.length ? `${bets.length} on the board` : 'Bet someone', 'var(--lime)')}
+    ${homeBox('#/pickem', 'check', 'Pick’em', next?.live ? 'Picks are locked' : picked ? 'Your picks are in' : 'No picks yet', '#FF6FB5')}
+    ${homeBox('#/talk?chat', 'chat', 'Chit Chat', latest ? `Last up: ${esc(P(latest.from).name)}` : 'Say something', '#fff')}
+    ${homeBox('#/cliques', 'lock', 'Cliques', inCliques ? `You’re in ${inCliques}` : 'Are you in?', '#FF9D5C')}</nav>`;
+  const motw = (() => { const ld = liveDate(), Lv = ld && liveFor(ld); return (Lv && motwBox(ld)) || (last ? motwBox(last.date) : ''); })();
   return `
-  ${heroHTML}
-  ${homePoll()}
+  <div class="home-top">${meCard(table)}${strip}</div>
+  ${pollStrip}
   ${homeGoalBoard()}
   ${homeTeamBoard()}
   ${homeLaneBoard()}
+  ${homeSheets()}
   ${birthdayBanners()}
   ${(() => { const cd = challengeDate(); return cd ? challengeBox(cd) : ''; })()}
   ${banners.map(a => `<section class="celebrate" role="note">
@@ -470,79 +503,64 @@ pages.home = () => {
     <div class="celebrate-copy"><h2>${esc(a.title)}</h2><p>${esc(a.body)}</p></div>
     <span class="confetti" aria-hidden="true">🎉</span>
   </section>`).join('')}
+
+  ${boxes}
   ${homeGoalBoard('below')}
   ${homeTeamBoard('below')}
-  ${homeAttend()}
-  ${S.games && next && !next.live ? (() => { const n = Object.values(S.games.picks[next.date]?.counts?.top || {}).reduce((a, b) => a + b, 0); const mine = S.games.picks[next.date]?.mine || {}; return `<a class="pk-promo" href="#/pickem"><b>Pick’em</b><span>${S.me ? (Object.keys(mine).length ? 'Your picks are in. Change them until first ball.' : 'You haven’t made your picks yet.') : 'Call the top and bottom series before first ball.'}${n ? ` ${n} ${n === 1 ? 'person has' : 'people have'} picked.` : ''}</span><i>→</i></a>`; })() : ''}
-  <div class="home-live">${homeBets()}${homeTalk()}</div>
-  ${homeSheets()}
-
-
+  <h2 class="home-h">Around the league</h2>
+  <div class="folds">
+  ${fold('teams', 'Tonight’s rosters', 'Both teams, averages and handicaps', homeAttend())}
+  ${fold('stand', 'Standings', leader?.games ? `${esc(P(leader.id).name)} leads with ${leader.points}` : 'Starts after week 1', `
+        ${table.length ? `<div class="list">${table.slice(0, 5).map((r, i) => `<div class="list-row"><div class="rk">${medal(i + 1)}${S.seasonNights.length > 1 ? rankMove(rankBefore(S.seasonNights.length - 1)[r.id], i + 1) : ''}</div><div class="grow">${who(r.id, { size: 32 })}</div><span class="muted small">${r.avg} avg</span><span class="val">${r.points}</span></div>`).join('')}</div>` : empty('No standings yet')}
+    <div class="controls"><a class="btn" href="#/standings">Full standings</a></div>
+`)}
+  ${race ? fold('race', `${esc(E.monthName(race.key).split(' ').slice(0, -1).join(' '))} title race`, race.remaining ? `${race.remaining} night${race.remaining > 1 ? 's' : ''} left` : 'Final', `
+        ${raceChart(race)}
+        <p class="small muted">${race.remaining ? `${race.remaining} night${race.remaining > 1 ? 's' : ''} left this month.` : 'Final standings for the month.'}</p>
+<div class="controls"><a class="btn" href="#/championships">Championship page</a></div>
   <section class="kpis">
     <a class="kpi" href="#/standings"><span class="lbl">League leader</span>${leader ? `<span class="v">${leader.points} pts</span><span class="who">${pl(leader.id)}</span>` : '<span class="v">—</span><span class="who muted">After week 1</span>'}</a>
     ${lastChamp ? `<a class="kpi" href="#/championships"><span class="lbl">Reigning monthly champ</span><span class="v">${esc(E.monthName(lastChamp.key, true).split(' ')[0])}</span><span class="who">${pl(lastChamp.champion.id)}</span></a>` : ''}
     ${race?.leader && leader && race.leader.id === leader.id && race.leader.points === leader.points ? '' : `<a class="kpi" href="#/championships"><span class="lbl">${race ? esc(E.monthName(race.key).split(' ').slice(0, -1).join(' ')) + ' race leader' : 'Month race'}</span>${race?.leader ? `<span class="v">${race.leader.points} pts</span><span class="who">${pl(race.leader.id)}</span>` : '<span class="v">—</span><span class="who muted">Starts opening night</span>'}</a>`}
     <a class="kpi" href="#/stats"><span class="lbl">Top average</span>${(() => { const t = [...table].filter(r => r.games >= 3).sort((a, b) => b.avgExact - a.avgExact)[0]; return t ? `<span class="v">${t.avg}</span><span class="who">${pl(t.id)}</span>` : '<span class="v">—</span><span class="who muted">After week 1</span>'; })()}</a>
   </section>
-
-  <section class="panel"><div class="panel-head"><h2>Matches to watch${next ? ` · ${fmtDate(next.date, { weekday: 'short', month: 'short', day: 'numeric' })}` : ''}</h2><a href="#/rivalries">All rivalries</a></div>${matchCards(matches())}</section>
-  ${(() => { const ld = liveDate(); const L = ld && liveFor(ld); const tonight = L && motwBox(ld); return tonight || (last ? motwBox(last.date) : ''); })()}
-
-  <div class="grid g-side">
-    <div class="grid" style="align-content:start">
-      ${last ? `
-      <section class="panel edge">
-        <div class="panel-head"><h2>Week ${weekNo(last)} results</h2><a href="#/night/${last.date}">Full results for ${fmtDate(last.date)}</a></div>
+`) : ''}
+  ${last ? fold('res', `Week ${weekNo(last)} results`, `${esc(P(last.rows[0].pid).name)} won with ${last.rows[0].series}`, `
         <p class="muted">${esc(recap(lastIdx))}</p>
         <div class="controls">${recapButton(lastIdx)}</div>
         ${resultsGrid(last, 6)}
-      </section>` : `<section class="panel">${empty('Opening night is ' + fmtDate(next?.date || L.seasons?.at(-1)?.start, { month: 'long', day: 'numeric' }), 'Results, standings and awards fill in here the morning after.')}</section>`}
 
-      <section class="panel">
-        <div class="panel-head"><h2>Top five</h2><a href="#/standings">Full standings</a></div>
-        ${table.length ? `<div class="list">${table.slice(0, 5).map((r, i) => `<div class="list-row"><div class="rk">${medal(i + 1)}${S.seasonNights.length > 1 ? rankMove(rankBefore(S.seasonNights.length - 1)[r.id], i + 1) : ''}</div><div class="grow">${who(r.id, { size: 32 })}</div><span class="muted small">${r.avg} avg</span><span class="val">${r.points}</span></div>`).join('')}</div>` : empty('No standings yet')}
-      </section>
-
-      ${race ? `<section class="panel">
-        <div class="panel-head"><h2>${esc(E.monthName(race.key))} championship race</h2><a href="#/championships">Championship page</a></div>
-        ${raceChart(race)}
-        <p class="small muted">${race.remaining ? `${race.remaining} night${race.remaining > 1 ? 's' : ''} left this month.` : 'Final standings for the month.'}</p>
-      </section>` : ''}
-    </div>
-
-    <div class="grid" style="align-content:start">
-      <section class="panel fact-card"><div class="panel-head"><h2>Did you know?</h2><button type="button" class="linkish small" data-fact>Another one</button></div><p class="fact" id="fact">${esc(S.fact)}</p></section>
-      ${homeCallouts()}
+        <div class="controls"><a class="btn" href="#/night/${last.date}">Full results for ${fmtDate(last.date)}</a></div>`) : ''}
+  ${fold('match', 'Matches to watch', mw ? `${esc(P(mw.a).name)} vs ${esc(P(mw.b).name)} is match of the week` : 'Set before each night', `${matchCards(matches())}<div class="controls"><a class="btn" href="#/rivalries">All rivalries</a></div>${motw}`)}
+  ${fold('chat', 'Chit Chat', latest ? `${esc(P(latest.from).name)}: ${esc(latest.msg ? (latest.msg.length > 46 ? latest.msg.slice(0, 45).trimEnd() + '…' : latest.msg) : 'sent a picture')}` : 'Talk, badges and betchas', homeTalk())}
+  ${fold('bets', 'Betchas and call-outs', bets.length ? `${bets.length} betcha${bets.length === 1 ? '' : 's'} for ${esc(fmtDate(next.date))}` : 'Put something on it', homeBets() + homeCallouts())}
+  ${fold('awards', 'Awards', botw ? `Bowler of the week: ${esc(P(botw.winner.pid).name)}` : 'After week 1', `
       ${botw ? `<section class="panel">
         <div class="panel-head"><h2>Bowler of the week</h2></div>
         <div style="display:flex;gap:14px;align-items:center">${avatar(P(botw.winner.pid), 64)}<div><h3 style="font-size:28px">${pl(botw.winner.pid)}</h3><p class="muted">${linkNames(botw.winner.why)}</p></div></div>
         <div class="awards">${aw.filter(a => a.key !== 'botw').slice(0, 4).map(awardHTML).join('')}</div>
         <a class="btn" href="#/night/${last.date}">All of week ${weekNo(last)}'s awards</a>
       </section>` : ''}
-
       ${movers.length ? `<section class="panel"><div class="panel-head"><h2>Biggest movers</h2></div><div class="list">
         ${movers.map(m => `<div class="list-row"><div class="grow">${who(m.id, { size: 28 })}</div><span class="move ${m.d > 0 ? 'up' : 'down'}">${Math.abs(m.d)}</span><span class="muted small">now ${E.ordinal(m.now)}</span></div>`).join('')}
       </div></section>` : ''}
-
+      ${broken.length ? `<section class="panel"><div class="panel-head"><h2>Records broken</h2><a href="#/records">Record book</a></div><div class="rec-list">
+        ${broken.map(r => `<div class="rec stack"><div><div class="t">${esc(r.title)}</div><div class="d">${r.kind === 'shame' ? 'Hall of Shame' : 'Hall of Fame'}</div></div>${who(r.holder, { size: 26 })}<div class="v">${esc(r.value)}</div></div>`).join('')}
+      </div></section>` : ''}`)}
+  ${fold('news', 'League news', esc((headlines(1)[0] || (S.data.announcements || [])[0] || { title: 'What’s going on' }).title), `
+        <div class="news">
+          ${(S.data.announcements || []).slice().sort((a, b) => b.date.localeCompare(a.date)).map(a => `<article><h3>${linkNames(a.title)}</h3><p>${linkNames(a.body)}</p><div class="d">${fmtDate(a.date, { month: 'long', day: 'numeric' })}</div></article>`).join('')}
+          ${headlines(4).map(h => `<article><h3><a href="${h.href}" style="text-decoration:none">${linkNames(h.title)}</a></h3>${h.body ? `<p>${linkNames(h.body)}</p>` : ''}<div class="d">${fmtDate(h.date, { month: 'long', day: 'numeric' })}</div></article>`).join('')}
+        </div>
       ${feat && !matches().some(m => (m.a === feat.a && m.b === feat.b) || (m.a === feat.b && m.b === feat.a)) ? `<section class="panel"><div class="panel-head"><h2>Featured rivalry</h2><a href="#/rivalries?a=${feat.a}&b=${feat.b}">Head to head</a></div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
           <div style="text-align:center;min-width:0">${avatar(P(feat.a), 52)}<div class="small" style="margin-top:4px">${pl(feat.a)}</div></div>
           <div style="text-align:center"><div class="vs-record" style="font-size:44px">${feat.h.w}–${feat.h.l}${feat.h.t ? '–' + feat.h.t : ''}</div><div class="small muted">${feat.h.games} games</div></div>
           <div style="text-align:center;min-width:0">${avatar(P(feat.b), 52)}<div class="small" style="margin-top:4px">${pl(feat.b)}</div></div>
         </div></section>` : ''}
-
-      ${broken.length ? `<section class="panel"><div class="panel-head"><h2>Records broken</h2><a href="#/records">Record book</a></div><div class="rec-list">
-        ${broken.map(r => `<div class="rec stack"><div><div class="t">${esc(r.title)}</div><div class="d">${r.kind === 'shame' ? 'Hall of Shame' : 'Hall of Fame'}</div></div>${who(r.holder, { size: 26 })}<div class="v">${esc(r.value)}</div></div>`).join('')}
-      </div></section>` : ''}
-
-      <section class="panel"><div class="panel-head"><h2>League news</h2></div>
-        <div class="news">
-          ${(S.data.announcements || []).slice().sort((a, b) => b.date.localeCompare(a.date)).map(a => `<article><h3>${linkNames(a.title)}</h3><p>${linkNames(a.body)}</p><div class="d">${fmtDate(a.date, { month: 'long', day: 'numeric' })}</div></article>`).join('')}
-          ${headlines(4).map(h => `<article><h3><a href="${h.href}" style="text-decoration:none">${linkNames(h.title)}</a></h3>${h.body ? `<p>${linkNames(h.body)}</p>` : ''}<div class="d">${fmtDate(h.date, { month: 'long', day: 'numeric' })}</div></article>`).join('')}
-        </div>
-      </section>
-    </div>
+      <section class="panel fact-card"><div class="panel-head"><h2>Did you know?</h2><button type="button" class="linkish small" data-fact>Another one</button></div><p class="fact" id="fact">${esc(S.fact)}</p></section>`)}
   </div>
+  <div class="controls home-more"><a class="btn" href="webcal://cerealbowlers.org/calendar.ics">Add league nights to my calendar</a>${arcadeButton()}</div>
   ${(S.data.photos || []).length ? `<section class="panel"><div class="panel-head"><h2>From the lanes</h2></div><div class="gallery">${S.data.photos.slice(-8).reverse().map(ph => `<figure><img src="${esc(ph.src)}" alt="${esc(ph.caption || '')}" loading="lazy"><figcaption>${esc(ph.caption || '')}${ph.date ? ` · ${fmtDate(ph.date)}` : ''}</figcaption></figure>`).join('')}</div></section>` : ''}
   `;
 };
@@ -1064,8 +1082,8 @@ pages.faq = () => {
     qa('Where do strike and spare stats come from?', `<p>The photo of the scoring screen. When frames are logged, the site tracks strikes, spares, strike % and spare conversion %, gutter balls, splits, open frames and strike streaks. Games logged with just a total don't count toward those stats. Nothing is estimated.</p>`),
     qa('How are the matches to watch picked?', `<p>Before each night the site scores every possible pairing. It looks at how close their head-to-head record is, how close their averages are, whether they're next to each other in the standings, whether both are in the monthly title race, revenge after a blowout, and win streaks. The top pairing is the Match of the Week, and each match lists the reasons it was picked. Nick can pick them by hand instead.</p>`),
     qa('How do I confirm I’m bowling?', `<p>Every week a bar at the top of the site asks if you’re in for the next Wednesday. Sign in and tap <b>Yes</b> or <b>No</b>. Yes puts you on that night’s lineup (and the team queue on a team night), and Nick gets a heads-up either way. You can change your answer until first ball.</p>`),
-    qa('How are lanes picked?', `<p>Every week, at ${fmtTime(S.data.league.teamDrawTime || S.data.league.startTime || '19:15')}, the site splits everyone who confirmed into lanes at random, as evenly as it can, and picks the bowling order on each lane. On team nights every lane gets a mix of teams. The lanes show on the home page, right under the big league banner.</p>`),
-    qa('How does team night work?', `<p>Team night is <b>every other week</b>. You bowl your normal individual night like always, and you’re also on a team. Everyone who confirms goes in the queue. At first ball the site lines everyone up, counts off 1s and 2s, and you find out if you’re <b>Team Red</b> or <b>Team Blue</b>. It looks like luck, but the teams are evened out first so both have about the same average (bowlers with no league games yet count at the league average), and couples stay together when it’s still fair. The team scoreboard sits on the home page, right under the big league banner, and updates live as scores come in. Each game, a team’s score is everyone’s handicap game added up (scratch plus handicap). If a team has fewer bowlers than the biggest team, it gets a blind for each empty spot, worth that team’s own average that game, so 3 vs 4 is fair. Teams are tracked on two separate stats: <b>team wins</b> (the higher team score each game gets the win, so 3 wins a night) and <b>total points</b> (every handicap pin the team knocks down all night).</p>`),
+    qa('How are lanes picked?', `<p>Every week, at ${fmtTime(S.data.league.teamDrawTime || S.data.league.startTime || '19:15')}, the site splits everyone who confirmed into lanes at random, as evenly as it can, and picks the bowling order on each lane. On team nights every lane gets a mix of teams. The lanes show on the home page, near the top.</p>`),
+    qa('How does team night work?', `<p>Team night is <b>every other week</b>. You bowl your normal individual night like always, and you’re also on a team. Everyone who confirms goes in the queue. At first ball the site lines everyone up, counts off 1s and 2s, and you find out if you’re <b>Team Red</b> or <b>Team Blue</b>. It looks like luck, but the teams are evened out first so both have about the same average (bowlers with no league games yet count at the league average), and couples stay together when it’s still fair. The team scoreboard sits on the home page, near the top, and updates live as scores come in. Each game, a team’s score is everyone’s handicap game added up (scratch plus handicap). If a team has fewer bowlers than the biggest team, it gets a blind for each empty spot, worth that team’s own average that game, so 3 vs 4 is fair. Teams are tracked on two separate stats: <b>team wins</b> (the higher team score each game gets the win, so 3 wins a night) and <b>total points</b> (every handicap pin the team knocks down all night).</p>`),
     qa('How does the purse work?', `<p>${S.data.league.purse?.betchasOnly ? 'Right now the only money on the purse is Betchas: put a dollar amount in one, win it, and once you tap “Got paid” it goes on your winnings. There’s no nightly buy-in or payout until the league decides on one.' : S.data.league.purse ? `Everyone who bowls puts in $${S.data.league.purse.buyIn} a night. The pot pays out ${S.data.league.purse.payouts.map(p => `${Math.round(p.share * 100)}% for ${p.label.toLowerCase()}`).join(' and ')}, on scratch scores. Ties split it. The Purse page tracks lifetime winnings and net (won minus paid in).${S.data.league.purse.confirmed ? '' : ' <b>These are proposed rules and not final yet.</b>'}` : 'No purse is set up yet.'}</p>`),
     qa('Can I get league nights in my calendar?', `<p>Yes. Tap <b>Add league nights to my calendar</b> on the home or schedule page. Your phone subscribes to the schedule, so skipped weeks or time changes update on their own, with reminders at 9 AM the day of and an hour before. On iPhone, turn off <b>Remove Alerts</b> when you subscribe so the reminders come through.</p>`),
     qa('What counts as a record?', `<p>The Hall of Fame and Hall of Shame update themselves the moment a mark is beaten. The Leaderboards page keeps the top 25 games and series ever bowled, plus the full history of who held each record. Nick can also add custom awards.</p>`),
@@ -1362,13 +1380,13 @@ function route() {
   const mine = $('#sheetMine'); if (mine) { mine.hidden = !!S.apiDown; mine.href = S.me ? `#/player/${encodeURIComponent(S.me.playerId)}` : '#/login'; mine.textContent = S.me ? 'My profile' : 'Sign in'; }
   const joinBar = $('#joinBar'); if (joinBar) joinBar.hidden = !!(S.me || S.apiDown || ['join', 'login', 'me'].includes(key));
   try { ACCT.after(key); } catch (e) { console.error(e); }
-  const navKey = { player: 'players', night: 'standings', scores: 'standings', me: 'players', join: 'players', login: 'players' }[key] || key;
+  const navKey = { player: 'players', night: 'standings', me: 'players', join: 'players', login: 'players' }[key] || key;
   document.querySelectorAll('.nav a, .tabbar a, .sheet a').forEach(a => {
     const k = a.getAttribute('href').slice(2) || 'home';
     if (k === navKey) { a.setAttribute('aria-current', 'page'); if (a.closest('.nav') && innerWidth > 720) a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else a.removeAttribute('aria-current');
   });
   const more = document.querySelector('.tabbar [data-more]');
-  if (more) more.toggleAttribute('data-active', !['home', 'standings', 'players', 'talk'].includes(navKey));
+  if (more) more.toggleAttribute('data-active', !['home', 'standings', 'scores', 'talk'].includes(navKey));
   document.body.classList.remove('sheet-open');
   const title = { home: '', standings: 'Standings', players: 'Players', player: P(parts[1]).name, stats: 'Statistics', schedule: 'Schedule', night: 'Results', championships: 'Monthly Championships', power: 'Power Rankings', records: 'League Records', rivalries: 'Rivalries', cliques: 'Cliques', leaderboards: 'Leaderboards', purse: 'Purse', faq: 'League Rules & FAQ', pickem: 'Pick’em', poll: S.data.poll?.title || 'League Poll', scores: 'Upload scores', talk: 'Chit Chat', betcha: 'Betcha', ideas: 'Your ideas', arcade: 'Arcade', join: 'Join', login: 'Sign in', me: 'My profile' }[key];
   document.title = `${title ? title + ' · ' : ''}${S.data.league.name}`;
@@ -1381,12 +1399,12 @@ function route() {
     } }
   try { renderBell(); renderAttendBar(); renderIdeas(); if (key === 'home') popNewest(); } catch (e) { console.error(e); }
   fitRumble();
-  if (key === 'home') timer = setInterval(() => { const el = $('#countdown'); if (el) el.innerHTML = countdownHTML(E.nextNight(S.data, new Date())); }, 1000);
+  if (key === 'home') timer = setInterval(() => { const el = $('#countdown'); if (el) el.textContent = miniCount(E.nextNight(S.data, new Date())); }, 1000);
 }
 let lastPath = null;
 window.addEventListener('hashchange', () => {
   const p = location.hash.split('?')[0]; route(); if (p !== lastPath) { window.scrollTo(0, 0); lastPath = p; }
-  if (/[?&]teams\b/.test(location.hash)) requestAnimationFrame(() => document.getElementById('teams')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  if (/[?&]teams\b/.test(location.hash)) requestAnimationFrame(() => (document.getElementById('teamboard') || document.getElementById('teams'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   if (/[?&]results\b/.test(location.hash)) requestAnimationFrame(() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   for (const k of ['chat', 'achievements']) if (new RegExp(`[?&]${k}\\b`).test(location.hash)) requestAnimationFrame(() => document.getElementById(k)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   if (/[?&]settle\b/.test(location.hash)) requestAnimationFrame(() => document.getElementById('settle')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));

@@ -30,12 +30,14 @@ function state() {
  * The bar at the top of the screen
  * ------------------------------------------------------------------ */
 export function renderAttendBar() {
-  const bar = $('#attendBar'); if (!bar) return;
+  const top = $('#attendBar'), slot = $('#homeAttend'); if (!top) return;
+  // Home has its own spot for this inside the tonight strip (Nick, Dec 16 2026); every other page gets the bar at the top
+  const bar = slot || top; if (slot) top.hidden = true;
   const st = state();
   const key = (location.hash.slice(2).split(/[/?]/)[0]) || 'home';
   if (!st || ['join', 'login'].includes(key) || (st.locked && !(st.team && st.teams))) { bar.hidden = true; return; }
   const { att, team, day, locked } = st, S = C.S;
-  const chip = team ? '<span class="at-chip">Team night</span>' : '';
+  const chip = team && !slot ? '<span class="at-chip">Team night</span>' : '';
   const count = att.yes.length ? `<span class="at-count">${att.yes.length} in</span>` : '';
   let html;
   if (locked) html = `${chip}<span class="at-msg"><b>Teams are set.</b> See who you’re bowling with.</span><a class="at-btn yes" href="#/?teams">See teams</a>`;
@@ -43,7 +45,7 @@ export function renderAttendBar() {
   else if (att.mine === true) html = `${chip}<span class="at-msg"><b>You’re in for ${day}.</b> ${team ? `You’re in the team queue. Teams get drawn at ${C.fmtTime(drawTimeStr(st.date))}.` : 'See you on the lanes.'}</span>${count}<button type="button" class="at-btn ghost" data-attend="no">Can’t make it</button>${queueStrip(att)}`;
   else if (att.mine === false) html = `${chip}<span class="at-msg"><b>You’re out for ${day}.</b> Plans change?</span>${count}<button type="button" class="at-btn yes" data-attend="yes">I’m in after all</button>${queueStrip(att)}`;
   else html = `${chip}<span class="at-msg"><b>Confirm your attendance</b> for ${day}</span>${count}<span class="at-pair"><button type="button" class="at-btn yes" data-attend="yes">Yes</button><button type="button" class="at-btn no" data-attend="no">No</button></span>${queueStrip(att)}`;
-  bar.className = `attend-bar${att.mine === true ? ' in' : att.mine === false ? ' out' : ''}`;
+  bar.className = `${slot ? 'tn-attend' : 'attend-bar'}${att.mine === true ? ' in' : att.mine === false ? ' out' : ''}`;
   bar.innerHTML = `<div class="wrap">${html}</div>`;
   bar.hidden = false;
 }

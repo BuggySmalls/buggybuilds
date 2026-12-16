@@ -5,7 +5,8 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import { handleMcp } from './mcp.js';
-import { parseFrames, nightDone, nightFromRows, liveRows, BADGES, buildNights, championships, achievements } from '../public/js/engine.js';
+import { parseFrames, nightDone, nightFromRows, liveRows } from '../public/js/engine.js';
+import { cleanRules } from '../public/js/clique-rules.js';
 // Nights from this date on turn official by themselves (earlier ones are all in league.json events)
 const AUTO_FROM = '2026-12-16';
 
@@ -188,6 +189,14 @@ export class Accounts extends DurableObject {
       this.sql.exec("ALTER TABLE ideas ADD COLUMN status TEXT NOT NULL DEFAULT ''");
       this.sql.exec("ALTER TABLE ideas ADD COLUMN reply TEXT NOT NULL DEFAULT ''");
       this.sql.exec('ALTER TABLE ideas ADD COLUMN upd_at INTEGER');
+    }
+    // "Who gets in" rules (Nick, Dec 16 2026): JSON from clique-rules.js, '' = invite only. The old one-badge column becomes a rule.
+    if (!this.sql.exec('PRAGMA table_info(cliques)').toArray().some(c => c.name === 'rules')) {
+      this.sql.exec("ALTER TABLE cliques ADD COLUMN rules TEXT NOT NULL DEFAULT ''");
+      for (const c of this.sql.exec("SELECT id, badge FROM cliques WHERE badge != ''").toArray()) {
+        const r = cleanRules({ list: [{ k: 'badge', b: c.badge }] });
+        if (r) this.sql.exec('UPDATE cliques SET rules = ? WHERE id = ?', JSON.stringify(r), c.id);
+      }
     }
     // Test run over (Nick, Oct 27 2026): wipe any test uploads left behind.
     this.sql.exec('DELETE FROM sheets WHERE test = 1');
@@ -790,23 +799,24 @@ export class Accounts extends DurableObject {
         }
         return json(this.games(L, me));
       }
-      // Cliques (N8's ask via Nick, Dec 16 2026). With a badge, membership comes from the scores and is never stored;
-      // without one it's invite only: clique_members.status = in | invited | no (said no, can't be asked again).
-      if (method === 'POST' && path === '/clique') {
-        const b = await request.json().catch(() => ({})), L = await this.league(url.origin);
-        const name = clean(b.name, 28), badge = String(b.badge || '');
+      // Cliques (N8's ask via Nick, Dec 16 2026). With rules, who qualifies is worked out in the browser from the scores and never
+      // stored. clique_members.status: in (said yes) | invited | no (passed or left) | out (kept out by the founder).
+      const editing = method === 'POST' && path.match(/^\/clique\/(\d+)\/edit$/);
+      if (method === 'POST' && (path === '/clique' || editing)) {
+        const b = await request.json().catch(() => ({})), L = await this.league(url.origin), id = editing ? +editing[1] : 0;
+        if (id && this.sql.exec('SELECT ukey FROM cliques WHERE id = ?', id).toArray()[0]?.ukey !== me.ukey) return fail(404, 'Not your clique.');
+        const name = clean(b.name, 28), rules = b.rules ? cleanRules(b.rules) : null;
         if (name.length < 2) return fail(400, 'Give it a name.');
         if (!CLIQUE_ICONS.includes(b.icon)) return fail(400, 'Pick an icon.');
-        if ([...(L.cliques?.house || []), ...this.sql.exec('SELECT name FROM cliques').toArray()].some(c => keyOf(c.name) === keyOf(name))) return fail(409, 'That name’s taken.');
-        if (this.sql.exec('SELECT COUNT(*) AS n FROM cliques WHERE ukey = ?', me.ukey).one().n >= CLIQUES_EACH) return fail(429, `You can run ${CLIQUES_EACH} cliques at a time. Shut one down first.`);
-        if (badge) {
-          if (!BADGES.some(x => x.key === badge)) return fail(400, 'That’s not a badge.');
-          const nights = buildNights(L);
-          if (!achievements(L, nights, championships(L, nights, nyDate(now())))[me.player_id]?.[badge]) return fail(403, 'You have to earn that badge first.');
+        if (b.rules && !rules) return fail(400, 'Check the numbers in your rules.');
+        if ([...(L.cliques?.house || []), ...this.sql.exec('SELECT name FROM cliques WHERE id != ?', id).toArray()].some(c => keyOf(c.name) === keyOf(name))) return fail(409, 'That name’s taken.');
+        const r = rules ? JSON.stringify(rules) : '';
+        if (id) this.sql.exec('UPDATE cliques SET name = ?, icon = ?, motto = ?, rules = ? WHERE id = ?', name, b.icon, clean(b.motto, 80), r, id);
+        else {
+          if (this.sql.exec('SELECT COUNT(*) AS n FROM cliques WHERE ukey = ?', me.ukey).one().n >= CLIQUES_EACH) return fail(429, `You can run ${CLIQUES_EACH} cliques at a time. Shut one down first.`);
+          this.sql.exec('INSERT INTO cliques (ukey, name, icon, motto, rules, at) VALUES (?,?,?,?,?,?)', me.ukey, name, b.icon, clean(b.motto, 80), r, now());
         }
-        this.sql.exec('INSERT INTO cliques (ukey, name, icon, motto, badge, at) VALUES (?,?,?,?,?,?)', me.ukey, name, b.icon, clean(b.motto, 80), badge, now());
-        if (!badge) this.sql.exec("INSERT INTO clique_members (clique, ukey, status, at) VALUES (?, ?, 'in', ?)", this.sql.exec('SELECT last_insert_rowid() AS id').one().id, me.ukey, now());
-        return json(this.games(L, me), 201);
+        return json(this.games(L, me), id ? 200 : 201);
       }
       if (method === 'DELETE' && /^\/clique\/\d+$/.test(path)) {
         const L = await this.league(url.origin), id = +path.slice(8);
@@ -816,29 +826,35 @@ export class Accounts extends DurableObject {
         this.sql.exec('DELETE FROM cliques WHERE id = ?', id);
         return json(this.games(L, me));
       }
-      if (method === 'POST' && /^\/clique\/\d+\/(invite|join|decline|leave|kick)$/.test(path)) {
+      if (method === 'POST' && /^\/clique\/\d+\/(invite|join|decline|leave|kick|unkick)$/.test(path)) {
         const [, , cid, act] = path.split('/'), id = +cid;
         const c = this.sql.exec('SELECT * FROM cliques WHERE id = ?', id).toArray()[0];
         if (!c) return fail(404, 'That clique’s gone.');
-        if (c.badge) return fail(400, 'The badge decides who’s in this one.');
         const st = u => this.sql.exec('SELECT status FROM clique_members WHERE clique = ? AND ukey = ?', id, u).toArray()[0]?.status;
         const { pid } = await request.json().catch(() => ({}));
         const L = await this.league(url.origin);
-        if (act === 'invite' || act === 'kick') {
+        const put = (u, status) => this.sql.exec('INSERT INTO clique_members (clique, ukey, status, at) VALUES (?,?,?,?) ON CONFLICT(clique, ukey) DO UPDATE SET status = excluded.status, at = excluded.at', id, u, status, now());
+        const drop = u => this.sql.exec('DELETE FROM clique_members WHERE clique = ? AND ukey = ?', id, u);
+        if (['invite', 'kick', 'unkick'].includes(act)) {
           if (c.ukey !== me.ukey) return fail(403, 'Only the founder can do that.');
           const them = this.all().find(a => a.player_id === pid && !this.admin(L).hidden.has(a.ukey));
           if (!them) return fail(404, 'They need an account on the site first.');
           if (them.ukey === me.ukey) return fail(400, 'That’s you.');
           const s = st(them.ukey);
-          if (act === 'kick') this.sql.exec("DELETE FROM clique_members WHERE clique = ? AND ukey = ? AND status = 'in'", id, them.ukey);
-          else if (s) return fail(409, s === 'in' ? 'They’re already in.' : s === 'no' ? 'They already passed on this one.' : 'Already invited.');
-          else this.sql.exec("INSERT INTO clique_members (clique, ukey, status, at) VALUES (?, ?, 'invited', ?)", id, them.ukey, now());
+          if (act === 'kick') put(them.ukey, 'out');
+          else if (act === 'unkick') { if (s === 'out') drop(them.ukey); }
+          else if (s && s !== 'out') return fail(409, s === 'in' ? 'They’re already in.' : s === 'no' ? 'They already passed on this one.' : 'Already invited.');
+          else put(them.ukey, 'invited');
         } else if (act === 'leave') {
           if (c.ukey === me.ukey) return fail(400, 'You started it. Shut it down instead.');
-          if (st(me.ukey) === 'in') this.sql.exec('DELETE FROM clique_members WHERE clique = ? AND ukey = ?', id, me.ukey);
+          if (c.rules && st(me.ukey) !== 'out') put(me.ukey, 'no'); // they may qualify by the rules, so remember they left
+          else if (st(me.ukey) === 'in') drop(me.ukey);
         } else {
-          if (st(me.ukey) !== 'invited') return fail(403, 'You’re not on the list.');
-          this.sql.exec('UPDATE clique_members SET status = ?, at = ? WHERE clique = ? AND ukey = ?', act === 'join' ? 'in' : 'no', now(), id, me.ukey);
+          const s = st(me.ukey);
+          if (act === 'join' && c.rules && s === 'no') drop(me.ukey); // back to whatever the rules say
+          else if (s !== 'invited') return fail(403, 'You’re not on the list.');
+          else if (act === 'decline' && c.rules) drop(me.ukey); // passing on a favor doesn't bar them from earning it
+          else put(me.ukey, act === 'join' ? 'in' : 'no');
         }
         return json(this.games(L, me));
       }
@@ -1243,12 +1259,12 @@ export class Accounts extends DurableObject {
     // Who's in is public; open invites show only to the founder and the bowler who was asked
     const hiddenCliques = new Set((L.cliques?.hidden || []).map(Number));
     const crew = this.sql.exec('SELECT clique, ukey, status, at FROM clique_members ORDER BY at').toArray().filter(r => live(r.ukey));
-    const cliques = this.sql.exec('SELECT id, ukey, name, icon, motto, badge, at FROM cliques ORDER BY at').toArray()
+    const cliques = this.sql.exec('SELECT id, ukey, name, icon, motto, rules, at FROM cliques ORDER BY at').toArray()
       .filter(c => live(c.ukey) && !hiddenCliques.has(c.id)).map(c => {
         const rows = crew.filter(r => r.clique === c.id), of = s => rows.filter(r => r.status === s).map(r => pidOf[r.ukey]);
         const ask = me && rows.find(r => r.ukey === me.ukey && r.status === 'invited');
-        return { id: c.id, founder: pidOf[c.ukey], name: c.name, icon: c.icon, motto: c.motto, badge: c.badge || null, at: c.at, members: of('in'),
-          ...(me && c.ukey === me.ukey && { invited: of('invited') }), ...(ask && { invitedAt: ask.at }) };
+        return { id: c.id, founder: pidOf[c.ukey], name: c.name, icon: c.icon, motto: c.motto, rules: c.rules ? JSON.parse(c.rules) : null, at: c.at, members: of('in'), out: [...of('out'), ...(c.rules ? of('no') : [])],
+          ...(me && c.ukey === me.ukey && { invited: of('invited'), kicked: of('out') }), ...(me && rows.some(r => r.ukey === me.ukey && r.status === 'no') && { passed: true }), ...(ask && { invitedAt: ask.at }) };
       });
     return { now: now(), scoresRev: L.scoresRev, cliques, myIdeas, picks: nights, callouts, bets, posts, seenAt, attendance, teams, lanes, poll, sheets, live: liveScores, likes, dislikes, comments };
   }

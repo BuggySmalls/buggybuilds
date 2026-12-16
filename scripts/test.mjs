@@ -249,6 +249,19 @@ ok(E.validate({ players: d.players, events: [{ date: '2026-10-28', teams: [{ nam
   eq(nd({ scores: { a: three, b: three }, force: false }), false, 'official: liveFinal false holds it');
   eq(E.nightFromRows([{ date: D, pid: 'a', game: 1, score: 99 }, { date: D, pid: 'a', game: 1, score: 100, frames: 'bad' }], D).scores, { a: [100, null, null] }, 'official: later row wins');
 }
+// --- clique rules
+{
+  const { cleanRules, rulesText, passes } = await import('../public/js/clique-rules.js');
+  const st = { hg: { v: 150 }, hs: { v: 400 }, avg: 120, nights: 4, nightWins: 1, strikes: 9, spares: 9, gutters: 3 };
+  const r = (list, match) => cleanRules({ list, match });
+  ok(passes(r([{ k: 'hg', n: 150 }]), st, {}, {}), 'clique: high game meets the rule exactly');
+  ok(!passes(r([{ k: 'hg', n: 150 }, { k: 'badge', b: 'turkey', n: 2 }]), st, { turkey: { count: 1 } }, {}), 'clique: all rules needed');
+  ok(passes(r([{ k: 'hg', n: 200 }, { k: 'hand', v: 'Left' }], 'any'), st, {}, { hand: 'Left' }), 'clique: any rule is enough');
+  ok(!passes(r([{ k: 'avgMax', n: 100 }]), { ...st, avg: null }, {}, {}), 'clique: no games means no average');
+  for (const bad of [[], [{ k: 'hg', n: '' }], [{ k: 'hg', n: 301 }], [{ k: 'toString', n: 1 }], [{ k: 'badge', b: 'nope' }], [null], Array(6).fill({ k: 'hg', n: 1 })]) eq(cleanRules({ list: bad }), null, 'clique: bad rules rejected');
+  eq(rulesText(cleanRules({ match: 'any', period: 'season', list: [{ k: 'hg', n: 150 }, { k: 'badge', b: 'turkey', n: 2 }] })), 'a 150+ game or the Turkey badge 2+ times this season', 'clique: rules in words');
+}
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
 

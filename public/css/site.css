@@ -1589,3 +1589,17 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 .cq-chips a{font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(0,0,0,.28);color:#fff;border:1px solid rgba(255,255,255,.35);text-decoration:none}
 .cq-badge{display:flex;flex-direction:column;gap:6px;margin:10px 0}
 .cq-badge a{color:var(--cyan);text-decoration:none;font-size:14px}
+/* Who gets in (Nick, Dec 16 2026) */
+[data-cq-rules]{display:flex;flex-direction:column;gap:10px}
+[data-cq-rules]>p{margin:0}
+.cq-rule{display:flex;flex-direction:column;gap:8px;padding:10px;border:3px solid #111;border-radius:14px;background:var(--panel-2)}
+.cq-rule-top,.cq-rule-val{display:flex;gap:8px;align-items:center}
+.cq-rule .txt{box-shadow:none;font-size:16px}
+.cq-x{flex:none;width:44px;height:44px;border:3px solid #111;border-radius:12px;background:var(--red);color:#fff;font:700 22px/1 var(--body);cursor:pointer}
+.cq-times{display:flex;align-items:center;gap:8px;flex:none;font-size:14px} .cq-times .txt{width:68px}
+.cq-add{align-self:flex-start}
+.cq-seg{display:flex;border:3px solid #111;border-radius:12px;overflow:hidden}
+.cq-seg button{flex:1;min-height:44px;border:0;background:var(--panel-2);color:#fff;font:600 14px var(--body);cursor:pointer;padding:6px}
+.cq-seg button[aria-pressed=true]{background:var(--maple);color:#111}
+.cq-preview{font-size:14px;line-height:1.45;padding:10px 12px;border-radius:12px;background:#061206;color:var(--lime)}
+.cq-gap{margin-top:4px}

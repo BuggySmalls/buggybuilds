@@ -1661,3 +1661,23 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
   .tabbar .tab-cam[aria-current="page"]{color:#fff} .tab-cam[aria-current="page"] span{background:var(--maple)}
 }
 .fold[data-fold=chat]>.fold-body>.panel>.panel-head h2{display:none}
+
+/* Personal recap (Nick, Dec 16 2026) */
+.rx-strip b{background:var(--lime);color:#111}
+.rx-say{font:400 19px/1.2 var(--display)!important;margin:0!important;text-shadow:2px 2px 0 #111}
+.rx-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rx-g{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 4px;border:3px solid #111;border-radius:16px;box-shadow:var(--pop);background:var(--panel);text-align:center}
+.rx-g.best{background:var(--maple);color:#111}
+.rx-g span{font:600 13px var(--body)} .rx-g b{font:400 46px/.9 var(--pixel)} .rx-g small{font:500 12px var(--body);opacity:.85}
+.rx-g em,.rx-move em{font:600 13px var(--body);font-style:normal} .rx-g .up,.rx-move .up{color:var(--up)} .rx-g .down,.rx-move .down{color:#FF8FA3}
+.rx-g.best em{color:#111}
+.rx-move{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rx-move>div{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;background:var(--panel-2)}
+.rx-move span{font:600 13px var(--body);color:var(--muted)} .rx-move b{font:400 22px/1.1 var(--display)} .rx-move i{font-style:normal;color:var(--muted);font-family:var(--body)}
+.rx-hl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.rx-hl li{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:2px solid var(--line-soft)} .rx-hl li:first-child{border-top:0;padding-top:0}
+.rx-hl b{color:var(--gold);font:700 15px var(--body)} .rx-hl span{font-size:15px}
+.rx-bd{display:flex;flex-wrap:wrap;gap:8px}
+.rx-bd button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 7px;border:3px solid #111;border-radius:12px;background:var(--red);color:#fff;font:700 14px var(--body);cursor:pointer}
+.rx-bd button.shame{background:#4A3A5C} .rx-bd i{font:400 12px var(--display);background:rgba(0,0,0,.3);border-radius:7px;padding:5px 6px}
+@media (min-width:860px){.rx-head,.rx-games{max-width:720px;width:100%;margin-inline:auto}}

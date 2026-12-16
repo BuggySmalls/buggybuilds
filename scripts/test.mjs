@@ -234,6 +234,21 @@ ok(E.validate({ players: d.players, events: [{ date: '2026-10-28', teams: [{ nam
   eq(A.simulate(A.rackPins(), { x: 162, angle: 0, speed: 600, spin: 0 }).knocked, 10, 'arcade: pocket shot strikes');
   eq(A.simulate(A.rackPins(), { x: 70, angle: 0, speed: 600, spin: -1 }).knocked, 0, 'arcade: hooking from the edge finds the gutter');
 }
+// Nights turn official by themselves (Nick, Dec 16 2026)
+{
+  const at = s => new Date(s + '-05:00'), D = '2026-12-16', three = [100, 110, 120];
+  const nd = o => E.nightDone({ date: D, at: at('2026-12-16T21:00:00'), lineup: ['a', 'b'], ...o });
+  eq(nd({ scores: { a: three, b: three } }), true, 'official: everyone has game 3');
+  eq(nd({ scores: { a: three, b: [100, 110, null] } }), false, 'official: waits for the last game 3');
+  eq(nd({ scores: { a: three } }), false, 'official: waits for a bowler on the lineup with no scores');
+  eq(nd({ scores: { a: three }, at: at('2026-12-16T22:31:00') }), true, 'official: no-shows stop counting at 10:30');
+  eq(nd({ scores: { a: three }, lineup: [] }), false, 'official: no lineup waits for 10:30');
+  eq(nd({ scores: { a: three, b: three }, ok: { b: [true, true, false] } }), false, 'official: an unconfirmed score holds it');
+  eq(nd({ scores: { a: three, b: [100, 110, null] }, at: at('2026-12-17T08:00:00') }), true, 'official: early leaver counts the next day');
+  eq(nd({ scores: { a: [100, null, null] }, at: at('2026-12-17T08:00:00') }), false, 'official: never with no game 3 at all');
+  eq(nd({ scores: { a: three, b: three }, force: false }), false, 'official: liveFinal false holds it');
+  eq(E.nightFromRows([{ date: D, pid: 'a', game: 1, score: 99 }, { date: D, pid: 'a', game: 1, score: 100, frames: 'bad' }], D).scores, { a: [100, null, null] }, 'official: later row wins');
+}
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
 

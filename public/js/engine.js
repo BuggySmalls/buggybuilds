@@ -1140,3 +1140,41 @@ export function winProbability(data, date, a, b, { live = false, sims = 2500 } =
   return { date, a, b, steps, p, nGames, final, aSeries: series(a), bSeries: series(b), live };
 }
 const E_sum = xs => xs.reduce((s, x) => s + x, 0);
+
+/* ------------------------------------------------------------------ *
+ * Automatic official results (Nick, Dec 16 2026: "they should become official as soon as the 3rd round of
+ * scores are in"). One rule, used by the server (src/worker.js promote) and the live board (sheets.js liveDone).
+ * Done = every bowler with a score has all 3 games, none of them still waiting on Nick's OK, and everyone on the
+ * lineup has scores. Lineup no-shows stop counting at 10:30pm. Once the date has passed, a bowler who left early
+ * no longer holds the night up (missed games stay null) as long as somebody has a game 3.
+ * force: league.json liveFinal["<date>"] = true | false.
+ * ------------------------------------------------------------------ */
+export function nightDone({ date, scores, ok = {}, lineup = [], force, at = new Date(), tz = 'America/New_York' }) {
+  const pids = Object.keys(scores || {});
+  if (!date || !pids.length) return false;
+  if (force === true || force === false) return force;
+  const t = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at).replace(',', '');
+  const today = t.slice(0, 10), past = today > date, late = past || (today === date && t.slice(11) >= '22:30');
+  if (today < date) return false;
+  if (pids.some(p => [0, 1, 2].some(k => scores[p][k] != null && ok[p]?.[k] === false))) return false;
+  const full = p => [0, 1, 2].every(k => scores[p][k] != null);
+  if (!pids.every(full)) return past && pids.some(p => scores[p][2] != null);
+  return late || (lineup.length > 0 && lineup.every(p => scores[p]));
+}
+// Every live row in order, later wins: Claude's liveAdd, then scores Nick approved on the site, then chat fixes.
+export const liveRows = (liveAdd, approved) => {
+  const add = (liveAdd || []).map(x => ({ ok: true, ...x }));
+  return [...add.filter(x => !x.fix), ...(approved || []), ...add.filter(x => x.fix)];
+};
+// Live rows ({date, pid, game, score, frames?}, later rows win) -> an events[] entry. Frames only ride along
+// when they add up to the score.
+export function nightFromRows(rows, date) {
+  const scores = {}, ok = {}, fr = {};
+  for (const x of rows) if (x.date === date && [1, 2, 3].includes(+x.game)) {
+    (scores[x.pid] ??= [null, null, null])[x.game - 1] = x.score; (ok[x.pid] ??= [true, true, true])[x.game - 1] = x.ok !== false;
+    if (x.frames) (fr[x.pid] ??= [null, null, null])[x.game - 1] = x.frames;
+  }
+  const frames = {};
+  for (const [pid, arr] of Object.entries(fr)) if (arr.some(Boolean)) frames[pid] = arr.map((f, k) => f && parseFrames(f).score === scores[pid][k] ? f : null);
+  return { scores, ok, frames };
+}

@@ -357,20 +357,27 @@ function talkPage() {
 /* ------------------------------------------------------------------ *
  * Live updates: check for new stuff every 45 seconds while the page is open
  * ------------------------------------------------------------------ */
+// A new photo, its read, or Nick's decision redraws the page too (Nick, Dec 16 2026)
+const sheetSig = g => (g.sheets || []).map(s => [s.id, s.status, s.read?.at || 0]);
 async function poll() {
   if (document.hidden) return;
   // Couldn't check sign-in at page load: try again, and if you are signed in, redraw as you (Nick, Nov 4 2026)
   if (!C.S.me && meUnknown) { const u = await fetchMe(); if (u) { C.S.me = u; C.S.games = await fetchGames() || C.S.games; C.route(); } }
   if (C.S.apiDown || !C.S.games) return;
-  const before = new Set(feedItems().map(x => x.id)), liveBefore = JSON.stringify([C.S.games.live || [], C.S.games.teams || {}, C.S.games.lanes || {}]);
+  const before = new Set(feedItems().map(x => x.id)), liveBefore = JSON.stringify([C.S.games.live || [], C.S.games.teams || {}, C.S.games.lanes || {}, sheetSig(C.S.games)]);
   const g = await fetchGames(); if (!g) return;
   C.S.games = g;
+  // New scores or a night just turned official (Nick, Dec 16 2026): pull the standings again and redraw
+  if (g.scoresRev && C.S.data.scoresRev && g.scoresRev !== C.S.data.scoresRev && !C.S.sample) {
+    try { await C.load(); } catch (e) { console.error(e); }
+    if (!document.activeElement?.matches?.('input,textarea,select') && !document.querySelector('dialog[open]') && !location.hash.startsWith('#/arcade')) { const y = scrollY; C.route(); scrollTo(0, y); }
+  }
   try { renderAttendBar(); } catch (e) { console.error(e); }
   const fresh = feedItems().filter(x => !before.has(x.id) && x.at > seenAt());
   renderBell();
   // Live scoreboard: redraw home / scores when new scores come in (Nick, Oct 28 2026)
   const k0 = (location.hash.slice(2).split(/[/?]/)[0]) || 'home';
-  if (!fresh.length && JSON.stringify([g.live || [], g.teams || {}, g.lanes || {}]) !== liveBefore && ['home', 'scores', 'standings'].includes(k0) && !document.activeElement?.matches?.('input,textarea,select')) { const y = scrollY; C.route(); scrollTo(0, y); }
+  if (!fresh.length && JSON.stringify([g.live || [], g.teams || {}, g.lanes || {}, sheetSig(g)]) !== liveBefore && ['home', 'scores', 'standings'].includes(k0) && !document.activeElement?.matches?.('input,textarea,select')) { const y = scrollY; C.route(); scrollTo(0, y); }
   if (fresh.length) {
     showToast(fresh[0]);
     const key = (location.hash.slice(2).split(/[/?]/)[0]) || 'home';

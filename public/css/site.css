@@ -1546,3 +1546,15 @@ span.nh-arrow{display:none}
 @media (max-width:560px){.bday-cake{margin:0 auto}}
 /* Ideas box + join bar at the bottom of the home page (Nick, Nov 25 2026) */
 main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{border-bottom:0;border-top:3px solid #111}
+
+/* Approval card: "Name - score" lines (Nick, Dec 16 2026) */
+.sc-rows{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.sc-row{display:flex;flex-direction:column;gap:5px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.sc-row.check{border:2px solid var(--gold)}
+.sc-head{font:700 17px/1.25 var(--body)}
+.sc-edit{display:grid;grid-template-columns:minmax(0,1fr) 76px 44px;gap:6px}
+.sc-edit select,.sc-edit input{width:100%;min-width:0;box-sizing:border-box;min-height:44px;font:600 16px var(--body);padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text)}
+.sc-edit .btn{padding:0;min-height:44px;display:flex;align-items:center;justify-content:center}
+.sc-rows>.linkish{align-self:flex-start;min-height:36px}
+.sh-queue .sh-info{flex:1}
+@media (max-width:560px){.sh-queue .sh-card{flex-direction:column}.sh-queue .sh-card>a,.sh-queue .sh-info{width:100%}.sh-queue .sh-card img{width:100%;height:auto;max-height:300px;object-fit:contain;background:#000}}

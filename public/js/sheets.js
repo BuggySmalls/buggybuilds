@@ -49,7 +49,7 @@ export function homeSheets() {
   const logged = new Set(C.S.data.events.filter(e => e.status === 'completed').map(e => e.date));
   const d = [...new Set(sheets().filter(s => s.status === 'approved').map(s => s.date))].sort().reverse().find(x => !logged.has(x));
   const ld = [...new Set(liveList().map(x => x.date).concat(sheets().filter(s => s.status === 'approved' || s.status === 'pending').map(s => s.date)))].sort().reverse().find(x => !logged.has(x));
-  return (ld ? liveBoard(ld) : '') + (d ? sheetThumbs(d, { title: `Scores coming · ${day(d)}`, note: 'Nick approved these from the lanes. Official results post once they’re logged.' }) : '');
+  return (ld ? liveBoard(ld) : '') + (d ? sheetThumbs(d, { title: `Scores coming · ${day(d)}`, note: 'Nick approved these from the lanes. Results turn official as soon as everyone’s game 3 is in.' }) : '');
 }
 
 function card(s, { actions = '' } = {}) {
@@ -59,84 +59,88 @@ function card(s, { actions = '' } = {}) {
     <div class="sh-info"><b>${laneTxt(s)} · Game ${s.game}</b> ${tag}
       <span class="small muted">${esc(day(s.date))}${s.from ? ` · sent by ${pl(s.from)}` : ''}</span>
       ${s.pids.length ? `<span class="small">On the lane: ${s.pids.map(id => `${pl(id)}${s.scores?.[id] != null ? ` <b>${s.scores[id]}</b>` : ''}`).join(', ')}</span>` : ''}
-      ${boss() && s.guess ? guessRow(s) : ''}
       ${boss() && s.status === 'pending' ? confirmBox(s) : ''}
       ${boss() && s.status === 'approved' ? fixScores(s) : ''}
       ${actions}</div></div>`;
 }
 
-// Guessed group from the lane draw (Nick, Oct 28 2026): who's probably on this lane, shown to Nick on each card.
-function guessRow(s) {
-  const g = s.guess, tagged = new Set(s.pids);
-  return `<div class="sh-guess"><span class="small"><b>Guessed group</b> (drawn lane ${C.esc(String(g.lane))}, by ${C.esc(g.how)}):</span>
-    <span class="sh-guess-list">${g.pids.map(id => `<span class="sh-gp${tagged.has(id) ? ' on' : ''}">${C.avatar(C.P(id), 22)}${C.pl(id)}</span>`).join('')}</span></div>`;
+// Nick's approval card (Nick, Dec 16 2026): every bowler read off the photo is a "Name - score" line, with a
+// drop-down under the name to switch bowlers and a box to fix the score. Names come from the screen, never from
+// who was drawn on the lane; a name that can't be matched is left for Nick to pick. Nothing is live until he approves.
+const drafts = {};   // unsaved edits per photo, so the 45s refresh never wipes what Nick is changing
+function rowsOf(s) {
+  if (drafts[s.id]) return drafts[s.id];
+  const saved = Object.entries(s.scores || {});
+  if (saved.length) return saved.map(([pid, score]) => ({ pid, score }));
+  const rd = (s.read?.rows || []).map(r => ({ pid: r.pid || '', score: r.total ?? '', seen: r.name, unsure: !!r.unsure }));
+  return rd.length ? rd : [{ pid: '', score: '' }];
 }
-// Lineup check for Nick (Oct 28 2026): the site can't read the names on the screen, but it can tell when the
-// tags don't add up. Claude does the real name match (scripts/match-lane.mjs) when logging the photo.
-function lineupCheck(s) {
-  const { esc, P } = C, warn = [];
-  const yes = new Set(C.S.games?.attendance?.[s.date]?.yes?.map(x => x.pid) || []);
-  if (!s.pids.length) warn.push('Nobody tagged. Claude will match the names on the screen.');
-  for (const id of s.pids) {
-    if (yes.size && !yes.has(id)) warn.push(`${P(id).name} didn’t say Yes for this night.`);
-    const other = sheets().find(o => o.id !== s.id && o.date === s.date && o.game === s.game && o.lane !== s.lane && (o.status === 'pending' || o.status === 'approved') && o.pids.includes(id));
-    if (other) warn.push(`${P(id).name} is also tagged on lane ${other.lane}.`);
-    if (s.scores?.[id] == null) warn.push(`No score typed for ${P(id).name}.`);
-  }
-  const lvl = !s.pids.length ? 'mid' : warn.length ? (warn.length > 1 ? 'low' : 'mid') : 'high';
-  const label = { high: 'Lineup looks right', mid: 'Check this one', low: 'Something’s off' }[lvl];
-  return `<div class="sh-check ${lvl}"><span class="sh-meter" aria-hidden="true"><i></i><i></i><i></i></span><b>${label}</b>${warn.length ? `<ul>${warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}</div>`;
+function bowlerOptions(s, pid) {
+  const { esc, S, P } = C, yes = new Set((S.games?.attendance?.[s.date]?.yes || []).map(x => x.pid));
+  const all = [...S.active]; if (pid && !all.some(p => p.id === pid)) all.push(P(pid));
+  all.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  const label = p => { const al = (p.aliases || []).filter(a => a.toLowerCase() !== p.name.toLowerCase()); return esc(p.name + (al.length ? ` (${al.slice(0, 2).join(', ')})` : '')); };
+  const opts = l => l.map(p => `<option value="${esc(p.id)}"${p.id === pid ? ' selected' : ''}>${label(p)}</option>`).join('');
+  const here = all.filter(p => yes.has(p.id)), rest = all.filter(p => !yes.has(p.id));
+  return `<option value=""${pid ? '' : ' selected'}>Pick the bowler…</option>${here.length ? `<optgroup label="Said they’re in">${opts(here)}</optgroup><optgroup label="Everyone else">${opts(rest)}</optgroup>` : opts(rest)}`;
 }
-// Confirm & post (Nick, Nov 4 2026): bowlers only snap the photo. Nick's card has the scores the AI read off the
-// screen already filled in (plus the guessed group from the lane draw). One tap approves and puts them live.
+const rowHead = r => `${r.pid ? C.esc(C.P(r.pid).name) : 'Who is this?'} - ${r.score === '' || r.score == null ? '?' : C.esc(String(r.score))}`;
+function scoreRows(s) {
+  const { esc } = C;
+  return `<div class="sc-rows" data-sc="${s.id}">${rowsOf(s).map((r, i) => `<div class="sc-row${r.pid && !r.unsure ? '' : ' check'}" data-seen="${esc(r.seen || '')}" data-unsure="${r.unsure ? 1 : ''}">
+      <b class="sc-head">${rowHead(r)}</b>${r.seen ? `<span class="small muted sc-seen">Screen says “${esc(r.seen)}”${r.unsure ? ' · not sure, check this one' : ''}</span>` : ''}
+      <span class="sc-edit"><select data-sc-pid aria-label="Bowler ${i + 1}">${bowlerOptions(s, r.pid)}</select>
+      <input type="number" inputmode="numeric" min="0" max="300" value="${esc(String(r.score ?? ''))}" data-sc-score aria-label="Score ${i + 1}" placeholder="Score">
+      <button type="button" class="btn small" data-sc-x aria-label="Remove this bowler">✕</button></span></div>`).join('')}
+    <button type="button" class="linkish small" data-sc-add>+ Add a bowler</button></div>`;
+}
 function confirmBox(s) {
-  const { esc, P } = C, rd = s.read;
-  const fromRead = Object.fromEntries((rd?.rows || []).filter(r => r.pid).map(r => [r.pid, r.total]));
-  let ids = [...new Set([...Object.keys(fromRead), ...s.pids, ...(s.guess?.pids || [])])];
-  if (!ids.length) ids = (C.S.games?.attendance?.[s.date]?.yes || []).map(x => x.pid);
-  const val = id => s.scores?.[id] ?? fromRead[id] ?? '';
-  const unknown = (rd?.rows || []).filter(r => !r.pid);
-  const note = !rd ? '<span class="small muted">Reading the screen… (or just type them)</span>'
-    : rd.error || !rd.rows.length ? '<span class="small muted">Couldn’t read this one. Type the scores.</span>'
-    : `<span class="small muted">Filled in from the photo. Check them against it, then post.${rd.game ? ` Header color says game ${rd.game}.` : ''}</span>`;
-  return `<div class="sh-confirm">${note}
-    ${unknown.length ? `<span class="small">Also on the screen: ${unknown.map(r => `<b>${esc(r.name)}</b> ${r.total ?? '?'}`).join(', ')} <span class="muted">(name not matched — type it on the right bowler)</span></span>` : ''}
+  const rd = s.read;
+  const note = !rd ? 'Reading the screen… this fills in by itself within a minute.'
+    : rd.error || !rd.rows?.length ? 'Couldn’t read this one. Pick the bowlers and type the scores.'
+    : `Check each line against the photo. Nothing is live until you approve.${rd.game ? ` Header color says game ${rd.game}.` : ''}`;
+  return `<div class="sh-confirm"><span class="small muted">${note}</span>
     <span class="sh-move-row"><label class="small">Lane<input type="number" inputmode="numeric" min="1" max="${lanes()}" value="${s.lane || ''}" data-cf-lane="${s.id}" placeholder="#"></label><label class="small">Game${gameSel('cf-game-' + s.id, s.game)}</label></span>
-    <span class="sh-fix">${ids.map(id => `<label>${esc(P(id).name)}<input type="number" inputmode="numeric" min="0" max="300" value="${val(id)}" data-fixscore="${s.id}" data-pid="${esc(id)}"></label>`).join('')}</span>
-  </div>`;
+    ${scoreRows(s)}</div>`;
 }
 function fixScores(s) {
-  const { esc, P } = C;
-  let ids = [...new Set([...s.pids, ...(s.guess?.pids || [])])];
-  if (!ids.length) ids = (C.S.games?.attendance?.[s.date]?.yes || []).map(x => x.pid);   // no tags, no lane draw: everyone who said Yes
-  if (!ids.length) return '';
   const none = !Object.keys(s.scores || {}).length;
-  return `<details class="sh-move"${none ? ' open' : ''}><summary class="small">${none ? 'Type scores (they go live right away)' : 'Fix scores'}</summary><span class="sh-fix">${ids.map(id => `<label>${esc(P(id).name)}<input type="number" inputmode="numeric" min="0" max="300" value="${s.scores?.[id] ?? ''}" data-fixscore="${s.id}" data-pid="${esc(id)}"></label>`).join('')}<button type="button" class="btn small" data-sheet="${s.id}|scores">Save scores</button></span></details>`;
+  return `<details class="sh-move"${none || drafts[s.id] ? ' open' : ''}><summary class="small">Fix bowlers or scores</summary>${scoreRows(s)}<span class="sh-btns"><button type="button" class="btn small" data-sheet="${s.id}|scores">Save changes</button></span></details>`;
 }
+// Read the lines back off the card. strict = about to post: every line needs a bowler and a score, no repeats.
+function readRows(id, strict = false) {
+  const box = document.querySelector(`[data-sc="${id}"]`); if (!box) return [];
+  const rows = [...box.querySelectorAll('.sc-row')].map(el => ({ pid: el.querySelector('[data-sc-pid]').value, score: el.querySelector('[data-sc-score]').value.trim(), seen: el.dataset.seen, unsure: !!el.dataset.unsure }));
+  if (!strict) return rows;
+  const full = rows.filter(r => r.pid || r.score !== ''), seen = new Set();
+  if (!full.length) throw new Error('Add at least one bowler and score first.');
+  for (const r of full) {
+    if (!r.pid) throw new Error(`Pick who bowled the ${r.score}, or remove that line.`);
+    const name = C.P(r.pid).name;
+    if (r.score === '') throw new Error(`${name} has no score. Type it, or remove that line.`);
+    if (!/^\d+$/.test(r.score) || +r.score > 300) throw new Error(`${name}’s score has to be 0 to 300.`);
+    if (seen.has(r.pid)) throw new Error(`${name} is on there twice.`);
+    seen.add(r.pid);
+  }
+  return full;
+}
+const redrawRows = id => { const s = sheets().find(x => x.id === +id), box = document.querySelector(`[data-sc="${id}"]`); if (s && box) box.outerHTML = scoreRows(s); };
 
 /* Live scoreboard (Nick, Oct 28 2026): every score typed in from the lanes tonight, before it's logged.
    league.json `liveTest` adds rows by hand for testing; remove it to clear them. */
 // liveAdd (Nick, Oct 28 2026): scores Claude read off an approved photo nobody typed, put live from league.json.
 // Listed first so anything typed on the site for the same bowler + game wins.
-// Claude's frame-by-frame reads win (Nick, Nov 25 2026): a liveAdd row with frames is listed last, so it beats a
-// typed/AI-guessed score for the same bowler + game. liveAdd rows without frames still lose to typed scores.
-const liveList = () => { const add = (C.S.data.liveAdd || []).map(x => ({ ok: true, ...x })); return [...add.filter(x => !x.frames), ...(C.S.games?.live || []), ...(C.S.data.liveTest || []).map(x => ({ ok: true, ...x })), ...add.filter(x => x.frames)]; };
+// What Nick approved wins (Nick, Dec 16 2026: "Scores must be approved by me before going to the live scoreboard").
+// Claude's liveAdd frames ride along only when they add up to the approved score. `fix: true` on a liveAdd row
+// (Nick corrected it in chat) beats the card.
+const liveList = () => C.E.liveRows(C.S.data.liveAdd, [...(C.S.games?.live || []), ...(C.S.data.liveTest || []).map(x => ({ ok: true, ...x }))]);
 // Tonight as if the night ended now (Nick, Oct 28 2026): the live scores run through the same engine as a
 // logged night, so places, points, handicap and W/L all match what the official results will say.
 export function liveCalc(date) {
   const { S, E } = C;
   if (!date) return null;
-  const scores = {}, ok = {};
-  const fr = {};
-  for (const x of liveList()) if (x.date === date) {
-    (scores[x.pid] ??= [null, null, null])[x.game - 1] = x.score; (ok[x.pid] ??= [true, true, true])[x.game - 1] = x.ok;
-    (fr[x.pid] ??= [null, null, null])[x.game - 1] = x.frames || null;
-  }
+  const { scores, ok, frames } = E.nightFromRows(liveList(), date);
   if (!Object.keys(scores).length) return null;
-  // Frames Claude read off the photos (liveAdd[].frames) ride along when they still add up to the live score,
-  // so frame badges (turkeys, splits, clean games…) and accolades count live (Nick, Oct 28 2026).
-  const frames = {};
-  for (const [pid, arr] of Object.entries(fr)) if (arr.some(Boolean)) frames[pid] = arr.map((f, k) => f && E.parseFrames(f).score === scores[pid][k] ? f : null);
   const data = { ...S.data, events: [...S.data.events.filter(e => e.date !== date), { date, status: 'completed', scores, frames }] };
   const nights = E.buildNights(data);
   const night = nights.find(n => n.date === date);
@@ -148,24 +152,14 @@ export function liveCalc(date) {
   return { date, data, nights, night, seasonNights, before, after, ok };
 }
 
-// Live board ends once every bowler's scores are in (Nick, Nov 18 2026). Done = everyone with a live score has
-// all 3 games, no photo is still waiting on Nick or on a read, and everyone on the night's lineup (lane board, else
-// who said Yes) has scores — lineup no-shows stop counting at 10:30pm or once the night is past.
-// league.json `liveFinal: {"<date>": true|false}` forces it either way.
+// Live board ends once every bowler's scores are in (Nick, Nov 18 2026). Same rule the server uses to make the
+// night official (E.nightDone; Nick, Dec 16 2026). league.json `liveFinal: {"<date>": true|false}` forces it.
 export function liveDone(date, L = liveCalc(date)) {
   if (!date || !L) return false;
-  const force = C.S.data.liveFinal?.[date];
-  if (force === true || force === false) return force;
-  if (!L.night.rows.length || L.night.rows.some(r => r.totals.slice(0, 3).filter(g => g != null).length < 3)) return false;
-  if (waitingPhotos(date).length || sheets().some(s => s.date === date && s.status === 'pending')) return false;
-  const tz = C.S.data.league?.timezone || 'America/New_York';
-  const now = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).replace(',', '');
-  const late = now.slice(0, 10) > date || (now.slice(0, 10) === date && now.slice(11) >= '22:30');
-  if (late) return true;
-  const ov = C.S.data.laneDraw?.override?.[date];
-  const drawn = (C.S.data.laneDraw?.hide || []).includes(date) ? null : (Array.isArray(ov) ? ov : C.S.games?.lanes?.[date]?.lanes);
+  const D = C.S.data, ov = D.laneDraw?.override?.[date];
+  const drawn = (D.laneDraw?.hide || []).includes(date) ? null : (Array.isArray(ov) ? ov : C.S.games?.lanes?.[date]?.lanes);
   const lineup = drawn?.length ? drawn.flatMap(l => l.pids) : (C.S.games?.attendance?.[date]?.yes || []).map(x => x.pid);
-  return lineup.every(pid => L.night.byPid[pid]);
+  return C.E.nightDone({ date, scores: L.data.events.find(e => e.date === date).scores, ok: L.ok, lineup, force: D.liveFinal?.[date], tz: D.league?.timezone });
 }
 
 // What each bowler needs tonight: pins to win the night, and the worst finish that still takes the season lead
@@ -207,7 +201,7 @@ function waitingStrip(date) {
   const nick = boss();
   // "Loading scores" (Nick, Oct 28 2026): approved photos are read automatically every few minutes on league night.
   return `<div class="lb-wait"><b class="lb-loading"><span class="lb-spin" aria-hidden="true"></span>Loading scores</b><ul>${w.map(s => `<li>${laneTxt(s)} · Game ${s.game}${s.status === 'pending' ? ' · waiting on Nick to confirm' : ' · reading the photo…'}</li>`).join('')}</ul>
-    <p class="small muted">Approved photos get read frame by frame and posted within a few minutes.${nick ? ' Want it now? Type them on the card in <a href="#/scores">Upload scores</a>.' : ''}</p></div>`;
+    <p class="small muted">Scores show up here once Nick approves them.${nick ? ' They’re waiting on you in <a href="#/scores">Upload scores</a>.' : ''}</p></div>`;
 }
 export function liveBoard(date, { title } = {}) {
   const L = liveCalc(date);
@@ -230,7 +224,7 @@ export function liveBoard(date, { title } = {}) {
     ${L.night.rows.map(r => `<tr><td class="l">${r.pointsPlace}</td><td class="l">${who(r.pid, { size: 26, nick: false })}${line(r)}</td>${cell(r, 0)}${cell(r, 1)}${cell(r, 2)}<td><b>${r[key]}</b></td></tr>`).join('')}
     </tbody></table></div>
     ${leaderBefore && leaderNow ? `<div class="steal"><b>Standings after tonight</b>${leaderNow === leaderBefore ? `<p>${C.pl(leaderBefore)} keeps the lead.</p>` : `<p><b>${C.pl(leaderNow)}</b> takes the lead from ${C.pl(leaderBefore)}.</p>`}</div>` : ''}
-    <p class="small muted">Every bowler’s scores are in, so the live board is closed. ${Object.values(L.ok).some(a => a.includes(false)) ? '* = Nick hasn’t checked that photo yet. ' : ''}Official results post once the night is logged.</p></section>`;
+    <p class="small muted">Every bowler’s scores are in, so the live board is closed. ${Object.values(L.ok).some(a => a.includes(false)) ? '* = Nick hasn’t checked that photo yet. ' : ''}Results turn official on their own within a minute.</p></section>`;
   return `<section class="panel live-board"><div class="panel-head"><h2>${esc(title || `Live scoreboard · ${day(date)}`)}${test ? ' <span class="sh-tag wait">Test</span>' : ''}</h2><a href="#/standings">Live standings</a></div>
     <div class="tbl"><table><thead><tr><th class="l">#</th><th class="l">Bowler</th><th>G1</th><th>G2</th><th>G3</th><th>${key === 'hdcpSeries' ? 'Hdcp' : 'Total'}</th></tr></thead><tbody>
     ${L.night.rows.map(r => `<tr><td class="l">${r.pointsPlace}</td><td class="l">${who(r.pid, { size: 26, nick: false })}${line(r)}</td>${cell(r, 0)}${cell(r, 1)}${cell(r, 2)}<td><b>${r[key]}</b></td></tr>`).join('')}
@@ -241,7 +235,7 @@ export function liveBoard(date, { title } = {}) {
       ${steal.length ? `<ul>${steal.map(r => `<li>${C.pl(r.pid)}: finish ${ord(nd[r.pid].stealAt)} or better${nd[r.pid].stealPins ? ` (+${nd[r.pid].stealPins} pins)` : ' (there now)'}</li>`).join('')}</ul>` : '<p class="small muted">Nobody else can catch the leader tonight.</p>'}
     </div>` : ''}
     ${waitingStrip(date)}
-    <p class="small muted">Typed in from the lanes as games finish. Places and points are “if the night ended now,” counting only games bowled so far. * = Nick hasn’t checked that photo yet. Official results post once the night is logged.</p></section>`;
+    <p class="small muted">Typed in from the lanes as games finish. Places and points are “if the night ended now,” counting only games bowled so far. * = Nick hasn’t checked that photo yet. Results turn official as soon as everyone’s game 3 is in.</p></section>`;
 }
 
 const slot = s => `${s.date}|${s.lane}|${s.game}`;
@@ -259,7 +253,7 @@ function review(list) {
   const dupHTML = dupGroups.map(g => `<div class="sh-dup">
       <div class="sh-dup-head"><b>${C.esc(day(g[0].date))} · ${laneTxt(g[0])} · Game ${g[0].game}</b><span class="small muted">${g.length} photos for the same game. Check the scores match, then keep one.</span></div>
       <div class="sh-dup-row">${g.sort((a, b) => a.at - b.at).map(s => card(s, { actions: `<span class="sh-btns">${s.status === 'approved' ? '' : btn(s, 'approve', 'Keep this one & post', 'btn primary small')}${btn(s, 'duplicate', 'Mark duplicate')}${btn(s, 'reject', 'Reject')}</span>${move(s)}` })).join('')}</div></div>`).join('');
-  const singleHTML = singles.map(s => card(s, { actions: `<span class="sh-btns">${btn(s, 'approveread', '✓ Approve · Claude reads it', 'btn primary small')}${btn(s, 'approve', 'Post these scores now', 'btn small')}${btn(s, 'reject', 'Reject')}</span>` })).join('');
+  const singleHTML = singles.map(s => card(s, { actions: `<span class="sh-btns">${btn(s, 'approve', '✓ Approve & post', 'btn primary small')}${btn(s, 'reject', 'Reject')}</span>` })).join('');
   const marked = list.filter(s => s.status === 'duplicate' || s.status === 'rejected');
   return { count: dupGroups.length + singles.length, html: `
     ${dupGroups.length ? `<h3 class="sh-sub">Possible duplicates</h3>${dupHTML}` : ''}
@@ -303,7 +297,7 @@ function page() {
       <div class="sh-list">${ok.map(x => card(x, { actions: `<span class="sh-btns"><button type="button" class="btn small" data-sheet="${x.id}|reject">Reject</button><button type="button" class="btn small" data-sheet="${x.id}|restore">Back to queue</button></span>` })).join('')}</div></section>`;
   }
   return `<div><h1 class="page-title">Upload scores</h1><p class="page-intro">Snap the lane screen after each game. Nick confirms it and the scores go live.</p></div>
-    ${liveBoard(date)}
+    ${S.data.events.some(e => e.date === date && e.status === 'completed') ? `<p class="sh-thanks">${esc(day(date))} is official. <a href="#/night/${date}">See the results</a></p>` : liveBoard(date)}
     ${bossHTML}
     ${form}
     ${mine.length ? `<section class="panel"><div class="panel-head"><h2>Your uploads</h2></div><div class="sh-list">${mine.slice(0, 12).map(s => card(s, { actions: s.status === 'pending' ? `<button type="button" class="linkish small" data-sheet="${s.id}|delete">take it back</button>` : '' })).join('')}</div></section>` : ''}
@@ -347,15 +341,13 @@ async function act(id, what) {
   document.querySelectorAll('[data-sheet]').forEach(b => { b.disabled = true; });
   try {
     const lv = document.querySelector(`[data-cf-lane="${id}"]`);
-    // Approve · Claude reads it (Nick, Nov 25 2026): approve with no scores; Claude reads the frames and posts them
-    if (what === 'approveread') {
-      C.S.games = await api(`/sheet/${id}/approve`, { method: 'POST', body: lv && +lv.value >= 1 ? { lane: +lv.value, game: +document.querySelector(`[name="cf-game-${id}"]`).value } : {} });
-      const y = scrollY; C.route(); scrollTo(0, y); return;
-    }
-    const body = what === 'approve' ? { scores: Object.fromEntries([...document.querySelectorAll(`[data-fixscore="${id}"]`)].map(i => [i.dataset.pid, i.value])), ...(lv ? { lane: +lv.value, game: +document.querySelector(`[name="cf-game-${id}"]`).value } : {}) } : what === 'scores' ? { scores: Object.fromEntries([...document.querySelectorAll(`[data-fixscore="${id}"]`)].map(i => [i.dataset.pid, i.value])) } : what === 'move' ? { lane: +document.querySelector(`[data-move-lane="${id}"]`).value, game: +document.querySelector(`[name="move-game-${id}"]`).value } : {};
+    const scores = ['approve', 'scores'].includes(what) ? Object.fromEntries(readRows(id, true).map(r => [r.pid, +r.score])) : null;
+    const body = what === 'approve' ? { scores, ...(lv ? { lane: +lv.value, game: +document.querySelector(`[name="cf-game-${id}"]`).value } : {}) } : what === 'scores' ? { scores } : what === 'move' ? { lane: +document.querySelector(`[data-move-lane="${id}"]`).value, game: +document.querySelector(`[name="move-game-${id}"]`).value } : {};
     C.S.games = what === 'delete' ? await api(`/sheet/${id}`, { method: 'DELETE' }) : await api(`/sheet/${id}/${what}`, { method: 'POST', body });
+    delete drafts[id];
+    if (C.load && C.S.games.scoresRev) await C.load();   // his approval may have just made the night official
     const y = scrollY; C.route(); scrollTo(0, y);
-  } catch (e) { alert(e.message); C.route(); }
+  } catch (e) { alert(e.message); document.querySelectorAll('[data-sheet]').forEach(b => { b.disabled = false; }); }
 }
 
 /* Bell items: Nick hears about photos waiting on him (stays lit); uploaders hear when theirs is decided */
@@ -394,7 +386,22 @@ export function installSheets(ctx) {
     if (pv && f) { pv.src = URL.createObjectURL(f); pv.hidden = false; }
     if (f) send(form);
   });
+  // Editing a line: keep the draft and update "Name - score" as Nick changes it
+  document.addEventListener('input', e => {
+    const box = e.target.closest?.('[data-sc]'); if (!box) return;
+    const el = e.target.closest('.sc-row');
+    if (e.target.matches('[data-sc-pid]')) { el.dataset.unsure = ''; el.classList.toggle('check', !e.target.value); }
+    const rows = drafts[box.dataset.sc] = readRows(box.dataset.sc);
+    el.querySelector('.sc-head').innerHTML = rowHead(rows[[...box.querySelectorAll('.sc-row')].indexOf(el)]);
+  });
   document.addEventListener('click', async e => {
+    const line = e.target.closest('[data-sc-x],[data-sc-add]');
+    if (line) {
+      const id = line.closest('[data-sc]').dataset.sc, rows = readRows(id);
+      if (line.matches('[data-sc-x]')) rows.splice([...document.querySelectorAll(`[data-sc="${id}"] .sc-row`)].indexOf(line.closest('.sc-row')), 1);
+      else rows.push({ pid: '', score: '' });
+      drafts[id] = rows; redrawRows(id); return;
+    }
     if (e.target.closest('[data-sheet-clear]')) {
       if (!window.confirm('Delete every test upload?')) return;
       try { C.S.games = await api('/sheets/test', { method: 'DELETE' }); C.route(); } catch (err) { alert(err.message); }

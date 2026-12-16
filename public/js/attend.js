@@ -134,7 +134,7 @@ export function homeTeamBoard(where = 'top') {
   return `<section class="team-board${teams.length === 2 ? ' two' : ''}" id="teamboard">
     <div class="tb-head"><span class="tb-live">${fin ? 'FINAL · ' + esc(day) : live && liveDone(st.date, live) ? 'FINAL' : '● LIVE'}</span><b>${teams.map(t => esc(t.name)).join(' vs ')}</b><span class="tb-lead">${lead}</span></div>
     <div class="tb-row">${vs}</div>
-    <p class="tb-foot small">Team wins = games won. Total points = all handicap pins. ${fin ? `Final, from the official scoresheets. <a href="#/night/${fin.n.date}">Full night</a>` : 'Live as scores come in from the lanes. Unchecked until Nick logs the night. <a href="#/scores">Add your score</a>'} · <a href="#/faq">How team scoring works</a></p></section>`;
+    <p class="tb-foot small">Team wins = games won. Total points = all handicap pins. ${fin ? `Final, from the official scoresheets. <a href="#/night/${fin.n.date}">Full night</a>` : 'Live as Nick approves scores from the lanes. <a href="#/scores">Add your score</a>'} · <a href="#/faq">How team scoring works</a></p></section>`;
 }
 
 /* Goal night (Nick, Nov 18 2026: "we're all going for one goal"): everyone is one team chasing a pin target.

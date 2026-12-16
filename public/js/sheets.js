@@ -1,7 +1,7 @@
 // Scoresheet photos (Nick, Oct 27 2026).
 // A bowler snaps the lane's scoring screen and tags the night, lane and game (and, optionally, who's on
 // the lane). Nick approves or rejects each one. Approved photos show on the site ("scores coming") and
-// Claude logs the numbers from them. Page: #/scores. Opened from the "Upload scores" button on Standings.
+// Claude logs the numbers from them. Page: #/scores. Opened from the Scores button in the phone bar and the Add scores box on the home page.
 import { api } from './account.js';
 
 let C; // { S, E, pages, esc, empty, who, pl, fmtDate, P, route }

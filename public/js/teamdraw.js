@@ -8,9 +8,10 @@ import { stage, stageBusy } from './showtime.js';
 import { nextNight, teamsFor, zonedTime } from './engine.js';
 import { teamColor, drawTimeStr } from './attend.js';
 
-const K = '#111', clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const ease = t => 1 - (1 - clamp(t)) ** 3, inout = t => { t = clamp(t); return t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2; };
-const pop = t => { t = clamp(t); return t === 0 ? 0 : 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2; };
+const K = '#111';
+export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const ease = t => 1 - (1 - clamp(t)) ** 3, inout = t => { t = clamp(t); return t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2; };
+export const pop = t => { t = clamp(t); return t === 0 ? 0 : 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2; };
 const mix = (a, b, t) => a + (b - a) * t;
 function seeded(str) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
 const shuffled = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -30,7 +31,7 @@ export function timing(n) {
 
 /* ---------- drawing ---------- */
 const line = (c, w, col = K) => { c.lineWidth = w; c.strokeStyle = col; c.lineCap = c.lineJoin = 'round'; c.stroke(); };
-function say(c, text, x, y, size, fill, { max = 1e9, edge = 0.2, align = 'center', font = 'Bungee, Impact, sans-serif', weight = 400 } = {}) {
+export function say(c, text, x, y, size, fill, { max = 1e9, edge = 0.2, align = 'center', font = 'Bungee, Impact, sans-serif', weight = 400 } = {}) {
   c.font = `${weight} ${size}px ${font}`; const w = c.measureText(text).width; if (w > max) { size *= max / w; c.font = `${weight} ${size}px ${font}`; }
   c.textAlign = align; c.textBaseline = 'middle'; c.lineJoin = 'round'; if (edge) { c.strokeStyle = K; c.lineWidth = size * edge; c.strokeText(text, x, y); } c.fillStyle = fill; c.fillText(text, x, y);
   return Math.min(w, max);
@@ -98,13 +99,13 @@ function gym(c, W, H, fy, cam, s) {
   const g = c.createLinearGradient(0, fy, 0, H); g.addColorStop(0, '#F0B869'); g.addColorStop(1, '#C67F35'); c.fillStyle = g; c.fillRect(0, fy - s * 0.28, W, H); c.fillStyle = K; c.fillRect(0, fy - s * 0.3, W, 4);
   c.globalAlpha = 0.35; const vx = W / 2; for (let i = -14; i <= 14; i++) { const x = vx + (i * s * 0.9 - (cam * s) % (s * 0.9)); c.beginPath(); c.moveTo(x, fy - s * 0.28); c.lineTo(vx + (x - vx) * 2.4, H); line(c, 2, '#7A4516'); } c.globalAlpha = 1;
 }
-function finale(c, W, H, t, T, d) {
+export function finale(c, W, H, t, T, d) {
   const n = d.teams.length, tall = H > W * 1.05, k = ease((t - T.vs + 0.35) / 0.45);
   d.teams.forEach((tm, i) => {
     const w = tall ? W : W / n, h = tall ? H / n : H, x0 = tall ? 0 : i * w, y0 = tall ? i * h : 0, from = i < n / 2 ? -1 : 1;
     c.save(); c.translate(tall ? 0 : from * W * (1 - k), tall ? from * H * (1 - k) : 0); c.beginPath(); c.rect(x0 - 2, y0 - 2, w + 4, h + 4); c.clip(); c.fillStyle = tm.color; c.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
     c.globalAlpha = 0.13; for (let a = 0; a < 12; a++) { c.beginPath(); c.moveTo(x0 + w / 2, y0 + h / 2); const q = a / 12 * 6.283 + t * 0.12; c.arc(x0 + w / 2, y0 + h / 2, W + H, q, q + 0.26); c.closePath(); c.fillStyle = '#fff'; c.fill(); } c.globalAlpha = 1;
-    const top = Math.min(h * 0.17, 76), pad = 16, sx = !tall && i ? 34 : pad, aw = w - sx - (tall || i === n - 1 ? pad : 34), bottom = tall && i < n - 1 ? 40 : !tall || i === n - 1 ? 74 : 16, ah = h - top - bottom - 8, up = tall && i ? 40 : 8;
+    const top = Math.min(h * 0.17, 76), pad = 16, sx = !tall && i ? 34 : pad, aw = w - sx - (tall || i === n - 1 ? pad : 34), bottom = tall && i < n - 1 ? 40 : !tall || i === n - 1 ? 74 : 16, ah = h - top - bottom - 8, up = tall ? (i ? 40 : 58) : 8;
     say(c, tm.name.toUpperCase(), x0 + sx + aw / 2, y0 + up + top * 0.52, Math.min(top * 0.62, 46), '#fff', { max: aw * 0.94 });
     const m = tm.pids.length; let best = { r: 0 }; for (let cols = 1; cols <= m; cols++) { const rows = Math.ceil(m / cols), r = Math.min(aw / cols * 0.42, (ah - up) / rows * 0.36, 78); if (r > best.r) best = { r, cols, rows }; }
     tm.pids.forEach((pid, j) => { const b = d.people[pid], row = Math.floor(j / best.cols), inRow = row === best.rows - 1 ? m - row * best.cols : best.cols, cw = aw / best.cols, ch = (ah - up) / best.rows, z = pop((t - T.vs - 0.1 - j * 0.11 - i * 0.05) / 0.4); if (!z) return;
@@ -152,10 +153,16 @@ export function drawTeamShow(c, W, H, t, d) {
     for (let i = 7; i > 0; i--) say(c, 'SPLIT!', i * sz * 0.018, i * sz * 0.022, sz, '#7B2FF7', { max: W * 0.86, edge: i === 7 ? 0.16 : 0 });
     const g = c.createLinearGradient(0, -sz / 2, 0, sz / 2); g.addColorStop(0, '#FFF9C9'); g.addColorStop(0.48, '#FFD02E'); g.addColorStop(0.52, '#FF7A1A'); g.addColorStop(1, '#FF2E93'); say(c, 'SPLIT!', 0, 0, sz, g, { max: W * 0.86, edge: 0.12 }); c.restore(); }
   if (t > T.vs - 0.35) finale(c, W, H, t, T, d);
-  if (d.rehearsal) say(c, 'REHEARSAL · NOT THE REAL TEAMS', W / 2, t > T.vs - 0.35 ? H - 92 : 24, Math.min(18, W * 0.038), '#FFE347');
+  if (d.rehearsal) say(c, 'REHEARSAL · NOT THE REAL TEAMS', W / 2, t > T.vs - 0.35 ? H - 92 : 92, Math.min(18, W * 0.038), '#FFE347');
   const bye = clamp((t - (T.end - 0.4)) / 0.4); if (bye) { c.globalAlpha = bye; c.fillStyle = '#07040E'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
 }
 
+/* What it sounds like (names are in sound.js) */
+export function drawCues(d) {
+  const n = d.line.length, T = timing(n);
+  return [[0, 'fanfare'], [1.2, 'steps', 1.2 + n * 0.07], [1.75, 'whistle', 0.5], [3.0, 'whistle', 0.3], [1.9, 'groove', T.counted - 1.9], ...d.line.map((l, i) => [T.count + i * T.step, 'count', l.num]), [T.counted + 0.15, 'slide'], [T.look + 0.1, 'drum', T.shirts - T.look - 0.1],
+    ...d.line.map((l, i) => [T.shirts + i * WAVE, 'tada', l.num]), [T.dyed + 0.05, 'cheer', 1.2], [T.run - 0.75, 'roll', 0.8], [T.run, 'crash'], [T.run + 0.05, 'boing'], [T.run + 0.6, 'whoosh'], [T.vs - 0.3, 'boom'], [T.vs + 0.15, 'fanfare'], [T.vs + 0.2, 'cheer', 3], [T.vs + 1.2, 'groove', 4.6]];
+}
 /* ---------- when it plays ---------- */
 export function installTeamDraw({ S, P, colorOf, initials, fetchGames, route }) {
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth ? i : null); i.onerror = () => r(null); i.src = src; });
@@ -163,7 +170,7 @@ export function installTeamDraw({ S, P, colorOf, initials, fetchGames, route }) 
     const d = { teams: teams.map((t, i) => ({ ...t, color: teamColor(t, i) })), line: lineFor(teams, date), people: {}, me: S.me?.playerId, rehearsal, sub: S.data.league.name };
     d.line.forEach((l, i) => { const p = P(l.pid); d.people[l.pid] = { name: p.name, initials: initials(p.name), color: colorOf(p), img: null, phase: i * 1.7 }; });
     const ready = Promise.all(d.line.map(async l => { const src = P(l.pid).photo; if (src) d.people[l.pid].img = await load(src); }));
-    await stage((c, W, H, t) => drawTeamShow(c, W, H, t, d), timing(d.line.length).end, { tapSkips: false, ready });
+    await stage((c, W, H, t) => drawTeamShow(c, W, H, t, d), timing(d.line.length).end, { tapSkips: false, ready, cues: drawCues(d) });
   }
   const key = date => 'cb_draw_' + date;
   const typing = () => document.querySelector('dialog[open]') || document.activeElement?.matches?.('input,textarea,select');

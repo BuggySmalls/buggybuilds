@@ -9,6 +9,7 @@ import { installAttend, renderAttendBar, homeAttend, nightTeams, homeTeamBoard, 
 import { installPoll, homePoll } from './poll.js';
 import { installIdeas, renderIdeas } from './ideas.js';
 import { installReact } from './react.js';
+import { installShowtime } from './showtime.js';
 import { installCliques, profileCliques, badgeCliques } from './cliques.js';
 import { installArcade, arcadeButton } from './arcade.js';
 import { installSheets, homeSheets, sheetThumbs, liveNow, liveDate, liveCalc, liveDone } from './sheets.js';
@@ -1460,6 +1461,7 @@ Promise.all([load(), fetchMe().then(u => { S.me = u; })]).then(() => {
   if (next) $('#topNext').innerHTML = next.live ? '<b>Bowling now</b>' : `Next: <b>${fmtDate(next.date, { weekday: 'short', month: 'short', day: 'numeric' })}</b>`;
   lastPath = location.hash.split('?')[0];
   route();
+  try { installShowtime({ S }); } catch (e) { console.error(e); }
 }).catch(err => {
   console.error(err);
   $('#app').innerHTML = empty('The league data didn’t load', 'Refresh the page to try again.');

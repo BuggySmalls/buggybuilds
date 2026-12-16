@@ -287,6 +287,16 @@
       "name": "James",
       "joined": "2026-11-25",
       "active": true
+    },
+    {
+      "id": "queue",
+      "name": "Queue",
+      "joined": "2026-12-16",
+      "active": true,
+      "aliases": [
+        "Q",
+        "ZQ"
+      ]
     }
   ],
   "events": [
@@ -1482,13 +1492,13 @@
         "James": 80
       }
     },
-    "2026-12-16": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:15" },
-    "2026-12-30": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:15" },
-    "2027-01-13": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:15" },
-    "2027-01-27": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:15" },
-    "2027-02-10": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:15" },
-    "2027-02-24": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:15" },
-    "2027-03-10": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:15" }
+    "2026-12-16": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
+    "2026-12-30": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
+    "2027-01-13": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
+    "2027-01-27": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
+    "2027-02-10": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
+    "2027-02-24": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
+    "2027-03-10": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" }
   },
   "teamPairs": [
     [

@@ -2,7 +2,7 @@
 // off 1-2-1-2 from left to right, they look down, and their shirts are red or blue. Then the two teams face off.
 // The teams are the server's fair draw (worker.js drawTeams: evens out everyone's recent average). The line is put in alternating
 // team order, so the count always lands on the real teams, and it's the same line on every phone.
-// Plays at the draw time if the site is open, else the first time each phone opens it that night.
+// Plays at the draw time (7:00) if the site is open, else when a phone first opens it in the next 20 minutes. Once per phone.
 // Replay: #/?teamdraw   Rehearsal with made-up teams, any time before the draw: #/?teamdrawtest
 import { stage, stageBusy } from './showtime.js';
 import { nextNight, teamsFor, zonedTime } from './engine.js';
@@ -15,6 +15,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 function seeded(str) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
 const shuffled = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+const SHOW_MIN = 20; // plays for anyone who opens the site in the 20 minutes after the draw (Nick, Dec 16 2026: 7:00 to 7:20)
 const WAVE = 0.24; // seconds between shirts
 /** Left-to-right line that counts off 1, 2, 1, 2… into exactly these teams (biggest team goes first, so it has the last spot too). */
 export function lineFor(teams, seed) {
@@ -181,7 +182,7 @@ export function installTeamDraw({ S, P, colorOf, initials, fetchGames, route }) 
     if (again) { history.replaceState(null, '', '#/'); if (teams) return play(teams, night); return; }
     if (!night) return;
     const [h, m] = drawTimeStr(night).split(':').map(Number), due = zonedTime(night, h, m, S.data.league.timezone || 'America/New_York').getTime();
-    if (Date.now() < due) return;
+    if (Date.now() < due || Date.now() >= due + SHOW_MIN * 60e3) return;
     if (!teams) { // the moment it's due, ask for the draw instead of waiting for the 45s refresh
       if (Date.now() - asked < 4000) return; asked = Date.now();
       const g = await fetchGames(); if (g) S.games = g; return;

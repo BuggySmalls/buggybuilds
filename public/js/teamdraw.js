@@ -160,11 +160,10 @@ export function drawTeamShow(c, W, H, t, d) {
 /* What it sounds like (names are in sound.js) */
 export function drawCues(d) {
   const n = d.line.length, T = timing(n);
-  const num = ['', 'One!', 'Two!', 'Three!', 'Four!'], two = d.teams.length === 2, versus = d.teams.map(x => x.name).join(', versus, ');
-  return [[0, 'hit'], [0.1, 'music', T.look - 0.1, 'jam', 0.8], [1.2, 'steps', 1.2 + n * 0.07], [1.5, 'whistle', 0.35], [1.95, 'talk', 'coach', 'Line up!'], [2.8, 'talk', 'coach', two ? 'Count off! Ones and twos!' : 'Count off!', { rate: 1.25 }],
-    ...d.line.map((l, i) => [T.count + i * T.step, 'talk', 'coach', num[l.num], { rate: 1.15, pitch: l.num % 2 ? 0.9 : 1.15 }]), [T.counted + 0.15, 'talk', 'coach', 'Now, look down.'], [T.look + 0.1, 'drum', T.shirts - T.look - 0.1],
-    ...d.line.map((l, i) => [T.shirts + i * WAVE, 'snap', l.num]), [T.dyed + 0.05, 'talk', 'coach', 'That’s your team!', { rate: 1.15 }], [T.run - 0.75, 'roll', 0.8], [T.run - 0.05, 'crash'], [T.run + 0.12, 'talk', 'ball', 'Split!'], [T.run + 0.8, 'whoosh'],
-    [T.vs - 0.1, 'hit'], [T.vs, 'music', 5.8, 'jam'], [T.vs + 0.3, 'talk', 'announcer', versus + '!'], [T.vs + 2.6, 'cheer', 2.6]];
+  return [[0, 'hit'], [0.1, 'music', T.look - 0.1, 'jam', 0.8], [1.2, 'steps', 1.2 + n * 0.07], [1.75, 'whistle', 0.5], [3.0, 'whistle', 0.3],
+    ...d.line.map((l, i) => [T.count + i * T.step, 'snap', l.num]), [T.look + 0.1, 'drum', T.shirts - T.look - 0.1],
+    ...d.line.map((l, i) => [T.shirts + i * WAVE, 'snap', l.num]), [T.run - 0.75, 'roll', 0.8], [T.run - 0.05, 'crash'], [T.run + 0.05, 'boing'], [T.run + 0.8, 'whoosh'],
+    [T.vs - 0.1, 'hit'], [T.vs, 'music', 5.8, 'jam'], [T.vs + 2.6, 'cheer', 2.6]];
 }
 /* ---------- when it plays ---------- */
 export function installTeamDraw({ S, P, colorOf, initials, fetchGames, route }) {

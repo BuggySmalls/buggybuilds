@@ -1,30 +1,13 @@
-// Sound for the full-screen scenes (Nick, Dec 16 2026). Music and effects are synthesized here, voices are the phone's own speech (cue `talk`, who, text), no audio files. Scenes start muted, since phones
+// Sound for the full-screen scenes (Nick, Dec 16 2026). Music and effects are synthesized here, no audio files. No computer voices (Nick tried them Dec 16 2026 and hated them). Scenes start muted, since phones
 // only allow sound after a tap: the speaker button in the corner turns it on. A cue is [seconds, name, ...args].
-let ac = null, out = null, noise = null, master = null, duckT = 0;
-/* Voices: the phone's own speech. Each part asks for a fitting voice by name and falls back to any English one. */
-const TTS = typeof window !== 'undefined' && window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
-const CAST = {
-  coach: { names: ['Rocko', 'Reed', 'Ralph', 'Aaron', 'Fred', 'Google UK English Male', 'Daniel'], pitch: 0.75, rate: 1.1 },
-  announcer: { names: ['Reed', 'Aaron', 'Alex', 'Google UK English Male', 'Daniel', 'Fred'], pitch: 0.6, rate: 1 },
-  ball: { names: ['Grandpa', 'Ralph', 'Rocko', 'Fred', 'Google UK English Male', 'Daniel'], pitch: 0.1, rate: 0.75 },
-  alien: { names: ['Zarvox', 'Trinoids', 'Fred', 'Daniel'], pitch: 1.5, rate: 1 },
-};
-try { TTS?.getVoices(); } catch { /* none */ }
-function voice(names) { const all = TTS.getVoices().filter(v => /^en/i.test(v.lang)); for (const n of names) { const v = all.find(x => x.name.startsWith(n) && /US/i.test(x.lang)) || all.find(x => x.name.startsWith(n)); if (v) return v; } return all.find(v => /US/i.test(v.lang)) || all[0] || null; }
-function duck(on) { clearTimeout(duckT); if (!ac || !master) return; master.gain.setTargetAtTime(on ? 0.42 : 1.35, ac.currentTime, on ? 0.04 : 0.25); if (on) duckT = setTimeout(() => duck(false), 3500); }
-function speak(who, text, { rate = 1, pitch = 1, queue = false } = {}) {
-  if (!TTS) return; const p = CAST[who], u = new SpeechSynthesisUtterance(text), v = voice(p.names); if (v) u.voice = v; u.lang = v?.lang || 'en-US'; u.pitch = Math.max(0, Math.min(2, p.pitch * pitch)); u.rate = p.rate * rate; u.volume = 1;
-  if (!queue && (TTS.speaking || TTS.pending)) TTS.cancel();
-  u.onend = () => { if (!TTS.speaking && !TTS.pending) { clearTimeout(duckT); duckT = setTimeout(() => duck(false), 450); } }; duck(true); TTS.speak(u);
-}
-const hush = () => { try { TTS?.cancel(); } catch { /* fine */ } };
+let ac = null, out = null, noise = null;
 export function audioOn() {
-  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; ac = new A(); out = ac.createDynamicsCompressor(); master = ac.createGain(); master.gain.value = 1.35; out.connect(master); master.connect(ac.destination);
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; ac = new A(); out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = 1.35; out.connect(g); g.connect(ac.destination);
     noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  ac.resume?.(); try { if (TTS) { TTS.resume(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; TTS.speak(u); } } catch { /* music only */ } return true; // speaking inside the tap is what lets iPhones talk later
+  ac.resume?.(); return true;
 }
-export function audioOff() { hush(); ac?.suspend?.(); }
-export function audioEnd() { hush(); clearTimeout(duckT); try { ac?.close?.(); } catch { /* already closed */ } ac = out = noise = master = null; } // cuts off anything still ringing
+export function audioOff() { ac?.suspend?.(); }
+export function audioEnd() { try { ac?.close?.(); } catch { /* already closed */ } ac = out = noise = null; } // cuts off anything still ringing
 const env = (v, t, a, d, peak) => { v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(peak, t + a); v.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
 function tone(t, f, d, { to = f, type = 'sine', vol = 0.3, a = 0.005 } = {}) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + a + d); env(g, t, a, d, vol); o.connect(g); g.connect(out); o.start(t); o.stop(t + a + d + 0.05); return o; }
 function hiss(t, d, { f = 1000, to = f, q = 1, type = 'bandpass', vol = 0.3, a = 0.005 } = {}) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + a + d); env(g, t, a, d, vol); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + a + d + 0.05); }
@@ -40,7 +23,6 @@ const _ = null, SONGS = {
   funk: { bpm: 112, bars: [[43, 0], [48, 0], [43, 0], [50, 0]], bass: [0, _, _, 0, _, 0, 10, 12, _, _, 0, _, 7, _, 9, 10], stab: [_, _, 1, _, _, _, 1, _, _, _, 1, _, _, 1, _, _], lead: [12, 16, 19, _, 16, _, 12, _, 21, _, 19, _, 16, _, _, _], cut: 3200, four: false },
 };
 const LIB = {
-  talk(t, who, text, opts) { speak(who, text, opts); },
   music(t, secs, name = 'jam', vol = 1, lead = true) { const s = SONGS[name], q = 60 / s.bpm / 4; for (let i = 0; i * q < secs; i++) { const at = t + i * q, k = i % 16, bar = Math.floor(i / 16), [root, minor] = s.bars[bar % 4];
     if (s.four ? k % 4 === 0 : k === 0 || k === 7 || k === 10) kick(at, 0.5 * vol); if (k === 4 || k === 12) clap(at, 0.24 * vol); hat(at, (k % 4 === 2 ? 0.11 : 0.045) * vol, k % 4 === 2 ? 0.07 : 0.025);
     if (s.bass[k] != null) synth(at, root - 12 + s.bass[k], q * 1.5, { vol: 0.24 * vol, cut: 900, q: 5 });

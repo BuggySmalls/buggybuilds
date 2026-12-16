@@ -3,7 +3,7 @@
 // Never plays with reduced motion on, over typing, or over a dialog. See it any time at #/?showtime
 import { nextNight } from './engine.js';
 import { audioOn, audioOff, audioEnd, playCue } from './sound.js';
-export const LENGTH = 8.8; // seconds
+export const LENGTH = 7.6; // seconds
 const HIT = 2.15, PK = '#FF2E93', CY = '#00E5E8', YL = '#FFE347', VI = '#9A5CFF', OR = '#FF7A1A', LM = '#7CFF4F';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = t => 1 - (1 - t) ** 3, back = t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
@@ -137,8 +137,8 @@ export async function stage(draw, length, { tapSkips = true, ready, cues = [] } 
     Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).then(() => { requestAnimationFrame(tick); setTimeout(end, (length + 4) * 1000); }); // never trap anyone behind it
   });
 }
-export const playShow = (opts = {}, where = opts.where) => stage((c, W, H, t) => drawShow(c, W, H, t, opts), LENGTH, { cues: [[0, 'buzz', 0.4], [0.1, 'music', HIT - 0.15, 'jam', 0.7, false], [0.8, 'roll', 1.35], [HIT, 'crash'], [HIT + 0.35, 'talk', 'announcer', 'Strike!', { rate: 1.1 }], [HIT + 0.6, 'cheer', 1.6], [HIT + 0.45, 'music', LENGTH - HIT - 0.6, 'jam'],
-  [HIT + 1.1, 'talk', 'announcer', 'Let’s get ready to', { rate: 1.05 }], [HIT + 2.1, 'talk', 'announcer', 'Rumbowl!', { rate: 0.5, pitch: 0.8, queue: true }], [HIT + 3.4, 'hit'], [HIT + 3.5, 'talk', 'announcer', `Tonight! ${where || 'Kingstown Bowl'}!`.toLowerCase(), { rate: 1.1, queue: true }]] });
+export const playShow = (opts = {}) => stage((c, W, H, t) => drawShow(c, W, H, t, opts), LENGTH, { cues: [[0, 'buzz', 0.4], [0.1, 'music', HIT - 0.15, 'jam', 0.7, false], [0.8, 'roll', 1.35], [HIT, 'crash'], [HIT + 0.6, 'cheer', 1.6], [HIT + 0.45, 'music', LENGTH - HIT - 0.6, 'jam'],
+  [HIT + 1.5, 'drum', 1.3], [HIT + 2.9, 'hit'], [HIT + 3.2, 'hit']] });
 /* When it plays */
 export function installShowtime({ S }) {
   const check = () => {

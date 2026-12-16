@@ -1,19 +1,53 @@
-// Sound for the full-screen scenes (Nick, Dec 16 2026). Everything is synthesized here, no audio files. Scenes start muted, since phones
+// Sound for the full-screen scenes (Nick, Dec 16 2026). Music and effects are synthesized here, voices are the phone's own speech (cue `talk`, who, text), no audio files. Scenes start muted, since phones
 // only allow sound after a tap: the speaker button in the corner turns it on. A cue is [seconds, name, ...args].
-let ac = null, out = null, noise = null;
-export function audioOn() {
-  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; ac = new A(); out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = 1.35; out.connect(g); g.connect(ac.destination);
-    noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  ac.resume?.(); return true;
+let ac = null, out = null, noise = null, master = null, duckT = 0;
+/* Voices: the phone's own speech. Each part asks for a fitting voice by name and falls back to any English one. */
+const TTS = typeof window !== 'undefined' && window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+const CAST = {
+  coach: { names: ['Rocko', 'Reed', 'Ralph', 'Aaron', 'Fred', 'Google UK English Male', 'Daniel'], pitch: 0.75, rate: 1.1 },
+  announcer: { names: ['Reed', 'Aaron', 'Alex', 'Google UK English Male', 'Daniel', 'Fred'], pitch: 0.6, rate: 1 },
+  ball: { names: ['Grandpa', 'Ralph', 'Rocko', 'Fred', 'Google UK English Male', 'Daniel'], pitch: 0.1, rate: 0.75 },
+  alien: { names: ['Zarvox', 'Trinoids', 'Fred', 'Daniel'], pitch: 1.5, rate: 1 },
+};
+try { TTS?.getVoices(); } catch { /* none */ }
+function voice(names) { const all = TTS.getVoices().filter(v => /^en/i.test(v.lang)); for (const n of names) { const v = all.find(x => x.name.startsWith(n) && /US/i.test(x.lang)) || all.find(x => x.name.startsWith(n)); if (v) return v; } return all.find(v => /US/i.test(v.lang)) || all[0] || null; }
+function duck(on) { clearTimeout(duckT); if (!ac || !master) return; master.gain.setTargetAtTime(on ? 0.42 : 1.35, ac.currentTime, on ? 0.04 : 0.25); if (on) duckT = setTimeout(() => duck(false), 3500); }
+function speak(who, text, { rate = 1, pitch = 1, queue = false } = {}) {
+  if (!TTS) return; const p = CAST[who], u = new SpeechSynthesisUtterance(text), v = voice(p.names); if (v) u.voice = v; u.lang = v?.lang || 'en-US'; u.pitch = Math.max(0, Math.min(2, p.pitch * pitch)); u.rate = p.rate * rate; u.volume = 1;
+  if (!queue && (TTS.speaking || TTS.pending)) TTS.cancel();
+  u.onend = () => { if (!TTS.speaking && !TTS.pending) { clearTimeout(duckT); duckT = setTimeout(() => duck(false), 450); } }; duck(true); TTS.speak(u);
 }
-export function audioOff() { ac?.suspend?.(); }
-export function audioEnd() { try { ac?.close?.(); } catch { /* already closed */ } ac = out = noise = null; } // cuts off anything still ringing
+const hush = () => { try { TTS?.cancel(); } catch { /* fine */ } };
+export function audioOn() {
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; ac = new A(); out = ac.createDynamicsCompressor(); master = ac.createGain(); master.gain.value = 1.35; out.connect(master); master.connect(ac.destination);
+    noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  ac.resume?.(); try { if (TTS) { TTS.resume(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; TTS.speak(u); } } catch { /* music only */ } return true; // speaking inside the tap is what lets iPhones talk later
+}
+export function audioOff() { hush(); ac?.suspend?.(); }
+export function audioEnd() { hush(); clearTimeout(duckT); try { ac?.close?.(); } catch { /* already closed */ } ac = out = noise = master = null; } // cuts off anything still ringing
 const env = (v, t, a, d, peak) => { v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(peak, t + a); v.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
 function tone(t, f, d, { to = f, type = 'sine', vol = 0.3, a = 0.005 } = {}) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + a + d); env(g, t, a, d, vol); o.connect(g); g.connect(out); o.start(t); o.stop(t + a + d + 0.05); return o; }
 function hiss(t, d, { f = 1000, to = f, q = 1, type = 'bandpass', vol = 0.3, a = 0.005 } = {}) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + a + d); env(g, t, a, d, vol); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + a + d + 0.05); }
 const wood = (t, f, vol) => { tone(t, f, 0.07, { to: f * 0.7, type: 'triangle', vol }); hiss(t, 0.03, { f: f * 2.4, q: 3, vol: vol * 0.9 }); };
 const NOTE = n => 440 * 2 ** ((n - 69) / 12);
+// a warm synth voice: two detuned saws through a closing filter
+function synth(t, n, d, { vol = 0.1, cut = 1800, q = 2, type = 'sawtooth' } = {}) { const b = ac.createBiquadFilter(), g = ac.createGain(); b.type = 'lowpass'; b.Q.value = q; b.frequency.setValueAtTime(cut, t); b.frequency.exponentialRampToValueAtTime(Math.max(120, cut * 0.25), t + d); env(g, t, 0.006, d, vol); b.connect(g); g.connect(out); for (const c of [-6, 6]) { const o = ac.createOscillator(); o.type = type; o.frequency.value = NOTE(n); o.detune.value = c; o.connect(b); o.start(t); o.stop(t + d + 0.06); } }
+const kick = (t, v = 0.55) => tone(t, 150, 0.2, { to: 42, vol: v, a: 0.002 }), clap = (t, v = 0.28) => { for (const d of [0, 0.011, 0.023]) hiss(t + d, d ? 0.11 : 0.02, { f: 1500, q: 0.9, vol: v }); }, hat = (t, v = 0.07, d = 0.03) => hiss(t, d, { f: 9000, q: 0.8, type: 'highpass', vol: v, a: 0.002 });
+// Songs: chords (root, minor?) one per bar; bass, stab and lead are 16 steps (null = rest, numbers are semitones over the root)
+const _ = null, SONGS = {
+  jam: { bpm: 128, bars: [[45, 1], [41, 0], [48, 0], [43, 0]], bass: [0, _, _, 0, _, _, 0, _, _, 0, _, 12, _, 0, 10, 12], stab: [1, _, _, 1, _, _, 1, _, _, _, 1, _, 1, _, _, _], lead: [12, _, _, 12, _, _, 7, _, 12, _, _, 15, _, 12, _, _], cut: 2600, four: true },
+  space: { bpm: 108, bars: [[40, 1], [40, 1], [36, 0], [35, 0]], bass: [0, _, 12, _, 0, _, 12, _, 0, _, 12, _, 0, _, 11, 12], stab: [_, _, _, _, 1, _, _, _, _, _, _, _, 1, _, _, _], lead: [12, _, _, _, 19, _, _, _, 18, _, _, _, 15, _, _, _], cut: 1300, four: false },
+  funk: { bpm: 112, bars: [[43, 0], [48, 0], [43, 0], [50, 0]], bass: [0, _, _, 0, _, 0, 10, 12, _, _, 0, _, 7, _, 9, 10], stab: [_, _, 1, _, _, _, 1, _, _, _, 1, _, _, 1, _, _], lead: [12, 16, 19, _, 16, _, 12, _, 21, _, 19, _, 16, _, _, _], cut: 3200, four: false },
+};
 const LIB = {
+  talk(t, who, text, opts) { speak(who, text, opts); },
+  music(t, secs, name = 'jam', vol = 1, lead = true) { const s = SONGS[name], q = 60 / s.bpm / 4; for (let i = 0; i * q < secs; i++) { const at = t + i * q, k = i % 16, bar = Math.floor(i / 16), [root, minor] = s.bars[bar % 4];
+    if (s.four ? k % 4 === 0 : k === 0 || k === 7 || k === 10) kick(at, 0.5 * vol); if (k === 4 || k === 12) clap(at, 0.24 * vol); hat(at, (k % 4 === 2 ? 0.11 : 0.045) * vol, k % 4 === 2 ? 0.07 : 0.025);
+    if (s.bass[k] != null) synth(at, root - 12 + s.bass[k], q * 1.5, { vol: 0.24 * vol, cut: 900, q: 5 });
+    if (s.stab[k]) for (const n of [12, minor ? 15 : 16, 19]) synth(at, root + n, q * 1.7, { vol: 0.055 * vol, cut: s.cut });
+    if (lead && bar % 4 > 1 && s.lead[k] != null) synth(at, root + 12 + s.lead[k] - (minor ? 0 : s.lead[k] === 15 && name === 'jam' ? -1 : 0), q * 2, { vol: 0.07 * vol, cut: 3600, type: 'square' }); } },
+  hit(t) { kick(t, 0.8); clap(t, 0.3); for (const n of [45, 57, 60, 64]) synth(t, n, 0.6, { vol: 0.1, cut: 4000 }); },
+  snap(t, n) { clap(t, 0.2); kick(t, 0.3); synth(t, n % 2 ? 57 : 64, 0.14, { vol: 0.1, cut: 3500 }); },
   roll(t, d = 1.4) { hiss(t, d, { f: 110, to: 260, q: 0.8, type: 'lowpass', vol: 0.9, a: d * 0.6 }); for (let i = 0; i < d * 9; i++) tone(t + i / 9, 62, 0.07, { vol: 0.12 }); },
   crash(t) { hiss(t, 0.5, { f: 2600, to: 500, q: 0.5, vol: 0.6 }); tone(t, 130, 0.25, { to: 45, vol: 0.6 }); for (let i = 0; i < 16; i++) wood(t + Math.random() ** 1.6 * 0.75, 500 + Math.random() * 900, 0.34 * (1 - i / 22)); },
   cheer(t, d = 2) { for (const f of [700, 1150, 1900]) hiss(t, d, { f, to: f * 1.15, q: 2, vol: 0.16, a: 0.35 }); for (let i = 0; i < 26; i++) hiss(t + 0.2 + Math.random() * d * 0.8, 0.02, { f: 1500 + Math.random() * 900, q: 1.5, vol: 0.2 }); },
@@ -39,4 +73,4 @@ const LIB = {
   groove(t, secs, root = 40, vol = 1) { const q = 60 / 128 / 2; for (let i = 0; i * q < secs; i++) { const n = root + [0, 0, 12, 0, 7, 0, 10, 12][i % 8] + [0, 0, 5, 3][Math.floor(i / 8) % 4]; tone(t + i * q, NOTE(n), q * 0.8, { type: 'square', vol: 0.055 * vol }); if (i % 2) hiss(t + i * q, 0.03, { f: 8000, q: 0.7, vol: 0.06 * vol }); if (i % 4 === 0) tone(t + i * q, 110, 0.1, { to: 45, vol: 0.28 * vol }); if (i % 8 === 4) hiss(t + i * q, 0.1, { f: 1800, q: 0.6, vol: 0.16 * vol }); } },
 };
 // `late` = how far past the cue we already are (sound switched on midway, or a slow frame)
-export function playCue([, name, ...args], late = 0) { if (!ac || ac.state === 'closed') return; try { if (late > 0.25) { if (name !== 'groove') return; args[0] -= late; if (args[0] <= 0.5) return; } LIB[name]?.(ac.currentTime + 0.01, ...args); } catch (e) { console.error(e); } }
+export function playCue([, name, ...args], late = 0) { if (!ac || ac.state === 'closed') return; try { if (late > 0.25) { if (name !== 'groove' && name !== 'music') return; args = [...args]; args[0] -= late; if (args[0] <= 0.5) return; } LIB[name]?.(ac.currentTime + 0.01, ...args); } catch (e) { console.error(e); } }

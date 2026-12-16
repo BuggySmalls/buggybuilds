@@ -3,7 +3,7 @@
 // Never plays with reduced motion on, over typing, or over a dialog. See it any time at #/?showtime
 import { nextNight } from './engine.js';
 import { audioOn, audioOff, audioEnd, playCue } from './sound.js';
-export const LENGTH = 7.6; // seconds
+export const LENGTH = 8.8; // seconds
 const HIT = 2.15, PK = '#FF2E93', CY = '#00E5E8', YL = '#FFE347', VI = '#9A5CFF', OR = '#FF7A1A', LM = '#7CFF4F';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = t => 1 - (1 - t) ** 3, back = t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
@@ -128,7 +128,7 @@ export async function stage(draw, length, { tapSkips = true, ready, cues = [] } 
   fit(); addEventListener('resize', fit);
   return new Promise(done => {
     let over = false, t0 = null, now2 = 0; const fired = new Set();
-    snd.addEventListener('click', e => { e.stopPropagation(); loud = !loud && audioOn(); if (!loud) audioOff(); face(); if (loud) for (const q of cues) if (q[1] === 'groove' && q[0] < now2) { fired.add(q); playCue(q, now2 - q[0]); } });
+    snd.addEventListener('click', e => { e.stopPropagation(); loud = !loud && audioOn(); if (!loud) audioOff(); face(); if (loud) for (const q of cues) if (/^(groove|music)$/.test(q[1]) && q[0] < now2 && q[0] + q[2] > now2) { fired.add(q); playCue(q, now2 - q[0]); } });
     const end = () => { if (over) return; over = true; up = false; audioEnd(); removeEventListener('resize', fit); document.removeEventListener('keydown', key); document.documentElement.style.overflow = was; el.style.opacity = 0; el.style.pointerEvents = 'none'; setTimeout(() => { el.remove(); done(); }, 350); };
     const key = e => { if (e.key === 'Escape') end(); };
     (tapSkips ? el : el.children[1]).addEventListener('click', end); document.addEventListener('keydown', key);
@@ -137,7 +137,8 @@ export async function stage(draw, length, { tapSkips = true, ready, cues = [] } 
     Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).then(() => { requestAnimationFrame(tick); setTimeout(end, (length + 4) * 1000); }); // never trap anyone behind it
   });
 }
-export const playShow = (opts = {}) => stage((c, W, H, t) => drawShow(c, W, H, t, opts), LENGTH, { cues: [[0, 'buzz'], [0.4, 'buzz', 0.5], [0.8, 'roll', 1.35], [HIT, 'crash'], [HIT + 0.45, 'fanfare'], [HIT + 0.6, 'cheer', 2.2], [HIT + 1.1, 'buzz', 0.4], [HIT + 1.5, 'letters', 20], [HIT + 2.9, 'tada', 1], [HIT + 3.2, 'tada', 2]] });
+export const playShow = (opts = {}, where = opts.where) => stage((c, W, H, t) => drawShow(c, W, H, t, opts), LENGTH, { cues: [[0, 'buzz', 0.4], [0.1, 'music', HIT - 0.15, 'jam', 0.7, false], [0.8, 'roll', 1.35], [HIT, 'crash'], [HIT + 0.35, 'talk', 'announcer', 'Strike!', { rate: 1.1 }], [HIT + 0.6, 'cheer', 1.6], [HIT + 0.45, 'music', LENGTH - HIT - 0.6, 'jam'],
+  [HIT + 1.1, 'talk', 'announcer', 'Let’s get ready to', { rate: 1.05 }], [HIT + 2.1, 'talk', 'announcer', 'Rumbowl!', { rate: 0.5, pitch: 0.8, queue: true }], [HIT + 3.4, 'hit'], [HIT + 3.5, 'talk', 'announcer', `Tonight! ${where || 'Kingstown Bowl'}!`.toLowerCase(), { rate: 1.1, queue: true }]] });
 /* When it plays */
 export function installShowtime({ S }) {
   const check = () => {

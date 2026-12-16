@@ -168,10 +168,17 @@ export function drawCues(d) {
 /* ---------- when it plays ---------- */
 export function installTeamDraw({ S, P, colorOf, initials, fetchGames, route }) {
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth ? i : null); i.onerror = () => r(null); i.src = src; });
-  async function play(teams, date, rehearsal) {
+  async function play(teams, date, rehearsal, night = date) {
     const d = { teams: teams.map((t, i) => ({ ...t, color: teamColor(t, i) })), line: lineFor(teams, date), people: {}, me: S.me?.playerId, rehearsal, sub: S.data.league.name };
     d.line.forEach((l, i) => { const p = P(l.pid); d.people[l.pid] = { name: p.name, initials: initials(p.name), color: colorOf(p), img: null, phase: i * 1.7 }; });
     const ready = Promise.all(d.line.map(async l => { const src = P(l.pid).photo; if (src) d.people[l.pid].img = await load(src); }));
+    const key3 = S.data.teamNights?.[night]?.scene; // a 3D scene from teamdraw3d.js (ufo, bomb, bowl); the gym class is the default, and the backup on phones without 3D
+    if (key3 && key3 !== 'gym' && d.teams.length === 2) try {
+      const m = await import('./teamdraw3d.js'), T = m.SCENES[key3].timing(d.line.length), tryout = document.createElement('canvas'); tryout.width = 60; tryout.height = 100;
+      const plain = { ...d, people: Object.fromEntries(Object.entries(d.people).map(([k, p]) => [k, { ...p }])) }; // its own copies, so faces aren't cached before the photos load
+      m.SCENES[key3].draw(tryout.getContext('2d'), 60, 100, T.a + 1, plain);
+      return await stage((c, W, H, t) => { m.drawScene3d(c, W, H, t, d, key3); if (rehearsal) say(c, 'REHEARSAL · NOT THE REAL TEAMS', W / 2, t > T.vs - 0.35 ? H - 92 : 92, Math.min(18, W * 0.038), '#FFE347'); }, T.end, { tapSkips: false, ready, cues: m.cues3d(d, key3) });
+    } catch (e) { console.warn('3D scene unavailable, using the gym one', e); }
     await stage((c, W, H, t) => drawTeamShow(c, W, H, t, d), timing(d.line.length).end, { tapSkips: false, ready, cues: drawCues(d) });
   }
   const key = date => 'cb_draw_' + date;
@@ -184,7 +191,7 @@ export function installTeamDraw({ S, P, colorOf, initials, fetchGames, route }) 
       history.replaceState(null, '', '#/');
       let ids = (S.games?.attendance?.[date]?.yes || []).map(x => x.pid).filter(id => S.players[id]); if (ids.length < 4) ids = S.active.slice(0, 10).map(p => p.id);
       ids = shuffled(ids, Math.random); const names = S.data.teamNights?.[date]?.names || ['Team Red', 'Team Blue'];
-      return play(names.map((name, i) => ({ name, pids: ids.filter((_, j) => j % names.length === i) })), 'test' + Math.random(), true);
+      return play(names.map((name, i) => ({ name, pids: ids.filter((_, j) => j % names.length === i) })), 'test' + Math.random(), true, date);
     }
     const night = date && S.data.teamNights?.[date] ? date : null;
     const teams = night && teamsFor(S.data, night, S.games);

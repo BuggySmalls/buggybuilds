@@ -140,7 +140,8 @@ Nick cleared the old roster: bowlers now make their own profiles on the site. Lo
 
 ## Open items (update this list as things change)
 - Dec 2 2026 logged into `events` from liveAdd (Dec 9 2026) after it dropped off the site: the live board only shows the newest unlogged night, so once Dec 9 scores went live, Dec 2 vanished. Frames missing (totals only): Kayleigh G2+G3, Sydney G2+G3, Timmy G3. Recheck against printouts if Nick sends them.
-- Dec 9 2026 is only in `liveAdd`. Log it into `events` before the next night (Dec 16) or it disappears the same way. Lane 5 printout saved on `records`.
+- Dec 9 2026 logged into `events` from liveAdd (Dec 16 2026), all 11 bowlers with frames. Lane 5 printout saved on `records`.
+- "Matt" on the lane screen = The Machine (`the-machine`) unless Nick says otherwise (Nick, Dec 16 2026; was Big Money). Big Money keeps Oct 21 and Nov 11.
 - Poll `champ-scoring-2026-11` is still open; December title race runs on current rules (scratch, points by weekly finish) until Nick decides.
 
 ## Before every push

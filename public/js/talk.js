@@ -80,7 +80,7 @@ export function feedItems() {
   if (me && me === C.S.data.league.commissioner) for (const [date, a] of Object.entries(g.attendance || {})) {
     for (const [list, going] of [[a.yes, true], [a.no, false]]) for (const x of list) if (x.pid !== me)
       out.push({ id: `at${date}${x.pid}${going ? 1 : 0}`, at: x.at, from: x.pid, kind: 'attend', personal: true, link: '#/',
-        text: `${N(x.pid)} is ${going ? 'IN' : 'OUT'} for ${day(date)}. ${a.yes.length} confirmed.` });
+        text: `${N(x.pid)} is ${x.late ? 'running late but IN' : going ? 'IN' : 'OUT'} for ${day(date)}. ${a.yes.length} confirmed.` });
   }
   for (const [date, d] of Object.entries(g.teams || {})) {
     const t = me && d.teams.find(t => t.pids.includes(me)); if (!t) continue;

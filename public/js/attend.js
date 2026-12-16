@@ -8,6 +8,12 @@ import { liveCalc, liveDone } from './sheets.js';
 
 let C; // { S, E, esc, avatar, who, fmtDate, fmtTime, P, route }
 const $ = s => document.querySelector(s);
+// "Shit, I'm late" (Nick, Dec 16 2026): league night, lateCheckIn.from to .to, for anyone who isn't checked in
+function lateOpen(date) {
+  const c = C.S.data.lateCheckIn; if (!c || date !== new Date().toLocaleDateString('en-CA', { timeZone: C.S.data.league.timezone || 'America/New_York' })) return false;
+  const ms = t => { const [h, m] = t.split(':').map(Number); return C.E.zonedTime(date, h, m, C.S.data.league.timezone || 'America/New_York').getTime(); };
+  return Date.now() >= ms(c.from) && Date.now() < ms(c.to);
+}
 
 // When teams get drawn: teamNights[date].drawTime, else league.teamDrawTime, else first ball.
 export function drawTimeStr(date) { const L = C.S.data; return L.teamNights?.[date]?.drawTime || L.league.teamDrawTime || L.league.startTime || '19:15'; }
@@ -35,12 +41,15 @@ export function renderAttendBar() {
   const bar = slot || top; if (slot) top.hidden = true;
   const st = state();
   const key = (location.hash.slice(2).split(/[/?]/)[0]) || 'home';
-  if (!st || ['join', 'login'].includes(key) || (st.locked && !(st.team && st.teams))) { bar.hidden = true; return; }
+  const late = !!st && lateOpen(st.date) && !(C.S.me && st.att.mine === true), mineLate = !!st && !!C.S.me && st.att.yes.some(x => x.late && x.pid === C.S.me.playerId);
+  if (!st || ['join', 'login'].includes(key) || (st.locked && !late && !mineLate && !(st.team && st.teams))) { bar.hidden = true; return; }
   const { att, team, day, locked } = st, S = C.S;
   const chip = team && !slot ? '<span class="at-chip">Team night</span>' : '';
   const count = att.yes.length ? `<span class="at-count">${att.yes.length} in</span>` : '';
   let html;
-  if (locked) html = `${chip}<span class="at-msg"><b>Teams are set.</b> See who you’re bowling with.</span><a class="at-btn yes" href="#/?teams">See teams</a>`;
+  if (late) html = `${chip}<span class="at-msg"><b>Not checked in?</b> ${S.me ? 'Tap it and you’re on the board.' : 'Sign in and tap “I’m late.”'}</span>${count}${S.me ? '<button type="button" class="at-btn yes" data-late>Shit, I’m late</button>' : '<a class="at-btn yes" href="#/login">Sign in</a>'}${team && st.teams ? '<a class="at-btn ghost" href="#/?teams">See teams</a>' : ''}${queueStrip(att)}`;
+  else if (mineLate) { const t = st.teams?.find(t => t.pids.includes(S.me.playerId)), ln = S.games?.lanes?.[st.date]?.lanes?.find(l => l.pids.includes(S.me.playerId)); html = `${chip}<span class="at-msg"><b>You’re checked in. Hurry up.</b>${t ? ` You’re on <b>${C.esc(t.name)}</b>${ln ? `, lane ${C.esc(String(ln.lane))}` : ''}.` : ln ? ` Lane ${C.esc(String(ln.lane))}.` : ''}</span>${t ? '<a class="at-btn yes" href="#/?teams">See teams</a>' : count}`; }
+  else if (locked) html = `${chip}<span class="at-msg"><b>Teams are set.</b> See who you’re bowling with.</span><a class="at-btn yes" href="#/?teams">See teams</a>`;
   else if (!S.me) html = `${chip}<span class="at-msg"><b>Bowling ${day}?</b> Sign in to confirm your attendance.</span>${count}<a class="at-btn yes" href="#/login">Sign in</a>${queueStrip(att)}`;
   else if (att.mine === true) html = `${chip}<span class="at-msg"><b>You’re in for ${day}.</b> ${team ? `You’re in the team queue. Teams get drawn at ${C.fmtTime(drawTimeStr(st.date))}.` : 'See you on the lanes.'}</span>${count}<button type="button" class="at-btn ghost" data-attend="no">Can’t make it</button>${queueStrip(att)}`;
   else if (att.mine === false) html = `${chip}<span class="at-msg"><b>You’re out for ${day}.</b> Plans change?</span>${count}<button type="button" class="at-btn yes" data-attend="yes">I’m in after all</button>${queueStrip(att)}`;
@@ -226,6 +235,8 @@ async function answer(btn, going) {
 export function installAttend(ctx) {
   C = ctx;
   document.addEventListener('click', e => {
+    const lt = e.target.closest('[data-late]');
+    if (lt) { lt.disabled = true; api('/late', { method: 'POST', body: {} }).then(g => { C.S.games = g; const y = scrollY; C.route(); scrollTo(0, y); }).catch(err => { lt.disabled = false; alert(err.message); }); return; }
     const b = e.target.closest('[data-attend]'); if (!b) return;
     answer(b, b.dataset.attend === 'yes');
   });

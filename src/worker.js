@@ -204,6 +204,8 @@ export class Accounts extends DurableObject {
     // Dollars only reach the purse once both have confirmed.
     const cols = this.sql.exec('PRAGMA table_info(bets)').toArray().map(c => c.name);
     if (!cols.includes('paid_at')) this.sql.exec('ALTER TABLE bets ADD COLUMN paid_at INTEGER');
+    // "Shit, I'm late" check-ins (Nick, Dec 16 2026)
+    if (!this.sql.exec('PRAGMA table_info(attendance)').toArray().some(c => c.name === 'late')) this.sql.exec('ALTER TABLE attendance ADD COLUMN late INTEGER NOT NULL DEFAULT 0');
     if (!cols.includes('got_at')) this.sql.exec('ALTER TABLE bets ADD COLUMN got_at INTEGER');
   }
 
@@ -598,6 +600,35 @@ export class Accounts extends DurableObject {
         }
         return json(this.games(L, me));
       }
+      // "Shit, I'm late" (Nick, Dec 16 2026): league night, lateCheckIn.from to .to, for anyone not checked in. If teams and lanes are
+      // already drawn, they join the shorter team (tie: whichever keeps the averages closest) and the shortest lane.
+      if (method === 'POST' && path === '/late') {
+        const L = await this.league(url.origin), date = nyDate(now()), w = this.lateWindow(L, date);
+        if (!w || now() < w.from || now() >= w.to) return fail(400, 'Late check-in isn’t open right now.');
+        if ((L.events || []).some(e => e.date === date && e.status === 'completed')) return fail(400, 'Tonight’s already in the books.');
+        if (this.sql.exec('SELECT going FROM attendance WHERE date = ? AND ukey = ?', date, me.ukey).toArray()[0]?.going) return fail(409, 'You’re already checked in.');
+        await this.drawDue(L);
+        this.sql.exec('INSERT INTO attendance (date, ukey, going, at, late) VALUES (?,?,1,?,1) ON CONFLICT(date, ukey) DO UPDATE SET going = 1, at = excluded.at, late = 1', date, me.ukey, now());
+        const pid = me.player_id; let team = null, lane = null;
+        const td = this.sql.exec('SELECT teams FROM teamdraws WHERE date = ?', date).toArray()[0];
+        if (td) {
+          const teams = JSON.parse(td.teams); team = teams.find(t => t.pids.includes(pid));
+          if (!team) {
+            const avg = this.recentAvgs(L, date), mean = a => a.reduce((x, p) => x + avg(p), 0) / a.length, least = Math.min(...teams.map(t => t.pids.length));
+            const spread = t => { const m = teams.map(x => mean(x === t ? [...x.pids, pid] : x.pids)); return Math.max(...m) - Math.min(...m); };
+            team = teams.filter(t => t.pids.length === least).sort((a, b) => spread(a) - spread(b))[0]; team.pids.push(pid);
+            this.sql.exec('UPDATE teamdraws SET teams = ? WHERE date = ?', JSON.stringify(teams), date);
+          }
+        }
+        const ld = this.sql.exec('SELECT lanes FROM lanedraws WHERE date = ?', date).toArray()[0];
+        if (ld) {
+          const row = laneRow(ld.lanes); lane = row.lanes.find(l => l.pids.includes(pid));
+          if (!lane) { lane = [...row.lanes].sort((a, b) => a.pids.length - b.pids.length)[0]; lane.pids.push(pid); this.sql.exec('UPDATE lanedraws SET lanes = ? WHERE date = ?', JSON.stringify(row), date); }
+        }
+        const name = this.merged(L).find(p => p.id === pid)?.name || me.username;
+        this.ctx.waitUntil(this.push(L, `${name} is running late`, `They’re coming.${team ? ` Added to ${team.name}.` : ''}${lane ? ` Lane ${lane.lane}.` : ''}`, 'runner'));
+        return json(this.games(L, me));
+      }
       if (method === 'POST' && (path === '/post' || path === '/post-media')) {
         const raw = path === '/post-media';
         const body = raw ? { msg: url.searchParams.get('msg') || '', to: url.searchParams.get('to') || '' } : await request.json();
@@ -915,6 +946,20 @@ export class Accounts extends DurableObject {
     if (lock - now() > 8 * 86400e3) return 'Too early. Picks open the week of.';
     return null;
   }
+  // Late check-in window for a league night, or null when that date isn't one
+  lateWindow(L, date) {
+    const lg = L.league || {}, c = L.lateCheckIn; if (!c?.from || !c?.to) return null;
+    if (WEEKDAYS[new Date(date + 'T12:00:00Z').getUTCDay()] !== (lg.weekday || 'Wednesday') || (lg.skipDates || []).includes(date)) return null;
+    return { from: zonedMs(date, c.from, lg.timezone), to: zonedMs(date, c.to, lg.timezone) };
+  }
+  // Same averages the team draw uses: last `handicap.games` games before that night, else the league average
+  recentAvgs(L, date) {
+    const games = {}, win = L.league?.handicap?.games || 0;
+    for (const e of [...(L.events || [])].filter(e => e.status === 'completed' && e.date < date && e.scores).sort((a, b) => a.date.localeCompare(b.date)))
+      for (const [pid, arr] of Object.entries(e.scores)) (games[pid] ??= []).push(...arr.filter(Number.isFinite));
+    const m = a => a.reduce((x, y) => x + y, 0) / a.length, every = Object.values(games).flat(), fill = every.length ? m(every) : 115;
+    return pid => games[pid]?.length ? m(win ? games[pid].slice(-win) : games[pid]) : fill;
+  }
   // Who won a settled betcha: higher series that night (same rule as the site). Null if not scored, tie or no-show.
   betWinner(L, b) {
     const e = (L.events || []).find(x => x.date === b.date && x.status === 'completed' && x.scores);
@@ -1204,10 +1249,10 @@ export class Accounts extends DurableObject {
         ...(x.media && { img: x.media.startsWith('m') ? `/api/media/${x.media.slice(1)}` : x.media, gif: !x.media.startsWith('m') || undefined }) }));
     const seenAt = me ? (this.sql.exec('SELECT at FROM seen WHERE ukey = ?', me.ukey).toArray()[0]?.at || 0) : 0;
     const attendance = {};
-    for (const r of this.sql.exec('SELECT date, ukey, going, at FROM attendance ORDER BY at').toArray()) {
+    for (const r of this.sql.exec('SELECT date, ukey, going, at, late FROM attendance ORDER BY at').toArray()) {
       if (!live(r.ukey)) continue;
       const a = attendance[r.date] ??= { lockAt: L.teamNights?.[r.date] ? this.drawAt(L, r.date) : this.lockAt(L, r.date), drawAt: L.teamNights?.[r.date] ? this.drawAt(L, r.date) : null, yes: [], no: [], mine: null };
-      a[r.going ? 'yes' : 'no'].push({ pid: pidOf[r.ukey], at: r.at });
+      a[r.going ? 'yes' : 'no'].push({ pid: pidOf[r.ukey], at: r.at, ...(r.going && r.late && { late: true }) });
       if (me && r.ukey === me.ukey) a.mine = !!r.going;
     }
     for (const date of new Set([...Object.keys(L.teamNights || {}), ...Object.keys(L.nightGuests || {})])) for (const pid of this.nightGuests(L, date)) {

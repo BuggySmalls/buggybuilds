@@ -1500,6 +1500,7 @@
     "2027-02-24": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
     "2027-03-10": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" }
   },
+  "lateCheckIn": { "from": "19:05", "to": "20:30" },
   "teamPairs": [
     [
       "poopbird",

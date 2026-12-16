@@ -154,6 +154,7 @@ Nick cleared the old roster: bowlers now make their own profiles on the site. Lo
 - Poll `champ-scoring-2026-11` is still open; December title race runs on current rules (scratch, points by weekly finish) until Nick decides.
 
 ## Before every push
+Deploy check: `gh api repos/BuggySmalls/buggybuilds/commits/<sha>/check-runs` ("Workers Builds"). Pushing the same commit to `poll-request` starts a second build that fails and overwrites the result, so check the deploy before pulling attendance.
 ```
 node scripts/validate.mjs && node scripts/test.mjs
 ```

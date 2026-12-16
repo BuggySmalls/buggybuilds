@@ -9,6 +9,7 @@ import { installAttend, renderAttendBar, homeAttend, nightTeams, homeTeamBoard, 
 import { installPoll, homePoll } from './poll.js';
 import { installIdeas, renderIdeas } from './ideas.js';
 import { installReact } from './react.js';
+import { installCliques, profileCliques, badgeCliques } from './cliques.js';
 import { installArcade, arcadeButton } from './arcade.js';
 import { installSheets, homeSheets, sheetThumbs, liveNow, liveDate, liveCalc, liveDone } from './sheets.js';
 
@@ -719,6 +720,7 @@ pages.player = id => {
       ${p.nickname ? `<div style="font:700 20px var(--display);color:var(--maple)">“${esc(p.nickname)}”</div>` : ''}
       ${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ''}
       ${aliases.length ? `<div class="aliases"><span>Known aliases</span>${aliases.map(a => `<b>${esc(a)}</b>`).join('')}</div>` : ''}
+      ${profileCliques(id)}
       <div class="facts">${p.hand ? `<span>Bowls <b>${esc(p.hand.toLowerCase())}</b></span>` : ''}${p.ball ? `<span>Ball <b>${p.ball} lb</b></span>` : ''}${p.cereal ? `<span>Cereal <b>${esc(p.cereal)}</b></span>` : ''}${p.song ? `<span>Walk-up <b>${esc(p.song)}</b></span>` : ''}<span>Joined <b>${fmtDate(p.joined, { month: 'short', year: 'numeric' })}</b></span><span>Monthly titles <b>${champs.length}</b></span><span>Streak ${streakTag(streak)}</span><span>Nights bowled <b>${att.attended}</b></span>${(() => { const r = S.games ? calloutRecord(id) : null; return r && r.w + r.l + r.t ? `<span>Call-outs <b>${r.w}-${r.l}${r.t ? '-' + r.t : ''}</b></span>` : ''; })()}${(() => { const r = S.games ? betRecord(id) : null; return r && r.w + r.l + r.t ? `<span>Betchas <b>${r.w}-${r.l}${r.t ? '-' + r.t : ''}</b></span>` : ''; })()}${(() => { const t = S.games ? pickTable().find(x => x.id === id) : null; return t ? `<span>Pick’em <b>${t.pts} pts</b></span>` : ''; })()}</div>
     </div>
     <div class="big-rank"><b>${rank ?? '–'}</b><span>Season rank</span></div>
@@ -830,6 +832,7 @@ function openBadge(pid, key) {
       const head = `<div class="bd-pct"><b>${pct}%</b> of bowlers have this badge <span class="faint">(${have} of ${pool.length})</span>${have ? '<span class="bd-who-hint">See who ›</span>' : ''}</div><div class="bd-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
       if (!have) return `<div class="bd-rarity">${head}</div>`;
       return `<details class="bd-rarity bd-who"><summary>${head}</summary><div class="bd-who-list">${who.map(w => `<button type="button" class="bd-who-row${w.p.id === pid ? ' me' : ''}" data-badge="${esc(w.p.id)}:${esc(key)}">${avatar(w.p, 26)}<span class="bd-who-name">${esc(w.p.name)}</span><span class="bd-x">×${w.n}</span></button>`).join('')}</div></details>`; })()}
+    ${badgeCliques(key)}
     <div class="bd-sub">${pl(p.id)} · ${got ? `earned ${got.count} time${got.count === 1 ? '' : 's'}` : 'not earned yet'}</div>
     ${rows ? `<div class="bd-list">${rows}</div>` : `<p class="small muted">${b.manual ? 'Handed out by Nick.' : 'Nothing yet — keep bowling.'}</p>`}
   </div>`;
@@ -1064,6 +1067,7 @@ pages.faq = () => {
     qa('How does the purse work?', `<p>${S.data.league.purse?.betchasOnly ? 'Right now the only money on the purse is Betchas: put a dollar amount in one, win it, and once you tap “Got paid” it goes on your winnings. There’s no nightly buy-in or payout until the league decides on one.' : S.data.league.purse ? `Everyone who bowls puts in $${S.data.league.purse.buyIn} a night. The pot pays out ${S.data.league.purse.payouts.map(p => `${Math.round(p.share * 100)}% for ${p.label.toLowerCase()}`).join(' and ')}, on scratch scores. Ties split it. The Purse page tracks lifetime winnings and net (won minus paid in).${S.data.league.purse.confirmed ? '' : ' <b>These are proposed rules and not final yet.</b>'}` : 'No purse is set up yet.'}</p>`),
     qa('Can I get league nights in my calendar?', `<p>Yes. Tap <b>Add league nights to my calendar</b> on the home or schedule page. Your phone subscribes to the schedule, so skipped weeks or time changes update on their own, with reminders at 9 AM the day of and an hour before. On iPhone, turn off <b>Remove Alerts</b> when you subscribe so the reminders come through.</p>`),
     qa('What counts as a record?', `<p>The Hall of Fame and Hall of Shame update themselves the moment a mark is beaten. The Leaderboards page keeps the top 25 games and series ever bowled, plus the full history of who held each record. Nick can also add custom awards.</p>`),
+    qa('What’s a clique?', `<p>A small group that not everyone gets to be in. Some are tied to a <b>badge</b>: earn it and you’re in, and there’s no other way. <b>Turkey Club</b> takes three strikes in a row, and <b>10th Frame</b> takes three strikes in the 10th. Others are <b>invite only</b>, and the founder picks who gets asked.</p><p>Signed-in bowlers can start up to three. Members can flex on anyone who isn’t in, which posts in Chit Chat. <a href="#/cliques">See the cliques</a>.</p>`),
     qa('How do badges work?', `<p>Badges unlock automatically from the scores, and you can earn each one again and again. The number in the middle is how many times you've earned it. Hall of Shame badges show up in their own color.</p><p>A few to chase: Dutch 200 (strike, spare, strike, spare all game for exactly 200), Triplicate (the same score three games in a row), Clean Sweep (top score in all three games), and Giant Killer (outscore the league leader). And a few to avoid: Soggy Cereal (a game under 100) and Heartbreaker (losing by a single pin). Lubed Up is the only one Nick hands out himself: slip on the lane and it's yours.</p><p>Show off: on your profile's edit page, pick up to two badges you've earned and they show up big next to your name. Gold for the good ones, brown for the Hall of Shame.</p>`),
   ])}`;
 };
@@ -1364,7 +1368,7 @@ function route() {
   const more = document.querySelector('.tabbar [data-more]');
   if (more) more.toggleAttribute('data-active', !['home', 'standings', 'players', 'talk'].includes(navKey));
   document.body.classList.remove('sheet-open');
-  const title = { home: '', standings: 'Standings', players: 'Players', player: P(parts[1]).name, stats: 'Statistics', schedule: 'Schedule', night: 'Results', championships: 'Monthly Championships', power: 'Power Rankings', records: 'League Records', rivalries: 'Rivalries', leaderboards: 'Leaderboards', purse: 'Purse', faq: 'League Rules & FAQ', pickem: 'Pick’em', poll: S.data.poll?.title || 'League Poll', scores: 'Upload scores', talk: 'Chit Chat', betcha: 'Betcha', ideas: 'Your ideas', arcade: 'Arcade', join: 'Join', login: 'Sign in', me: 'My profile' }[key];
+  const title = { home: '', standings: 'Standings', players: 'Players', player: P(parts[1]).name, stats: 'Statistics', schedule: 'Schedule', night: 'Results', championships: 'Monthly Championships', power: 'Power Rankings', records: 'League Records', rivalries: 'Rivalries', cliques: 'Cliques', leaderboards: 'Leaderboards', purse: 'Purse', faq: 'League Rules & FAQ', pickem: 'Pick’em', poll: S.data.poll?.title || 'League Poll', scores: 'Upload scores', talk: 'Chit Chat', betcha: 'Betcha', ideas: 'Your ideas', arcade: 'Arcade', join: 'Join', login: 'Sign in', me: 'My profile' }[key];
   document.title = `${title ? title + ' · ' : ''}${S.data.league.name}`;
   // Home: the hero comes first with only the attendance bar above it, so the ideas box (and the join bar) sit at the
   // bottom of the page; every other page keeps them at the top (Nick, Nov 25 2026).
@@ -1441,6 +1445,7 @@ installIdeas({ S, esc, pages, empty });
 installArcade({ S, esc, pages, P });
 installSheets({ S, E, pages, esc, empty, who, pl, avatar, fmtDate, P, route, load });
 installReact({ S, esc, pl, P, linkNames, route });
+installCliques({ S, pages, esc, avatar, who, pl, linkNames, empty, P, route });
 document.addEventListener('click', e => { if (!e.target.closest('[data-fact]')) return; S.fact = randomFact(S.fact); const f = $('#fact'); if (f) f.textContent = S.fact; });
 
 /* ================================================================== *

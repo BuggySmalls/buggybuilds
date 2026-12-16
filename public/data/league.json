@@ -1650,6 +1650,13 @@
   "liveFinal": {
     "2026-11-25": true
   },
+  "cliques": {
+    "house": [
+      { "id": "turkey-club", "name": "Turkey Club", "icon": "🦃", "badge": "turkey", "motto": "Three in a row or go home." },
+      { "id": "10th-frame", "name": "10th Frame", "icon": "🔟", "badge": "wildTurkey", "motto": "Struck out the 10th. You didn’t." }
+    ],
+    "hidden": []
+  },
   "poll": {
     "id": "champ-scoring-2026-11",
     "open": true,

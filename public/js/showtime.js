@@ -111,11 +111,12 @@ export function drawShow(c, W, H, t, { when = 'TONIGHT', where = '' } = {}) {
   const out = clamp((t - (LENGTH - 0.45)) / 0.45); c.globalAlpha = out; c.fillStyle = '#07040E'; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
 }
 
+/* Full-screen stage shared by the cut scene and the team draw (teamdraw.js). draw(ctx, W, H, t) paints one moment. */
 let up = false;
-export async function playShow(opts = {}) {
+export const stageBusy = () => up;
+export async function stage(draw, length, { tapSkips = true, ready } = {}) {
   if (up) return; up = true;
-  try { await Promise.race([Promise.all([document.fonts.load('40px Bungee'), document.fonts.load('40px VT323')]), new Promise(r => setTimeout(r, 1200))]); } catch { /* fallback font */ }
-  const el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#07040E;transition:opacity .35s;touch-action:manipulation';
+  const el = document.createElement('div'); el.className = 'showtime'; el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#07040E;transition:opacity .35s;touch-action:manipulation';
   el.innerHTML = '<canvas aria-hidden="true" style="display:block;width:100%;height:100%"></canvas><button type="button" style="position:absolute;right:26px;bottom:max(26px,env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border:2px solid #FFE347;border-radius:12px;background:#0B0714;color:#FFE347;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer">Skip</button>';
   document.body.append(el); const was = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
   const cv = el.firstChild, c = cv.getContext('2d'); let W, H;
@@ -125,11 +126,13 @@ export async function playShow(opts = {}) {
     let over = false, t0 = null;
     const end = () => { if (over) return; over = true; up = false; removeEventListener('resize', fit); document.removeEventListener('keydown', key); document.documentElement.style.overflow = was; el.style.opacity = 0; el.style.pointerEvents = 'none'; setTimeout(() => { el.remove(); done(); }, 350); };
     const key = e => { if (e.key === 'Escape') end(); };
-    el.addEventListener('click', end); document.addEventListener('keydown', key);
-    const tick = now => { if (over) return; t0 ??= now; const t = (now - t0) / 1000; if (t >= LENGTH) return end(); try { drawShow(c, W, H, t, opts); } catch (e) { console.error(e); return end(); } requestAnimationFrame(tick); };
-    requestAnimationFrame(tick); setTimeout(end, (LENGTH + 4) * 1000); // never trap anyone behind it
+    (tapSkips ? el : el.lastChild).addEventListener('click', end); document.addEventListener('keydown', key);
+    const tick = now => { if (over) return; t0 ??= now; const t = (now - t0) / 1000; if (t >= length) return end(); try { draw(c, W, H, t); } catch (e) { console.error(e); return end(); } requestAnimationFrame(tick); };
+    const fonts = Promise.all([document.fonts.load('40px Bungee'), document.fonts.load('40px VT323'), document.fonts.load('700 20px Rubik'), ready]).catch(() => {});
+    Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).then(() => { requestAnimationFrame(tick); setTimeout(end, (length + 4) * 1000); }); // never trap anyone behind it
   });
 }
+export const playShow = (opts = {}) => stage((c, W, H, t) => drawShow(c, W, H, t, opts), LENGTH);
 /* When it plays */
 export function installShowtime({ S }) {
   const check = () => {

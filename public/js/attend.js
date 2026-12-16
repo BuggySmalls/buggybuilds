@@ -77,7 +77,7 @@ function teamCards(teams, n) {
 }
 const TEAM_COLORS = ['#FF3D9A', '#3BE8FF', '#FFC857', '#7B2FF7', '#2E8A64', '#B87A2E'];
 const NAMED = { red: '#FF3B3B', blue: '#3B8BFF', green: '#2ECC71', yellow: '#FFC857', purple: '#9B5CFF', orange: '#FF8A3D', pink: '#FF3D9A' };
-const teamColor = (t, i) => NAMED[(t.name.match(/\b(red|blue|green|yellow|purple|orange|pink)\b/i)?.[1] || '').toLowerCase()] || TEAM_COLORS[i % TEAM_COLORS.length];
+export const teamColor = (t, i) => NAMED[(t.name.match(/\b(red|blue|green|yellow|purple|orange|pink)\b/i)?.[1] || '').toLowerCase()] || TEAM_COLORS[i % TEAM_COLORS.length];
 
 /* Lane draw (Nick, Oct 28 2026): random lanes every week, drawn with the teams. Shown right under the team board. */
 export function homeLaneBoard() {
@@ -134,7 +134,7 @@ export function homeTeamBoard(where = 'top') {
   return `<section class="team-board${teams.length === 2 ? ' two' : ''}" id="teamboard">
     <div class="tb-head"><span class="tb-live">${fin ? 'FINAL · ' + esc(day) : live && liveDone(st.date, live) ? 'FINAL' : '● LIVE'}</span><b>${teams.map(t => esc(t.name)).join(' vs ')}</b><span class="tb-lead">${lead}</span></div>
     <div class="tb-row">${vs}</div>
-    <p class="tb-foot small">Team wins = games won. Total points = all handicap pins. ${fin ? `Final, from the official scoresheets. <a href="#/night/${fin.n.date}">Full night</a>` : 'Live as Nick approves scores from the lanes. <a href="#/scores">Add your score</a>'} · <a href="#/faq">How team scoring works</a></p></section>`;
+    <p class="tb-foot small">Team wins = games won. Total points = all handicap pins. ${fin ? `Final, from the official scoresheets. <a href="#/night/${fin.n.date}">Full night</a>` : 'Live as Nick approves scores from the lanes. <a href="#/scores">Add your score</a>'}${fin ? '' : ' · <a href="#/?teamdraw">Watch the draw</a>'} · <a href="#/faq">How team scoring works</a></p></section>`;
 }
 
 /* Goal night (Nick, Nov 18 2026: "we're all going for one goal"): everyone is one team chasing a pin target.

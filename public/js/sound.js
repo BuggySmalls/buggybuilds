@@ -2,7 +2,7 @@
 // only allow sound after a tap: the speaker button in the corner turns it on. A cue is [seconds, name, ...args].
 let ac = null, out = null, noise = null;
 export function audioOn() {
-  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; ac = new A(); out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = 0.55; out.connect(g); g.connect(ac.destination);
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; ac = new A(); out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = 1.35; out.connect(g); g.connect(ac.destination);
     noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   ac.resume?.(); return true;
 }

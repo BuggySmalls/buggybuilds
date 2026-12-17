@@ -71,6 +71,7 @@ const HANDS = ['Right', 'Left', 'Two-handed'];
 const CLIQUE_ICONS = ['🎳', '🦃', '🔟', '👑', '🔥', '💎', '💀', '🐍', '🥣', '🥛', '🍺', '🤫'];
 const CLIQUES_EACH = 3;
 const IDEA_STATUS = ['Got it', 'On the list', 'Working on it', 'Live on the site', 'Not right now'];
+const READ_V = 2; // bump to have tonight's unread photos read again
 // Stored lane draw: {rev, lanes} (older rows are a bare array)
 const laneRow = txt => { const v = JSON.parse(txt); return Array.isArray(v) ? { rev: 0, lanes: v } : v; };
 const TEAM_NAMES = ['Team Marshmallow', 'Team Soggy', 'Team Frosted', 'Team Crunch', 'Team Sugar Rush', 'Team Spoon'];
@@ -390,8 +391,10 @@ export class Accounts extends DurableObject {
         const d = url.searchParams.get('date') || '';
         const rows = d === 'test'
           ? this.sql.exec('SELECT id, date, lane, game, pids, status FROM sheets WHERE test = 1 ORDER BY lane, game, id').toArray()
-          : this.sql.exec("SELECT id, date, lane, game, pids, status FROM sheets WHERE test = 0 AND status = 'approved' AND date = ? ORDER BY lane, game", d).toArray();
-        return json(rows.map(r => ({ ...r, pids: JSON.parse(r.pids) })));
+          : this.sql.exec("SELECT id, date, lane, game, pids, status, read FROM sheets WHERE test = 0 AND status = 'approved' AND date = ? ORDER BY lane, game", d).toArray();
+        // Tonight's photos the reader missed get one more go with the current reader (READ_V), so a fix can be checked from the sandbox
+        if (d === nyDate(now())) { const L = await this.league(url.origin); for (const x of this.sql.exec("SELECT id, img, read FROM sheets WHERE date = ? AND test = 0 AND status IN ('pending','approved')", d).toArray()) { const rd = x.read ? JSON.parse(x.read) : null; if (rd?.v === READ_V || (rd?.rows?.length && !rd.error)) continue; this.sql.exec('UPDATE sheets SET read = ? WHERE id = ?', JSON.stringify({ v: READ_V, rows: [], error: 'retrying' }), x.id); this.ctx.waitUntil(this.readSheet(x.id, new Uint8Array(x.img), L, d).catch(e => console.error('read failed', e))); } }
+        return json(rows.map(r => ({ ...r, pids: JSON.parse(r.pids), read: r.read ? JSON.parse(r.read) : null })));
       }
       // Suggestion box (Nick, Oct 29 2026): "Got ideas for the site?" Anyone can send one, signed in or not.
       // Nick gets the whole idea as an ntfy push; only the commissioner can list them (GET /api/ideas).
@@ -734,7 +737,7 @@ export class Accounts extends DurableObject {
         this.ctx.waitUntil((async () => {
           const rd = await this.readSheet(newId, buf, L, date, gs).catch(e => (console.error('read failed', e), null));
           const got = rd?.rows?.length ? `\n${rd.rows.map(r => `${r.pid ? (P[r.pid] || r.pid) + (r.unsure ? '?' : '') : r.name + ' (who?)'} - ${r.total ?? '?'}`).join('\n')}` : '';
-          if (!boss) await this.push(L, `Scoresheet to ${dup ? 'check (possible duplicate)' : 'confirm'}: ${lane ? `lane ${lane}, ` : ''}game ${rd?.game || game}`, `${name} sent a photo. Open the site to ${dup ? 'compare them' : 'approve it'}.${got}`, 'camera');
+          if (!boss) await this.push(L, `Scoresheet to ${dup ? 'check (possible duplicate)' : 'confirm'}: ${rd?.lane || lane ? `lane ${rd?.lane || lane}, ` : ''}game ${rd?.game || game}`, `${name} sent a photo. Open the site to ${dup ? 'compare them' : 'approve it'}.${got}`, 'camera');
         })());
         return json(this.games(L, me), 201);
       }
@@ -1156,19 +1159,21 @@ export class Accounts extends DurableObject {
   // Only a suggestion: it fills Nick's score boxes, and nothing goes live until he confirms.
   async readSheet(id, buf, L, date, guess) {
     if (!this.env.AI) return null;
-    const M = '@cf/meta/llama-3.2-11b-vision-instruct';
     let bin = ''; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode(...buf.subarray(i, i + 8192));
     const image = 'data:image/jpeg;base64,' + btoa(bin);
-    const messages = [
-      { role: 'system', content: 'You read bowling alley scoring screens. Reply with JSON only, no other text.' },
-      { role: 'user', content: 'This is a photo of a bowling scoring screen. Each row is one bowler: their name on the left, 10 frames, and their total score on the far right. The header bar is green, yellow or red. Reply exactly in this JSON shape: {"header":"green|yellow|red","bowlers":[{"name":"NAME AS SHOWN","total":123}]}' },
-    ];
-    const run = () => this.env.AI.run(M, { messages, image, max_tokens: 400, temperature: 0 });
-    let out;
-    try { out = await run(); }
-    catch (e) { if (!/agree|license/i.test(String(e?.message || e))) throw e; await this.env.AI.run(M, { prompt: 'agree' }).catch(() => {}); out = await run(); }
-    const txt = String(out?.response ?? out?.result ?? out ?? '');
-    let j; try { j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)); } catch { j = null; }
+    const ask = 'This is a photo of one bowling scoring screen. Each row is one bowler: their name on the left, 10 frames with running totals, and their final score in big digits on the far right under "Total". The top bar is green, yellow or red. The bottom of the screen says "Team" and a number. Ignore any other screen cut off at the edge of the photo. Copy names exactly as shown. Reply with JSON only, exactly this shape: {"header":"green|yellow|red","team":12,"bowlers":[{"name":"NAME AS SHOWN","total":123}]}';
+    // Several readers, best first; the next one gets a turn when one is down or answers nonsense. Some answer with text, some with an object.
+    const LLAMA = '@cf/meta/llama-3.2-11b-vision-instruct', parts = [{ type: 'text', text: ask }, { type: 'image_url', image_url: { url: image } }];
+    const parse = out => { let v = out?.response ?? out?.result ?? out?.choices?.[0]?.message?.content ?? out; if (v && typeof v === 'object' && Array.isArray(v.bowlers)) return v; v = typeof v === 'string' ? v : JSON.stringify(v ?? ''); try { const o = JSON.parse(v.slice(v.indexOf('{'), v.lastIndexOf('}') + 1)); return Array.isArray(o.bowlers) ? o : null; } catch { return null; } };
+    let j = null, by = null; const tried = [];
+    for (const M of ['@cf/meta/llama-4-scout-17b-16e-instruct', '@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/google/gemma-3-12b-it', LLAMA]) {
+      const run = () => Promise.race([this.env.AI.run(M, { messages: [{ role: 'user', content: M === LLAMA ? ask : parts }], ...(M === LLAMA && { image }), max_tokens: 500, temperature: 0 }), new Promise((_, no) => setTimeout(() => no(new Error('took too long')), 25e3))]);
+      try {
+        let out; try { out = await run(); } catch (e) { if (M !== LLAMA || !/agree|license/i.test(String(e?.message || e))) throw e; await this.env.AI.run(M, { prompt: 'agree' }).catch(() => {}); out = await run(); }
+        const o = parse(out); if (o?.bowlers.some(b => b?.name && Number.isInteger(+b.total) && +b.total <= 300)) { j = o; by = M; break; }
+        tried.push(`${M}: ${JSON.stringify(out?.response ?? out ?? null).slice(0, 160)}`);
+      } catch (e) { tried.push(`${M}: ${String(e?.message || e).slice(0, 160)}`); }
+    }
     const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     // Match on the name on the screen only, never on who was drawn on the lane (Nick, Dec 16 2026). An exact name or
     // alias is sure; a partial one counts only if it fits a single bowler who said Yes, and is flagged to check.
@@ -1178,7 +1183,9 @@ export class Accounts extends DurableObject {
     const match = name => {
       const n = norm(name); if (n.length < 2) return null;
       const exact = people.filter(p => keys(p).includes(n)); if (exact.length === 1) return { pid: exact[0].id };
-      const near = (exact.length ? exact : people.filter(p => keys(p).some(k => k.length >= 3 && n.length >= 3 && (k.startsWith(n) || n.startsWith(k))))).filter(p => inYes.has(p.id));
+      // The screen cuts long names off (KATELY = Katelyn), so a name that starts with what's on the screen beats the other way round
+      const here = f => people.filter(p => inYes.has(p.id) && keys(p).some(k => k.length >= 3 && n.length >= 3 && f(k))), cut = here(k => k.startsWith(n));
+      const near = exact.length ? exact.filter(p => inYes.has(p.id)) : cut.length ? cut : here(k => n.startsWith(k));
       return near.length === 1 ? { pid: near[0].id, unsure: true } : null;
     };
     const used = new Set();
@@ -1188,9 +1195,11 @@ export class Accounts extends DurableObject {
       return { name: String(b.name || '').slice(0, 24), total, pid: m?.pid || null, ...(m?.unsure && { unsure: true }) };
     });
     const game = { green: 1, yellow: 2, red: 3 }[String(j?.header || '').toLowerCase().trim()] || null;
-    const rd = { game, rows, at: now(), ...(j ? {} : { error: 'unreadable' }) };
+    const lane = Number.isInteger(+j?.team) && +j.team >= 1 && +j.team <= (L.scoresheets?.lanes || 24) ? +j.team : null; // "Team 21" at the bottom is the lane
+    const rd = { game, lane, rows, at: now(), v: READ_V, by, ...(tried.length && { tried }), ...(j ? {} : { error: 'unreadable' }) };
     this.sql.exec('UPDATE sheets SET read = ? WHERE id = ?', JSON.stringify(rd), id);
     if (game) this.sql.exec("UPDATE sheets SET game = ? WHERE id = ? AND status = 'pending'", game, id);
+    if (lane) this.sql.exec("UPDATE sheets SET lane = ? WHERE id = ? AND status = 'pending'", lane, id);
     return rd;
   }
   // Who's probably on this lane (Nick, Oct 28 2026), from the night's lane draw: the drawn group that has

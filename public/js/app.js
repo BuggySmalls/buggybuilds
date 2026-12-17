@@ -496,11 +496,7 @@ pages.home = () => {
     ${homeBox('#/talk?chat', 'chat', 'Chit Chat', latest ? `Last up: ${esc(P(latest.from).name)}` : 'Say something', '#fff')}
     ${homeBox('#/cliques', 'lock', 'Cliques', inCliques ? `You’re in ${inCliques}` : 'Are you in?', '#FF9D5C')}</nav>`;
   const motw = (() => { const ld = liveDate(), Lv = ld && liveFor(ld); return (Lv && motwBox(ld)) || (last ? motwBox(last.date) : ''); })();
-  // Pantry shelf right under the ticker (Nick, Dec 17 2026): three cereal boxes, thin side out, one per league's standings
-  const spine = (href, lab, a, b, h, name) => `<a class="pspine" href="${href}" style="--a:${a};--b:${b};--h:${h}px" aria-label="${name} standings"><span>${lab}</span></a>`;
-  const pantry = `<nav class="pantry" aria-label="League standings">${spine('#/standings', 'RI', '#7B2FF7', '#FF2E93', 92, 'Rhode Island')}${spine('#/clt', 'NC', '#00A86B', '#00E5E8', 84, 'Charlotte')}${spine('#/both', 'USA', '#FF7A1A', '#FFE347', 96, 'Both leagues')}</nav>`;
   return `
-  ${pantry}
   <div class="home-top">${meCard(table)}${strip}</div>
   ${homeRecap()}
   ${pollStrip}
@@ -1484,6 +1480,8 @@ Promise.all([load(), fetchMe().then(u => { S.me = u; })]).then(() => {
   const tk = document.getElementById('ticker'); if (tk) tk.innerHTML = tickerHTML();
   const next = E.nextNight(S.data, new Date());
   if (next) $('#topNext').innerHTML = next.live ? '<b>Bowling now</b>' : `Next: <b>${fmtDate(next.date, { weekday: 'short', month: 'short', day: 'numeric' })}</b>`;
+  // My home league (Nick, Dec 17 2026): opening the site with no page picked goes to the league the bowler chose (localStorage cb_home)
+  try { const h = localStorage.getItem('cb_home'); if ((h === 'clt' || h === 'both') && (!location.hash || location.hash === '#/' || location.hash === '#')) history.replaceState(null, '', '#/' + h); } catch {}
   lastPath = location.hash.split('?')[0];
   route();
   try { installShowtime({ S }); installTeamDraw({ S, P, colorOf, initials, fetchGames, route }); } catch (e) { console.error(e); }

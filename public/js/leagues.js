@@ -44,9 +44,16 @@ function shelf() {
     ${BOX('#/', 'Cereal Bowlers', 'Rhode Island · Wednesdays', '#7B2FF7', '#FF2E93', PIN)}
     ${clt ? BOX('#/clt', esc(clt.name || 'Charlotte'), esc(clt.sub || 'Charlotte, NC'), '#00A86B', '#00E5E8', PIN + PIN) : ''}
     ${BOX('#/both', 'Both Leagues', 'Everyone on one board', '#FF7A1A', '#FFE347', PIN + PIN + PIN)}
-  </div></section>`;
+  </div></section>
+  <p class="small muted" style="text-align:center;margin-top:18px">🏠 Home league: <b>${NAMES[homeOf()] || 'Rhode Island'}</b>. Change it on the Charlotte or Both leagues page.</p>`;
 }
 const esc = s => C.esc(s);
+// My home league (Nick, Dec 17 2026): saved on this phone; the site opens to it next time (app.js boot)
+const homeOf = () => { try { return localStorage.getItem('cb_home') || ''; } catch { return ''; } };
+const NAMES = { '': 'Rhode Island', clt: 'Charlotte', both: 'Both leagues' };
+const homeBtn = lg => homeOf() === lg
+  ? `<p class="lg-home on">🏠 <b>Your home league.</b> The site opens here. ${lg ? '<button class="linkish" data-lghome="">Switch back to Rhode Island</button>' : ''}</p>`
+  : `<p class="lg-home"><button class="btn" data-lghome="${lg}">🏠 Make ${NAMES[lg]} my home league</button></p>`;
 
 function cltPage() {
   fetchNights();
@@ -62,6 +69,7 @@ function cltPage() {
       ${boss ? `<button class="btn" data-lgedit="${n.id}">Edit</button> <button class="btn" data-lgdel="${n.id}">Delete</button>` : ''}</details>`; };
   const ld = LG().clt.commissioner;
   return `<div><h1 class="page-title">${esc(L.name || 'Charlotte')}</h1><p class="page-intro">${esc(L.sub || 'Charlotte, NC')}${ld ? ` · Commissioner ${C.pl(ld)}` : ''} · <a href="#/leagues">All leagues</a></p></div>
+  ${homeBtn('clt')}
   ${boss ? `<section class="panel" id="lgForm">${form()}</section>` : ''}
   <section class="panel"><h2>Standings</h2><p class="small muted">By average. Every posted night counts.</p>${statTable(table(entries))}</section>
   <section class="panel"><h2>Nights</h2>${nights.length ? nights.map(night).join('') : '<p class="muted">No nights posted yet.</p>'}</section>`;
@@ -97,6 +105,7 @@ function bothPage() {
   const clt = nightsOf('clt').filter(n => n.mix).flatMap(n => n.rows.map(r => ({ key: r.pid || 'n:' + r.name.toLowerCase(), pid: r.pid, name: nameOf(r), lg: 'clt', scores: r.scores, date: n.date })));
   const rows = table([...ri, ...clt]), min = 6, ranked = rows.filter(b => b.games >= min), rest = rows.filter(b => b.games < min);
   return `<div><h1 class="page-title">Both Leagues</h1><p class="page-intro">Rhode Island and Charlotte on one board, by average (all-time, scratch). Charlotte nights count once Nick approves them. <a href="#/leagues">All leagues</a></p></div>
+  ${homeBtn('both')}
   <section class="panel"><h2>Overall</h2><p class="small muted">${min}+ games to be ranked.</p>${statTable(ranked, { lgCol: true })}</section>
   ${rest.length ? `<section class="panel"><h2>Not enough games yet</h2>${statTable(rest, { lgCol: true })}</section>` : ''}`;
 }
@@ -107,6 +116,8 @@ export function installLeagues(ctx) {
     const s = e.target.closest('#lgRows [data-f=pid]'); if (s) { readForm(); redrawForm(); }
   });
   document.addEventListener('click', async e => {
+    const hb = e.target.closest('[data-lghome]');
+    if (hb) { try { hb.dataset.lghome ? localStorage.setItem('cb_home', hb.dataset.lghome) : localStorage.removeItem('cb_home'); } catch {} C.route(); return; }
     const t = e.target.closest('[data-lgadd],[data-lgrm],[data-lgpost],[data-lgcancel],[data-lgedit],[data-lgdel],[data-lgmix]'); if (!t) return;
     const msg = m => { const el = document.getElementById('lgMsg'); if (el) el.textContent = m; };
     try {

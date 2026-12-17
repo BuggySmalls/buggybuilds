@@ -1742,5 +1742,9 @@
       "timmy"
     ]
   },
-  "liveAdd": []
+  "liveAdd": [
+    {"date":"2026-12-16","pid":"curran","game":1,"lane":2,"score":166,"frames":"2/ 9- 8/ S8- X 81 8- X X X72"},
+    {"date":"2026-12-16","pid":"liam","game":1,"lane":2,"score":127,"frames":"7- 9- 9/ 9/ X 9- -- S81 X 9/5"},
+    {"date":"2026-12-16","pid":"queue","game":1,"lane":2,"score":75,"frames":"8/ -1 X 8- 3- 72 1- S71 9/ -7"}
+  ]
 }

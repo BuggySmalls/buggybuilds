@@ -309,6 +309,63 @@ function board(maxPosts) {
   return `<div class="post-list">${items.map(x => x.kind === 'post' ? postRow(x.p) : x.kind === 'badges' ? badgeGroup(x.gr) : betResult(x.b, x.r)).join('')}</div>`;
 }
 
+
+/* ------------------------------------------------------------------ *
+ * Live chat (Nick, Dec 17 2026: "Chit Chat needs a revamp to be more like a live chat")
+ * Oldest at the top, newest at the bottom like a group text; your messages on the right. Badges and betcha results
+ * drop in as small centered lines. While the page is open it asks /api/chat for new messages every 4 seconds.
+ * ------------------------------------------------------------------ */
+const dayKey = at => new Date(at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+function bubble(p, prev) {
+  const { esc, P } = C, me = C.S.me?.playerId, mine = me === p.from, cont = prev?.kind === 'post' && prev.p.from === p.from && p.at - prev.p.at < 5 * 60e3;
+  const time = new Date(p.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+  return `<div class="cm${mine ? ' mine' : ''}${cont ? ' cont' : ''}${p.to && p.to === me ? ' you' : ''}" data-at="${p.at}">
+    ${mine || cont ? '' : `<span class="cm-av">${C.avatar(P(p.from), 30)}</span>`}
+    <div class="cm-body">${mine || cont ? '' : `<span class="cm-name">${C.pl(p.from)}</span>`}
+      <div class="cm-bub">${p.to ? `<span class="cm-to">@${esc(P(p.to).name)}</span> ` : ''}${p.msg ? C.linkNames(p.msg) : ''}${p.img ? `<a class="cm-img" href="${esc(p.img)}" target="_blank" rel="noopener"><img src="${esc(p.img)}" alt="${p.gif ? 'GIF' : 'Picture'}" loading="lazy" referrerpolicy="no-referrer"></a>` : ''}</div>
+      <div class="cm-meta"><span>${time}</span>${mine ? `<button type="button" class="linkish" data-unpost="${p.id}">delete</button>` : ''}${reactBar('post', p.id)}</div></div></div>`;
+}
+function chatLog() {
+  const items = boardItems(120).slice().reverse();
+  if (!items.length) return '<p class="small muted cm-empty">Nobody’s said anything yet. Be the first.</p>';
+  let day = '', prev = null; const out = [];
+  for (const x of items) {
+    const d = dayKey(x.at); if (d !== day) { day = d; prev = null; out.push(`<div class="cm-day"><span>${C.esc(C.fmtDate(d, { weekday: 'short', month: 'short', day: 'numeric' }))}</span></div>`); }
+    out.push(x.kind === 'post' ? bubble(x.p, prev) : `<div class="cm-sys">${x.kind === 'badges' ? badgeGroup(x.gr) : betResult(x.b, x.r)}</div>`); prev = x;
+  }
+  return out.join('');
+}
+function chatComposer() {
+  if (!C.S.me) return C.S.apiDown ? '' : `<p class="small muted cm-signin"><a href="#/login">Sign in</a> to chat.</p>`;
+  return `<form class="talk-form cm-form" data-post>
+    <div class="att-prev" hidden><img alt=""><button type="button" class="att-x" data-att-x aria-label="Remove picture">×</button></div>
+    <input class="txt att-gif" name="gif" type="url" inputmode="url" placeholder="Paste a Giphy or Tenor link" hidden>
+    <div class="cm-row"><label class="cm-ic" aria-label="Add a photo or GIF">📷<input type="file" name="file" accept="image/*" hidden></label>
+      <select class="cm-ic cm-to-sel" name="to" aria-label="Aim it at">${bowlerOptions('@')}</select>
+      <textarea class="txt" name="msg" maxlength="1000" rows="1" placeholder="Message…" enterkeyhint="send"></textarea>
+      <button class="btn primary cm-send" type="submit" aria-label="Send">➤</button></div>
+    <div class="cm-tools"><button type="button" class="linkish small" data-gif-link>GIF link</button></div></form>`;
+}
+const atBottom = w => w.scrollHeight - w.scrollTop - w.clientHeight < 80;
+function scrollChat(force) { const w = document.getElementById('chatWin'); if (w && (force || w.dataset.stick !== '0')) w.scrollTop = w.scrollHeight; }
+let chatTimer = null, chatBusy = false;
+async function chatTick() {
+  if (!document.getElementById('chatWin') || document.hidden || chatBusy || !C.S.games) return;
+  chatBusy = true;
+  try {
+    const g = C.S.games, newest = Math.max(0, ...(g.posts || []).map(p => p.at)), r = await api(`/chat?after=${newest}`);
+    const keep = new Set(r.ids || []), before = (g.posts || []).length;
+    const merged = [...(r.posts || []), ...(g.posts || []).filter(p => keep.has(p.id) && !(r.posts || []).some(q => q.id === p.id))].sort((a, b) => b.at - a.at);
+    if (r.posts?.length || merged.length !== before) {
+      g.posts = merged; const w = document.getElementById('chatWin'); if (!w) return;
+      const stick = atBottom(w), typing = document.activeElement?.closest?.('.cm-form');
+      w.innerHTML = chatLog(); if (stick) w.scrollTop = w.scrollHeight;
+      if (!stick && r.posts?.length) document.getElementById('cmNew')?.removeAttribute('hidden');
+      if (typing) typing.querySelector('textarea')?.focus();
+    }
+  } catch { /* try again next tick */ } finally { chatBusy = false; }
+}
+
 /* ------------------------------------------------------------------ *
  * Home panel and Talk page
  * ------------------------------------------------------------------ */
@@ -336,9 +393,10 @@ function talkPage() {
     <button type="button" class="jump" data-jump="achievements">🏅 Achievements${nBadges ? ` <b>${nBadges}</b>` : ''}</button>
     <button type="button" class="jump" data-jump="betcha">🤝 Betchas${openBets ? ` <b>${openBets}</b>` : ''}</button>
   </nav>
-  <section class="panel talk-panel jump-to" id="chat"><div class="panel-head"><h2>Chit Chat</h2></div>
-    ${postForm()}
-    ${board(60)}
+  <section class="panel talk-panel jump-to cm-panel" id="chat"><div class="panel-head"><h2>Chit Chat</h2><span class="cm-live"><i></i>Live</span></div>
+    <div class="chat-win" id="chatWin">${chatLog()}</div>
+    <button type="button" class="cm-new" id="cmNew" hidden>New messages ↓</button>
+    ${chatComposer()}
   </section>
   <section class="panel jump-to" id="achievements"><div class="panel-head"><h2>Achievement feed</h2><span class="small muted">Every badge, newest first. Tap one for the details.</span></div>
     ${nBadges ? badgeStrip(nBadges > 40 ? 40 : nBadges) : '<p class="small muted">No badges yet. They show up here (and in the chat) the night they’re earned.</p>'}
@@ -393,7 +451,8 @@ async function poll() {
 
 export function installTalk(ctx) {
   C = ctx;
-  C.pages.talk = talkPage;
+  C.pages.talk = () => { setTimeout(() => { scrollChat(true); const w = document.getElementById('chatWin'); if (w) w.onscroll = () => { w.dataset.stick = atBottom(w) ? '1' : '0'; if (atBottom(w)) document.getElementById('cmNew')?.setAttribute('hidden', ''); }; }, 0); return talkPage(); };
+  chatTimer = setInterval(chatTick, 4000);
   setInterval(poll, 45000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
   document.addEventListener('click', async e => {
@@ -414,7 +473,10 @@ export function installTalk(ctx) {
       try { C.S.games = await api('/post/' + del.dataset.unpost, { method: 'DELETE' }); const y = scrollY; C.route(); scrollTo(0, y); } catch (err) { alert(err.message); }
     }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel();
+    const ta = e.target.closest?.('.cm-form textarea'); if (ta && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ta.form.requestSubmit(); } });
+  document.addEventListener('input', e => { const ta = e.target.closest?.('.cm-form textarea'); if (ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; } });
+  document.addEventListener('click', e => { if (e.target.closest('#cmNew')) { scrollChat(true); e.target.closest('#cmNew').hidden = true; } });
   document.addEventListener('change', e => {
     if (e.target.matches('[data-post] input[type=file]')) attach(e.target.closest('form'), e.target.files[0]);
   });
@@ -439,7 +501,7 @@ export function installTalk(ctx) {
           C.S.games = await api(`/post-media?msg=${encodeURIComponent(msg)}&to=${encodeURIComponent(to)}`, { method: 'POST', body: blob, raw: true, type: blob.type || 'image/jpeg' });
         } else C.S.games = await api('/post', { method: 'POST', body: { msg, to: to || null, ...(gif && { gif }) } });
       } else C.S.games = await api('/bet', { method: 'POST', body: { date: C.S.next.date, to: f.to.value, stakes: f.stakes.value } });
-      const y = scrollY; C.route(); scrollTo(0, y);
-    } catch (err) { btn.disabled = false; if (f.matches('[data-post]')) btn.textContent = 'Post'; alert(err.message); }
+      const y = scrollY, inChat = !!f.closest('#chat'); C.route(); scrollTo(0, y); if (inChat) { scrollChat(true); document.querySelector('.cm-form textarea')?.focus(); }
+    } catch (err) { btn.disabled = false; if (f.matches('[data-post]')) btn.textContent = f.classList.contains('cm-form') ? '➤' : 'Post'; alert(err.message); }
   });
 }

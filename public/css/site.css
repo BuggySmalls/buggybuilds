@@ -1793,15 +1793,40 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 .ttl.tban::after{display:none} .ttl.tban.lv5{box-shadow:0 0 0 1.5px #111,0 0 10px #35B8F5} .ttl.tban.lv4{box-shadow:0 0 0 1.5px #111,0 0 7px #B794F6}
 .profile-head .ttl.tban>span,.tt-top .ttl.tban>span,.tcard .ttl.tban>span{font-size:17px} .tt-top .ttl.tban>img,.tcard .ttl.tban>img,.profile-head .ttl.tban>img{width:54px;height:54px;margin:-12px 0 -12px -8px}
 .profile-head .ttl.tban.sm>span,.tt-top .ttl.tban.sm>span,.tcard .ttl.tban.sm>span{font-size:11px}
-/* Titles next to a name (standings, top five, lists): one tidy line, never bunched up (Nick, Dec 17 2026) */
-.who-cell .ttl.tban{display:flex;max-width:min(170px,100%);min-height:22px;padding:1px 7px 1px 2px;border-width:2px;gap:4px;white-space:nowrap}
-.who-cell .ttl.tban>img{width:24px;height:24px;margin:-5px 0 -5px -3px}
-.who-cell .ttl.tban>span{font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111,1px 1px 0 #111}
-.who-cell .ttl.tban.ink>span{text-shadow:none} .who-cell .ttl.tban.sm>span{font-size:6.5px;line-height:1.6}
-.who-cell .ttl:not(.tban){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:560px){.stand-tbl .who-cell .ttl{max-width:128px}}
+/* Titles next to a name (standings, top five, lists): their own line under picture + name + emblem, the whole title shown, text shrinks (Nick, Dec 17 2026) */
+.who-cell:has(>.ttl){flex-wrap:wrap;row-gap:4px} .who-cell>.ttl{flex:0 1 auto;max-width:100%;margin:0}
+.who-cell>.ttl:not(.tban){white-space:normal;overflow:visible;text-overflow:clip}
+.who-cell>.ttl.tban{display:inline-flex;min-height:22px;padding:1px 7px 1px 2px;border-width:2px;gap:4px}
+.who-cell>.ttl.tban>img{width:24px;height:24px;margin:-5px 0 -5px -3px}
+.who-cell>.ttl.tban>span{font-size:10px;line-height:1.15;white-space:normal;text-shadow:-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111,1px 1px 0 #111}
+.who-cell>.ttl.tban.ink>span{text-shadow:none} .who-cell>.ttl.tban.sm>span{font-size:6.5px;line-height:1.5}
+.stand-tbl .who-cell>.ttl{max-width:min(240px,100%)}
 .tap{cursor:pointer} .tap:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 /* Lettered emblems (Nick, Dec 17 2026): white bubble letters; live ones show the running count */
 .emb.bub>i{position:relative;font:400 calc(var(--s)*.36)/1 "Luckiest Guy",var(--display);color:#fff;letter-spacing:0;-webkit-text-stroke:calc(var(--s)*.03) #111;paint-order:stroke fill;text-shadow:0 calc(var(--s)*.03) 0 #111}
 .emb.bub>small{position:absolute;bottom:20%;left:0;right:0;text-align:center;font:800 calc(var(--s)*.12)/1 var(--body);color:#111;letter-spacing:.02em}
 .emb.bub:has(small)>i{transform:translateY(-12%)}
+/* Live chat (Nick, Dec 17 2026): group-text style window, newest at the bottom */
+.cm-panel .panel-head{align-items:center} .cm-live{display:inline-flex;align-items:center;gap:6px;font:700 12px var(--body);color:var(--lime);text-transform:uppercase;letter-spacing:.08em}
+.cm-live i{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 6px var(--lime)} @media (prefers-reduced-motion:no-preference){.cm-live i{animation:cmpulse 1.6s ease-in-out infinite}} @keyframes cmpulse{50%{opacity:.35}}
+.chat-win{height:min(62vh,560px);overflow-y:auto;overscroll-behavior:contain;padding:10px 6px;background:#120E1E;border:2px solid #2E2645;border-radius:14px;display:flex;flex-direction:column;gap:2px}
+.cm-empty{margin:auto;text-align:center}
+.cm-day{text-align:center;margin:12px 0 6px} .cm-day span{font:700 11px var(--body);color:#B8AFCC;background:#241C38;padding:3px 10px;border-radius:999px}
+.cm{display:flex;gap:8px;align-items:flex-end;max-width:86%;margin-top:8px} .cm.cont{margin-top:2px;padding-left:38px} .cm.mine{align-self:flex-end;flex-direction:row-reverse} .cm.mine.cont{padding-left:0}
+.cm-av{flex:none} .cm-body{display:grid;gap:2px;min-width:0} .cm.mine .cm-body{justify-items:end}
+.cm-name{font:700 12px var(--body);color:#D8CEF0;padding-left:4px}
+.cm-bub{font:400 15px/1.35 var(--body);color:#fff;background:#2B2342;padding:8px 12px;border-radius:18px 18px 18px 6px;overflow-wrap:anywhere;white-space:pre-wrap}
+.cm.cont .cm-bub{border-radius:18px} .cm.mine .cm-bub{background:linear-gradient(160deg,#7B2FF7,#FF2E93);border-radius:18px 18px 6px 18px} .cm.mine.cont .cm-bub{border-radius:18px}
+.cm.you .cm-bub{box-shadow:0 0 0 2px var(--lime)} .cm-to{font-weight:700;color:var(--lime)} .cm.mine .cm-to{color:#FFE347}
+.cm-img{display:block;margin-top:6px} .cm-img img{max-width:min(240px,60vw);max-height:260px;border-radius:12px;display:block}
+.cm-meta{display:flex;gap:8px;align-items:center;font:400 11px var(--body);color:#8D84A6;padding:0 4px} .cm-meta .react-bar,.cm-meta [class*=react]{transform:scale(.9);transform-origin:left}
+.cm-sys{align-self:center;max-width:94%;margin:8px 0;opacity:.95} .cm-sys .feed-badges,.cm-sys .feed-bet{font-size:13px}
+.cm-new{position:relative;display:block;margin:-46px auto 8px;z-index:2;padding:6px 14px;border-radius:999px;border:2px solid #111;background:var(--lime);color:#111;font:700 13px var(--body)}
+.cm-form{margin-top:10px} .cm-row{display:flex;gap:6px;align-items:flex-end}
+.cm-row textarea{flex:1;min-height:42px;max-height:120px;resize:none;border-radius:21px;padding:10px 14px;line-height:1.3}
+.cm-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px solid #4A4060;background:#1B1530;color:#fff;font-size:18px;cursor:pointer}
+.cm-to-sel{appearance:none;-webkit-appearance:none;text-align:center;font:800 16px var(--body);padding:0;width:42px}
+.cm-send{flex:none;width:46px;height:42px;border-radius:21px;padding:0;font-size:18px} .cm-tools{padding:4px 52px 0}
+.cm-meta button{min-height:28px!important;min-width:28px;padding:0 4px!important;font-size:12px}
+/* Phones held upright: a nudge to turn sideways for every standings column (Nick, Dec 17 2026: fine as a fallback) */
+@media (max-width:560px) and (orientation:portrait){.tbl.stand-tbl::before{content:"↻ Turn your phone sideways to see every column";display:block;font:600 12px var(--body);color:#B8AFCC;padding:0 0 6px}}

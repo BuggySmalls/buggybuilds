@@ -330,6 +330,13 @@ export class Accounts extends DurableObject {
     return out;
   }
   arcadeTop(L) { return this.arcadeBoard(L)[0] || null; }
+  // Chit Chat posts, newest first (also served alone by GET /api/chat?after=<ms> for the live chat)
+  postList(L, after = 0, pidOf, live, hiddenPosts) {
+    if (!pidOf) { const { hidden } = this.admin(L); pidOf = Object.fromEntries(this.all().map(a => [a.ukey, a.player_id])); live = ukey => !hidden.has(ukey) && pidOf[ukey]; hiddenPosts = new Set((L.talk?.hidden || []).map(Number)); }
+    return this.sql.exec('SELECT id, ukey, to_pid, msg, created_at, media FROM posts WHERE created_at > ? ORDER BY created_at DESC LIMIT 200', after).toArray()
+      .filter(x => live(x.ukey) && !hiddenPosts.has(x.id)).map(x => ({ id: x.id, from: pidOf[x.ukey], to: x.to_pid || null, msg: x.msg, at: x.created_at,
+        ...(x.media && { img: x.media.startsWith('m') ? `/api/media/${x.media.slice(1)}` : x.media, gif: !x.media.startsWith('m') || undefined }) }));
+  }
   publicMe(a) {
     if (!a) return { user: null };
     return { user: { username: a.username, playerId: a.player_id, method: a.method, profile: JSON.parse(a.profile), photo: a.photo_v ? `/api/photo/${a.player_id}?v=${a.photo_v}` : null } };
@@ -485,6 +492,12 @@ export class Accounts extends DurableObject {
 
       // Other leagues' nights (Charlotte): public. Posted by that league's commissioner (league.json leagues[lg].commissioner);
       // `mix` = Nick let it count in the Both-leagues view.
+      // Live chat (Nick, Dec 17 2026): the chat page asks every few seconds for anything newer, plus the ids still up (deletes/hides)
+      if (method === 'GET' && path === '/chat') {
+        const L = await this.league(url.origin), after = +url.searchParams.get('after') || 0;
+        const hiddenPosts = new Set((L.talk?.hidden || []).map(Number));
+        return json({ posts: this.postList(L, after), ids: this.sql.exec('SELECT id FROM posts ORDER BY created_at DESC LIMIT 200').toArray().map(x => x.id).filter(id => !hiddenPosts.has(id)) });
+      }
       if (method === 'GET' && path === '/lg') {
         const rows = this.sql.exec('SELECT id, lg, date, rows, mix, at, photo IS NOT NULL AS ph FROM lg_nights ORDER BY date, id').toArray();
         return json({ nights: rows.map(n => ({ id: n.id, lg: n.lg, date: n.date, rows: JSON.parse(n.rows), mix: !!n.mix, photo: n.ph ? `/api/lgphoto/${n.id}` : null })) });
@@ -711,7 +724,7 @@ export class Accounts extends DurableObject {
           target = to;
         }
         const last = this.sql.exec('SELECT created_at FROM posts WHERE ukey = ? ORDER BY created_at DESC LIMIT 1', me.ukey).toArray()[0];
-        if (last && now() - last.created_at < 10e3) return fail(429, 'Easy. Wait a few seconds between posts.');
+        if (last && now() - last.created_at < 2e3) return fail(429, 'Easy. Wait a second between messages.');
         if (buf) { this.sql.exec('INSERT INTO media (ukey, mime, data, created_at) VALUES (?,?,?,?)', me.ukey, mime, buf, now()); media = 'm' + this.sql.exec('SELECT last_insert_rowid() AS id').one().id; }
         this.sql.exec('INSERT INTO posts (ukey, to_pid, msg, created_at, media) VALUES (?,?,?,?,?)', me.ukey, target, m, now(), media);
         return json(this.games(L, me), 201);
@@ -1327,9 +1340,7 @@ export class Accounts extends DurableObject {
     const bets = this.sql.exec('SELECT id, date, from_ukey, to_pid, stakes, amount, status, created_at, answered_at, paid_at, got_at FROM bets ORDER BY created_at').toArray()
       .filter(b => live(b.from_ukey)).map(b => ({ id: b.id, date: b.date, from: pidOf[b.from_ukey], to: b.to_pid, stakes: b.stakes, amount: L.betcha?.amounts?.[b.id] ?? (b.amount || 0), status: b.status, at: b.created_at, answeredAt: b.answered_at || null, paidAt: b.paid_at || null, gotAt: b.got_at || null }));
     const hiddenPosts = new Set((L.talk?.hidden || []).map(Number));
-    const posts = this.sql.exec('SELECT id, ukey, to_pid, msg, created_at, media FROM posts ORDER BY created_at DESC LIMIT 200').toArray()
-      .filter(x => live(x.ukey) && !hiddenPosts.has(x.id)).map(x => ({ id: x.id, from: pidOf[x.ukey], to: x.to_pid || null, msg: x.msg, at: x.created_at,
-        ...(x.media && { img: x.media.startsWith('m') ? `/api/media/${x.media.slice(1)}` : x.media, gif: !x.media.startsWith('m') || undefined }) }));
+    const posts = this.postList(L, 0, pidOf, live, hiddenPosts);
     const seenAt = me ? (this.sql.exec('SELECT at FROM seen WHERE ukey = ?', me.ukey).toArray()[0]?.at || 0) : 0;
     const attendance = {};
     for (const r of this.sql.exec('SELECT date, ukey, going, at, late FROM attendance ORDER BY at').toArray()) {

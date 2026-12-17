@@ -98,7 +98,8 @@ function avatarPlain(p, size = 36) {
 // flair: the bowler's emblem and title (titles.js), for the standings
 function who(id, { size = 32, link = true, nick = true, flair = false } = {}) {
   const p = P(id);
-  const inner = `${avatar(p, size)}<span style="min-width:0">${flair ? `<span class="nm-row"><span class="nm">${esc(p.name)}</span>${emblemHTML(p)}</span>${titleHTML(p)}` : `<span class="nm">${esc(p.name)}</span>`}${nick && p.nickname ? `<span class="nick">“${esc(p.nickname)}”</span>` : ''}</span>`;
+  // Title sits on its own line under the picture, name and emblem, so the whole title always shows (Nick, Dec 17 2026)
+  const inner = `${avatar(p, size)}<span style="min-width:0">${flair ? `<span class="nm-row"><span class="nm">${esc(p.name)}</span>${emblemHTML(p)}</span>` : `<span class="nm">${esc(p.name)}</span>`}${nick && p.nickname ? `<span class="nick">“${esc(p.nickname)}”</span>` : ''}</span>${flair ? titleHTML(p) : ''}`;
   return link ? `<a class="who-cell" href="#/player/${esc(p.id)}">${inner}</a>` : `<span class="who-cell">${inner}</span>`;
 }
 // Any bowler name, anywhere: tap it to open their profile. A span (not <a>) so it also works inside other links and cards.

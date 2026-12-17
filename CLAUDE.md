@@ -157,6 +157,7 @@ Nick cleared the old roster: bowlers now make their own profiles on the site. Lo
 - "Matt" on the lane screen = The Machine (`the-machine`) unless Nick says otherwise (Nick, Dec 16 2026; was Big Money). Big Money keeps Oct 21 and Nov 11.
 - Poll `champ-scoring-2026-11` is still open; December title race runs on current rules (scratch, points by weekly finish) until Nick decides.
 
+- Dec 16 game 1, lane 20: a graphic covered frames. Guessed to fit the visible running totals (Nick: "guess if you have to"): Deedra 4-5, K8 4-7, Butch 5-8. Totals are right. Correct from the printout when logging.
 - K8lyn (`k8lyn`, aka Katelyn, account made Dec 16 2026) is NOT K8 (`kate`). Assumed same skill as Sydney for the Dec 16 teams. Lanes hidden that night (Nick: "just teams").
 
 ## Before every push

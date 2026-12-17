@@ -1774,3 +1774,11 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 .lg-night{margin:8px 0}
 .lg-tbl{width:100%;border-collapse:collapse;font:500 14px var(--body);color:#fff} .lg-tbl th{font:400 11px var(--display);text-align:left;padding:8px 6px;background:#7B2FF7;color:#fff}
 .lg-tbl td{padding:9px 6px;font:600 15px var(--body);color:#111;background:#F6F2FF;border-bottom:2px dashed #D9D2E6;text-align:center} .lg-tbl tr:nth-child(even) td{background:#EAE2FA} .lg-tbl td:nth-child(2){text-align:left;white-space:normal} .lg-tbl td:not(:nth-child(2)),.lg-tbl th:not(:nth-child(2)){text-align:center}
+/* Titles board (Nick, Dec 17 2026): tabs per group, wide banner cards */
+.ttabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none} .ttabs button{flex:none;min-height:38px;padding:6px 12px;border-radius:999px;border:2px solid #4A4060;background:#1B1530;color:#D8CEF0;font:600 13px var(--body)}
+.ttabs button[aria-selected=true]{background:var(--lime);color:#111;border-color:#111} .ttabs b{font-weight:800;opacity:.75}
+.tboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.tcard{display:grid;gap:6px;justify-items:start;text-align:left;padding:10px;border-radius:12px;border:2px solid #3A3150;background:#1B1530;color:#fff;cursor:pointer}
+.tcard .ttl{max-width:100%;font-size:15px;padding:7px 12px 7px 9px} .tcard .ttl>svg.mk{width:20px;height:20px}
+.tc-desc{font:400 13px/1.3 var(--body);color:#D8CEF0} .tc-prog{font:700 12px var(--body);color:var(--lime)}
+.tcard.locked{opacity:.55} .tcard.locked .tc-prog{color:var(--muted)}

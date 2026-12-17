@@ -6,6 +6,7 @@ const COLORS = ['#B83A3A', '#3C6FB8', '#2E8A64', '#8A55B8', '#B87A2E', '#2E8A8A'
 const HANDS = ['Right', 'Left', 'Two-handed'];
 
 import { BADGES } from './engine.js';
+import { wearHTML } from './titles.js';
 import { PRESETS, builderHTML, bindBuilder, toonJpeg } from './toons.js';
 
 let C; // context from app.js: { S, pages, esc, avatar, empty, reload, colorOf }
@@ -248,6 +249,7 @@ function mePage() {
   const opt = (v, cur) => `<option value="${v}"${String(v) === String(cur ?? '') ? ' selected' : ''}>${v ? v + ' lb' : '—'}</option>`;
   return `
   <div><h1 class="page-title">Edit profile</h1><p class="page-intro">${qp.welcome ? 'You’re in! Dress up your profile. Everything here is optional.' : qp.reset ? 'New login saved.' : `Signed in as <b>${esc(S.me.username)}</b>.`}</p></div>
+  <section class="panel acct-panel" id="wear"><div class="panel-head"><h2>Title &amp; emblem</h2></div><div id="wearBox" class="acct-form">${wearHTML()}</div></section>
   <section class="panel acct-panel">
     <form class="acct-form" id="meForm" autocomplete="off">
       <div class="photo-row">
@@ -269,7 +271,6 @@ function mePage() {
       <div class="field"><span>How you bowl</span><div class="seg" role="group" id="handSeg">${['', ...HANDS].map(h => `<button type="button" data-hand="${h}" aria-pressed="${(pr.hand || '') === h}">${h || 'Not saying'}</button>`).join('')}</div></div>
       <div class="field"><span>Your color</span><div class="swatches" id="swatches">${COLORS.map(c => `<button type="button" data-color="${c}" style="--c:${c}" aria-label="Color ${c}" aria-pressed="${c === pr.color}"></button>`).join('')}</div></div>
       ${showcasePicker(S, pr)}
-      <div class="field"><span>Your emblem and title in the standings</span><a class="btn" href="#/titles">Pick emblem and title</a></div>
       <label class="field">Bio<textarea class="txt" name="bio" maxlength="160" rows="3" placeholder="Trash talk goes here">${esc(pr.bio || '')}</textarea></label>
       <div class="controls"><button class="btn primary" type="submit">Save profile</button><a class="btn" href="#/player/${esc(S.me.playerId)}">Done</a></div>
     </form>

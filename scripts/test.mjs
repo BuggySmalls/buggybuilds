@@ -1,4 +1,6 @@
 // Engine tests. Run: node scripts/test.mjs
+import { readdirSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { UNLOCKS, GROUPS, unlocks } from '../public/js/unlocks.js';
 import * as E from '../public/js/engine.js';
 
@@ -279,6 +281,12 @@ ok(E.validate({ players: d.players, events: [{ date: '2026-10-28', teams: [{ nam
   ok(!passes(r([{ k: 'avgMax', n: 100 }]), { ...st, avg: null }, {}, {}), 'clique: no games means no average');
   for (const bad of [[], [{ k: 'hg', n: '' }], [{ k: 'hg', n: 301 }], [{ k: 'toString', n: 1 }], [{ k: 'badge', b: 'nope' }], [null], Array(6).fill({ k: 'hg', n: 1 })]) eq(cleanRules({ list: bad }), null, 'clique: bad rules rejected');
   eq(rulesText(cleanRules({ match: 'any', period: 'season', list: [{ k: 'hg', n: 150 }, { k: 'badge', b: 'turkey', n: 2 }] })), 'a 150+ game or the Turkey badge 2+ times this season', 'clique: rules in words');
+}
+
+// --- every script on the site parses as a browser module (Dec 17 2026: one bad comment took the whole site down; `node --check x.js` doesn't catch it)
+for (const f of readdirSync(new URL('../public/js/', import.meta.url)).filter(f => f.endsWith('.js'))) {
+  const r = spawnSync(process.execPath, ['--input-type=module', '--check', '-'], { input: readFileSync(new URL('../public/js/' + f, import.meta.url)) });
+  ok(r.status === 0, `${f} has a syntax error: ${r.stderr}`);
 }
 
 console.log(`${pass} passed, ${fail} failed`);

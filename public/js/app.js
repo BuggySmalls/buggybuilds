@@ -449,8 +449,8 @@ function meCard(table) {
     const up = table[i - 1]; return up.points === r.points ? `Tied on points with ${esc(P(up.id).name)}` : `${gap(up.points, r.points)} behind ${esc(P(up.id).name)} for ${E.ordinal(i)}`;
   })();
   const cell = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
-  return `<a class="me-card" href="#/player/${esc(id)}"><div class="me-top">${avatar(p, 58)}<div><h1>${esc(p.name)}</h1><p>${line}</p></div></div>
-    <div class="me-nums">${cell(on ? E.ordinal(i + 1) : '–', 'Season rank')}${cell(on ? r.points : 0, 'Points')}${cell(on ? r.avg : '–', 'Average')}</div></a>`;
+  return `<div class="me-wrap"><a class="edit-pill" href="#/me" aria-label="Edit my profile, title and emblem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Edit</a><a class="me-card" href="#/player/${esc(id)}"><div class="me-top">${avatar(p, 58)}<div><div class="nm-row"><h1>${esc(p.name)}</h1>${emblemHTML(p, true)}</div>${titleHTML(p)}<p>${line}</p></div></div>
+    <div class="me-nums">${cell(on ? E.ordinal(i + 1) : '–', 'Season rank')}${cell(on ? r.points : 0, 'Points')}${cell(on ? r.avg : '–', 'Average')}</div></a></div>`;
 }
 function miniCount(next) {
   if (!next) return ''; if (next.live) return 'LIVE NOW';
@@ -753,7 +753,7 @@ pages.player = id => {
     <div class="head-badges"><span class="hb-label">Badges <b>${Object.values(earned).reduce((a, e) => a + e.count, 0)}</b></span>${miniBadges(id, 16, true)}</div>
   </section>
 
-  <div class="controls">${S.me?.playerId !== id && !S.apiDown ? `<a class="btn primary" href="#/player/${esc(id)}?betcha">Betcha</a>` : ''}<a class="btn" href="#/rivalries?a=${esc(id)}">Compare with another bowler</a>${recapLink(id)}<a class="btn" href="#/titles">Titles &amp; Emblems</a>${!p.claimed && !S.apiDown && !S.me ? `<a class="btn" href="#/join?claim=${esc(id)}">This is me</a>` : ''}</div>
+  <div class="controls">${S.me?.playerId !== id && !S.apiDown ? `<a class="btn primary" href="#/player/${esc(id)}?betcha">Betcha</a>` : ''}<a class="btn" href="#/rivalries?a=${esc(id)}">Compare with another bowler</a>${recapLink(id)}${!p.claimed && !S.apiDown && !S.me ? `<a class="btn" href="#/join?claim=${esc(id)}">This is me</a>` : ''}</div>
   ${profileBets(id)}
   ${profileCallouts(id)}
 

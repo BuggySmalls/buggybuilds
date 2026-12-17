@@ -128,7 +128,10 @@
       "id": "kate",
       "name": "kate",
       "joined": "2026-10-21",
-      "active": true
+      "active": true,
+      "aliases": [
+        "K8"
+      ]
     },
     {
       "id": "poopbird",
@@ -296,6 +299,15 @@
       "aliases": [
         "Q",
         "ZQ"
+      ]
+    },
+    {
+      "id": "k8lyn",
+      "name": "K8lyn",
+      "joined": "2026-12-16",
+      "active": true,
+      "aliases": [
+        "Katelyn"
       ]
     }
   ],
@@ -1492,7 +1504,7 @@
         "James": 80
       }
     },
-    "2026-12-16": { "scene": "ufo", "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
+    "2026-12-16": { "guests": ["k8lyn"], "add": { "k8lyn": "Team Blue" }, "avgs": { "k8lyn": 73 }, "scene": "ufo", "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
     "2026-12-30": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
     "2027-01-13": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
     "2027-01-27": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
@@ -1554,7 +1566,8 @@
       }
     },
     "hide": [
-      "2026-11-04"
+      "2026-11-04",
+      "2026-12-16"
     ],
     "override": {
       "2026-11-11": [

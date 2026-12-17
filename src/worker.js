@@ -614,9 +614,9 @@ export class Accounts extends DurableObject {
         if (td) {
           const teams = JSON.parse(td.teams); team = teams.find(t => t.pids.includes(pid));
           if (!team) {
-            const avg = this.recentAvgs(L, date), mean = a => a.reduce((x, p) => x + avg(p), 0) / a.length, least = Math.min(...teams.map(t => t.pids.length));
-            const spread = t => { const m = teams.map(x => mean(x === t ? [...x.pids, pid] : x.pids)); return Math.max(...m) - Math.min(...m); };
-            team = teams.filter(t => t.pids.length === least).sort((a, b) => spread(a) - spread(b))[0]; team.pids.push(pid);
+            const avg = this.recentAvgs(L, date), mean = a => a.reduce((x, p) => x + avg(p), 0) / a.length, now2 = this.swapTeams(L, date, teams), size = t => now2[teams.indexOf(t)].pids.length, least = Math.min(...teams.map(size)); // counts walk-ins Nick added
+            const spread = t => { const m = teams.map((x, i) => mean(x === t ? [...now2[i].pids, pid] : now2[i].pids)); return Math.max(...m) - Math.min(...m); };
+            team = teams.filter(t => size(t) === least).sort((a, b) => spread(a) - spread(b))[0]; team.pids.push(pid);
             this.sql.exec('UPDATE teamdraws SET teams = ? WHERE date = ?', JSON.stringify(teams), date);
           }
         }
@@ -626,7 +626,7 @@ export class Accounts extends DurableObject {
           if (!lane) { lane = [...row.lanes].sort((a, b) => a.pids.length - b.pids.length)[0]; lane.pids.push(pid); this.sql.exec('UPDATE lanedraws SET lanes = ? WHERE date = ?', JSON.stringify(row), date); }
         }
         const name = this.merged(L).find(p => p.id === pid)?.name || me.username;
-        this.ctx.waitUntil(this.push(L, `${name} is running late`, `They’re coming.${team ? ` Added to ${team.name}.` : ''}${lane ? ` Lane ${lane.lane}.` : ''}`, 'runner'));
+        this.ctx.waitUntil(this.push(L, `${name} is running late`, `They’re coming.${team ? ` Added to ${team.name}.` : ''}${lane && !(L.laneDraw?.hide || []).includes(date) ? ` Lane ${lane.lane}.` : ''}`, 'runner'));
         return json(this.games(L, me));
       }
       if (method === 'POST' && (path === '/post' || path === '/post-media')) {
@@ -1212,8 +1212,10 @@ export class Accounts extends DurableObject {
   }
   // Trades after the draw (Nick, Oct 28 2026): teamNights[date].swap = [["fontes", "liam"]] swaps two bowlers' teams.
   swapTeams(L, date, teams) {
-    const sw = L.teamNights?.[date]?.swap; if (!Array.isArray(sw) || !teams) return teams;
+    const sw = L.teamNights?.[date]?.swap || [], add = Object.entries(L.teamNights?.[date]?.add || {}); if (!teams || (!sw.length && !add.length)) return teams;
     const out = teams.map(t => ({ ...t, pids: [...t.pids] }));
+    // Walk-ins Nick adds after the draw (Dec 16 2026): teamNights[date].add = {"<pid>": "Team Blue"}
+    for (const [pid, name] of add) { const t = out.find(x => x.name === name); if (t && !out.some(x => x.pids.includes(pid))) t.pids.push(pid); }
     for (const [a, b] of sw) {
       const ta = out.find(t => t.pids.includes(a)), tb = out.find(t => t.pids.includes(b));
       if (!ta || !tb || ta === tb) continue;

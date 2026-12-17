@@ -10,7 +10,7 @@ export const lvCls = (b, got) => { const l = got ? badgeLevel(b.key, got).level 
 function flair(pid, key) {
   const { S } = C; if (!key || key === 'none') return null;
   const b = badge(key), got = S.achievements[pid]?.[key];
-  if (b) { const l = got && badgeLevel(key, got); return l?.level ? { icon: b.icon, cls: lvCls(b, got), text: b.name } : null; // never says the level; only the color and shimmer change (Nick, Dec 17 2026) }
+  if (b) { const l = got && badgeLevel(key, got); return l?.level ? { icon: b.icon, cls: lvCls(b, got), text: b.name } : null; }
   const u = unlock(key); return u && S.unlocks[pid]?.[key] ? { icon: u.icon, cls: u.g === 'shame' ? 'shame lvU' : 'lvU', text: u.name } : null;
 }
 // Nothing picked yet: the first badge they chose to show off stands in as the emblem

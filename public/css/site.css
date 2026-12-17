@@ -1717,3 +1717,9 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 .tt-wear{display:flex;gap:8px;margin-top:10px} .tt-wear button{flex:1;min-height:44px;border:3px solid #111;border-radius:10px;background:#fff;color:#111;font:700 14px var(--body);cursor:pointer} .tt-wear button[aria-pressed=true]{background:var(--maple)} .tt-wear button[aria-pressed=true]::after{content:" ✓"}
 .bf-up{font-weight:700;color:var(--gold)}
 .show-badge.gold .sb-hex.lv2{background:linear-gradient(180deg,#F0B400,#A86C00);color:#fff}
+/* Titles shine harder as they level up; the words stay the same (Nick, Dec 17 2026) */
+.ttl{position:relative}
+.ttl:is(.lv2,.lv3,.lv4,.lv5)::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,var(--sh,.5)) 50%,transparent 60%) 130% 0/250% 100% no-repeat}
+.ttl.lv3{--sh:.65} .ttl.lv4{--sh:.8;box-shadow:0 0 6px #B794F6} .ttl.lv5{--sh:1;box-shadow:0 0 9px #35B8F5}
+@media (prefers-reduced-motion:no-preference){.ttl:is(.lv2,.lv3,.lv4,.lv5)::after{animation:ttlshine 6s ease-in-out infinite} .ttl.lv3::after{animation-duration:4.8s!important} .ttl.lv4::after{animation-duration:3.6s!important} .ttl.lv5::after{animation-duration:2.4s!important}
+@keyframes ttlshine{0%,35%{background-position:130% 0}100%{background-position:-60% 0}}}

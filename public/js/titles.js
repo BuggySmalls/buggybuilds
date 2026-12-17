@@ -1,5 +1,5 @@
 // Titles & Emblems (Nick, Dec 17 2026; Ryan's ask): wear one emblem and one title next to your name on your profile and in the standings.
-// Both come from a badge you've earned (they follow its level: "Gold Turkey" turns into "Emerald Turkey" by itself) or a one-off unlock (unlocks.js).
+// Both come from a badge you've earned (its color and shimmer follow the level; the words never change) or a one-off unlock (unlocks.js).
 import { UNLOCKS, GROUPS } from './unlocks.js';
 import { BADGES, LEVELS, badgeLevel, badgeSteps } from './engine.js';
 import { api } from './account.js';
@@ -10,7 +10,7 @@ export const lvCls = (b, got) => { const l = got ? badgeLevel(b.key, got).level 
 function flair(pid, key) {
   const { S } = C; if (!key || key === 'none') return null;
   const b = badge(key), got = S.achievements[pid]?.[key];
-  if (b) { const l = got && badgeLevel(key, got); return l?.level ? { icon: b.icon, cls: lvCls(b, got), text: `${l.name} ${b.name}` } : null; }
+  if (b) { const l = got && badgeLevel(key, got); return l?.level ? { icon: b.icon, cls: lvCls(b, got), text: b.name } : null; // never says the level; only the color and shimmer change (Nick, Dec 17 2026) }
   const u = unlock(key); return u && S.unlocks[pid]?.[key] ? { icon: u.icon, cls: u.g === 'shame' ? 'shame lvU' : 'lvU', text: u.name } : null;
 }
 // Nothing picked yet: the first badge they chose to show off stands in as the emblem
@@ -43,8 +43,8 @@ function page() {
     : S.apiDown ? '' : '<section class="panel"><p class="muted"><a href="#/login">Sign in</a> to see what you’ve unlocked and pick what to wear.</p></section>'}
   <section class="panel"><div class="panel-head"><h2>Badge levels</h2></div><p class="small muted">Every badge levels up the more you earn it.</p>
     <div class="lv-row">${ladder('turkey')}</div><p class="small muted">Strike! counts every strike, so it climbs higher:</p><div class="lv-row">${ladder('firstStrike')}</div>
-    ${mine.length ? `<div class="tt-grid">${mine.map(({ b, l }) => `<div class="tt-card"><span class="emb big ${lvCls(b, earned[b.key])}"><i>${esc(b.icon)}</i></span><div class="tt-body"><b>${esc(`${l.name} ${b.name}`.trim())}</b>
-      <p>${l.n}${b.unit ? ` ${b.unit}` : '×'}${l.next ? ` · ${l.next.at - l.n} to ${l.next.name}` : ' · top level'}</p>${l.level ? wearBtns(b.key, me) : ''}</div></div>`).join('')}</div>` : ''}</section>
+    ${mine.length ? `<div class="tt-grid">${mine.map(({ b, l }) => `<div class="tt-card"><span class="emb big ${lvCls(b, earned[b.key])}"><i>${esc(b.icon)}</i></span><div class="tt-body"><b>${esc(b.name)}</b>
+      <p>${l.name ? l.name + ' · ' : ''}${l.n}${b.unit ? ` ${b.unit}` : '×'}${l.next ? ` · ${l.next.at - l.n} to ${l.next.name}` : ' · top level'}</p>${l.level ? wearBtns(b.key, me) : ''}</div></div>`).join('')}</div>` : ''}</section>
   ${GROUPS.map(([g, t]) => `<section class="panel"><div class="panel-head"><h2>${t}</h2></div><div class="tt-grid">${UNLOCKS.filter(u => u.g === g).map(u => unlockCard(u, meId, me)).join('')}</div></section>`).join('')}`;
 }
 export function installTitles(ctx) {

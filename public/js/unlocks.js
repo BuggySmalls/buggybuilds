@@ -92,7 +92,9 @@ export const UNLOCKS = [
   // Dec 17 2026, Nick's evening notes + the comedian's five (approved by Nick)
   { key: 'splitFan', name: 'When Split Hits the Fan', g: 'shame', steps: HARD, desc: 'Leave 4 splits in one night', test: c => each(c, r => fr(r, 'splits') >= 4 && `${fr(r, 'splits')} splits`) },
   { key: 'tenthTurkey', name: 'Tenth Frame Turkey', g: 'night', steps: HARD, desc: 'Three strikes in the 10th frame', test: c => each(c, (r, n, x) => x.badges.has('wildTurkey')) },
-  { key: 'factorySealed', name: 'Factory Sealed Fresh', g: 'night', steps: [1, 5, 10, 25, 50], desc: 'Bowl all three games without a Soggy Cereal (no game under 100)', test: c => each(c, (r, n, x) => played(r).length === 3 && !x.badges.has('soggy')) },
+  // Nick, Dec 17 2026: only for bowlers who have NEVER bowled a Soggy Cereal (a game under 100). One soggy game and it's gone for good.
+  // Levels count full 3-game nights. Key kept from its first name (Factory Sealed Fresh); never rename keys.
+  { key: 'factorySealed', name: 'The Milk Makes Me Fart', g: 'night', steps: [1, 5, 10, 25, 50], desc: 'Never bowled a Soggy Cereal (a game under 100). Bowl one and you lose it', test: c => c.ach.soggy?.count || c.nights.some(x => x.r.totals.some(t => t != null && t < 100)) ? [] : each(c, r => played(r).length === 3) },
   { key: 'monthChamp', name: 'Breakfast of Champions', g: 'win', steps: HARD, desc: 'Win a monthly championship', test: c => (c.ach.firstChamp?.log || []).map(x => ({ date: x.date || null, detail: x.detail || null })) },
   { key: 'raccoons', name: 'Raised by Raccoons', g: 'shame', steps: HARD, desc: 'A whole game without a strike or a spare', test: c => inGames(c, g => { const f = frs(g); return f.length === 10 && f.every(open); }) },
   { key: 'outForMilk', name: 'Went Out for Milk', g: 'shame', steps: HARD, desc: 'Bowl game 1, then miss game 3', test: c => each(c, r => r.totals[0] != null && r.totals[2] == null) },

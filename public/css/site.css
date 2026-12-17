@@ -1801,3 +1801,7 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 .who-cell .ttl:not(.tban){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:560px){.stand-tbl .who-cell .ttl{max-width:128px}}
 .tap{cursor:pointer} .tap:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+/* Lettered emblems (Nick, Dec 17 2026): white bubble letters; live ones show the running count */
+.emb.bub>i{position:relative;font:400 calc(var(--s)*.36)/1 "Luckiest Guy",var(--display);color:#fff;letter-spacing:0;-webkit-text-stroke:calc(var(--s)*.03) #111;paint-order:stroke fill;text-shadow:0 calc(var(--s)*.03) 0 #111}
+.emb.bub>small{position:absolute;bottom:20%;left:0;right:0;text-align:center;font:800 calc(var(--s)*.12)/1 var(--body);color:#111;letter-spacing:.02em}
+.emb.bub:has(small)>i{transform:translateY(-12%)}

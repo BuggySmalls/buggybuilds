@@ -18,5 +18,9 @@ export const EMBLEMS = [
   { key: 'emGhostSocks', img: 'ghostsocks', name: 'Dead Man’s Shoes', feat: 'levelUp' },
   { key: 'emCake', img: 'cake', name: 'Wedding Cake', feat: 'bridesmaid' },
   { key: 'emCow', img: 'cow', name: 'The Cow', feat: 'cowLetIn' },
+  // Lettered emblems (Nick's notes, Dec 17 2026): white bubble-letter 3/5, and live ones that show your running count
+  { key: 'emThreeFifteen', text: '3/5', name: '3/5', feat: 'threeFifteen' },
+  { key: 'emLiveStrikes', live: 'firstStrike', sub: 'STRIKES', name: 'Strike Counter', feat: 'firstStrike' },
+  { key: 'emLiveTurkeys', live: 'turkey', sub: 'TURKEYS', name: 'Turkey Counter', feat: 'turkey' },
 ];
 export const emblem = k => EMBLEMS.find(e => e.key === k);

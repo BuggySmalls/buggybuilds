@@ -14,17 +14,21 @@ export const lvCls = (b, got) => { const l = got ? badgeLevel(b.key, got).level 
 // What a saved key looks like for this bowler right now, or null if they haven't earned it
 function flair(pid, key) {
   const { S } = C; if (!key || key === 'none') return null;
-  const em = emblem(key); if (em) { const f = flair(pid, em.feat); return f?.level ? { key, img: em.img, level: f.level, cls: `lv${f.level}`, text: f.text } : null; }
+  const em = emblem(key); if (em) { const f = flair(pid, em.feat); return f?.level ? { key, img: em.img, txt: em.text || (em.live && liveN(pid, em)), sub: em.sub, level: f.level, cls: `lv${f.level}`, text: f.text } : null; }
   const b = badge(key), got = S.achievements[pid]?.[key];
   if (b) { const l = got && badgeLevel(key, got); return l?.level ? { key, icon: b.icon, cls: lvCls(b, got), level: l.level, text: b.name } : null; }
   const u = unlock(key), t = u && titleLevel(u, S.unlocks[pid]?.[key]); return t?.level ? { key, level: t.level, text: u.name } : null;
 }
 // Nothing picked yet: the first badge they chose to show off stands in as the emblem
-export const emblemOf = p => { const f = flair(p.id, p.emblem || p.showcase?.[0]); return f?.icon || f?.img ? f : null; };
+export const emblemOf = p => { const f = flair(p.id, p.emblem || p.showcase?.[0]); return f?.icon || f?.img || f?.txt ? f : null; };
 export const titleOf = p => flair(p.id, p.titleBadge);
+// Live emblems show the bowler's running count (every strike, every Turkey)
+const liveN = (pid, em) => { const g = C.S.achievements[pid]?.[em.live]; return String(g ? g.n ?? g.count : 0); };
+// Lettered emblems: white bubble letters on the level's metal
+const txtEmb = (txt, sub, cls, big, text = '') => `<span class="emb bub ${cls}${big ? ' big' : ''}"${text ? ` title="${C.esc(text)}"` : ''}><i>${C.esc(txt)}</i>${sub ? `<small>${C.esc(sub)}</small>` : ''}</span>`;
 // Picture emblems sit on their level's metal; Diamond (level 5) gets the diamond-crusted frame (Nick, Dec 17 2026)
 const imgEmb = (img, cls, big, text = '') => `<span class="emb pic ${cls}${big ? ' big' : ''}"${text ? ` title="${C.esc(text)}"` : ''}><img src="img/emblems/${img}.png" alt="" loading="lazy">${/lv5/.test(cls) ? '<img class="dframe" src="img/emblems/diamond-frame.png" alt="">' : ''}</span>`;
-const hex = (f, big) => f.img ? imgEmb(f.img, f.cls, big, f.text) : `<span class="emb ${f.cls}${big ? ' big' : ''}" title="${C.esc(f.text)}"><i>${C.esc(f.icon)}</i></span>`;
+const hex = (f, big) => f.txt ? txtEmb(f.txt, f.sub, f.cls, big, f.text) : f.img ? imgEmb(f.img, f.cls, big, f.text) : `<span class="emb ${f.cls}${big ? ' big' : ''}" title="${C.esc(f.text)}"><i>${C.esc(f.icon)}</i></span>`;
 // Worn emblem/title: tap to see how that bowler got it (Nick, Dec 17 2026), even inside a row that links to their profile
 const wearing = (p, f, html) => html.replace(/^<span class="/, `<span data-wearing="${C.esc(p.id)}:${f.key}" role="button" tabindex="0" class="tap `);
 export const emblemHTML = (p, big) => { const f = emblemOf(p); return f ? wearing(p, f, hex(f, big)) : ''; };
@@ -44,7 +48,7 @@ export function wearHTML() {
   const cur = S.me.profile || {}, on = (slot, k) => slot === 'emblem' ? (em && k === (cur.emblem || cur.showcase?.[0])) : (ti && k === cur.titleBadge);
   const pick = (slot, label, none, draw, list) => `<div class="field"><span>${label}</span><div class="wear-row" role="group" aria-label="${label}"><button type="button" data-wear="${slot}:none" aria-pressed="${!(slot === 'emblem' ? em : ti)}">${none}</button>${list.map(([k, f]) => `<button type="button" data-wear="${slot}:${k}" aria-pressed="${!!on(slot, k)}" aria-label="${esc(f.text)}">${draw(f)}</button>`).join('')}</div></div>`;
   return `<div class="tt-prev"><span class="who-cell">${avatar(p, 44)}<span style="min-width:0"><span class="nm-row"><span class="nm">${esc(p.name)}</span>${emblemHTML(p)}</span>${titleHTML(p)}</span></span></div>
-    ${list.length ? pick('titleBadge', 'Title', 'No title', plate, [...list.filter(x => !x[1].icon && !x[1].img), ...list.filter(x => x[1].icon)]) + pick('emblem', 'Emblem', 'No emblem', f => hex(f, true), [...list.filter(x => x[1].img), ...list.filter(x => x[1].icon)]) : '<p class="small muted">Earn a badge and you can wear it here.</p>'}
+    ${list.length ? pick('titleBadge', 'Title', 'No title', plate, [...list.filter(x => !x[1].icon && !x[1].img && !x[1].txt), ...list.filter(x => x[1].icon)]) + pick('emblem', 'Emblem', 'No emblem', f => hex(f, true), [...list.filter(x => x[1].img || x[1].txt), ...list.filter(x => x[1].icon)]) : '<p class="small muted">Earn a badge and you can wear it here.</p>'}
     <p class="small"><a href="#/titles">See everything you can unlock</a> <span id="wearMsg" role="status"></span></p>`;
 }
 // Compact tiles (Nick, Dec 17 2026: what's unlocked on top, then each section with only the locked ones, small and gray). Tap any tile for the details.
@@ -56,7 +60,7 @@ const badgeTile = (b, pid) => { const got = C.S.achievements[pid]?.[b.key], l = 
 // Emblem tiles open the feat that unlocks them
 const embTile = (em, pid) => { const f = pid && flair(pid, em.key), b = badge(em.feat), attr = b ? `data-badge="${C.esc(pid || '')}:${b.key}"` : `data-unlock="${C.esc(pid || '')}:${em.feat}"`;
   const nm = featName(em);
-  return `<button type="button" class="tile${f ? '' : ' locked'}" ${attr}${f ? '' : ` aria-label="${C.esc(nm)}, locked"`}>${imgEmb(em.img, f ? f.cls : 'lv1', false)}<b>${C.esc(nm)}</b></button>`; };
+  return `<button type="button" class="tile${f ? '' : ' locked'}" ${attr}${f ? '' : ` aria-label="${C.esc(nm)}, locked"`}>${em.img ? imgEmb(em.img, f ? f.cls : 'lv1', false) : txtEmb(f ? f.txt : (em.text || '#'), em.sub, f ? f.cls : 'lv1', false)}<b>${C.esc(em.text || em.live ? em.name : nm)}</b></button>`; };
 // An emblem is called by the achievement that unlocks it (Nick, Dec 17 2026: Divorced = Marriage Counselor, Unlicensed)
 const featName = em => (badge(em.feat) || unlock(em.feat))?.name || em.name;
 // Which bucket an emblem goes in: its badge's group, or its title's group (Hall of Shame shared)

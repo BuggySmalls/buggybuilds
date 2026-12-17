@@ -1830,3 +1830,9 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 .cm-meta button{min-height:28px!important;min-width:28px;padding:0 4px!important;font-size:12px}
 /* Phones held upright: a nudge to turn sideways for every standings column (Nick, Dec 17 2026: fine as a fallback) */
 @media (max-width:560px) and (orientation:portrait){.tbl.stand-tbl::before{content:"↻ Turn your phone sideways to see every column";display:block;font:600 12px var(--body);color:#B8AFCC;padding:0 0 6px}}
+/* Standings: the title always takes its own line under the name, even when there's room beside it (sideways phones), and every row is as tall as a row with a title (Nick, Dec 17 2026) */
+.stand-tbl .who-cell:has(>.ttl)::before{content:"";order:1;flex-basis:100%;height:0;margin-top:-4px}
+.stand-tbl .who-cell>.ttl{order:2}
+.stand-tbl tbody tr{height:82px}
+@media (orientation:landscape) and (max-height:500px){.stand-tbl tbody tr{height:70px}}
+@media (max-width:560px) and (orientation:portrait){.stand-tbl tbody tr{height:110px}}

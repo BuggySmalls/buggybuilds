@@ -1790,6 +1790,6 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 .ttl.tban.ink>span{color:#2A1D0E;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .ttl.tban.sm>span{font-size:8.5px;line-height:1.5}
 .ttl.tban.off{background:linear-gradient(100deg,#3A3150,#2A2340) padding-box,#4A4060 border-box} .ttl.tban.off>img{filter:grayscale(1) brightness(.75)} .ttl.tban.off>span{color:#B8AFCC}
-.ttl.tban::after{border-radius:6px}
+.ttl.tban::after{display:none} .ttl.tban.lv5{box-shadow:0 0 0 1.5px #111,0 0 10px #35B8F5} .ttl.tban.lv4{box-shadow:0 0 0 1.5px #111,0 0 7px #B794F6}
 .profile-head .ttl.tban>span,.tt-top .ttl.tban>span,.tcard .ttl.tban>span{font-size:17px} .tt-top .ttl.tban>img,.tcard .ttl.tban>img,.profile-head .ttl.tban>img{width:54px;height:54px;margin:-12px 0 -12px -8px}
 .profile-head .ttl.tban.sm>span,.tt-top .ttl.tban.sm>span,.tcard .ttl.tban.sm>span{font-size:11px}

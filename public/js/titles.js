@@ -3,6 +3,7 @@
 // Every title is an engraved metal nameplate: the metal is its level, plus one small engraved mark (title-art.js, drawn by the artists).
 import { UNLOCKS, GROUPS, titleLevel } from './unlocks.js';
 import ART from './title-art.js';
+import BANNERS from './title-banners.js';
 import { EMBLEMS, emblem } from './emblems.js';
 import { BADGES, LEVELS, badgeLevel, badgeSteps } from './engine.js';
 import { api } from './account.js';
@@ -28,6 +29,7 @@ export const emblemHTML = (p, big) => { const f = emblemOf(p); return f ? hex(f,
 export const titleHTML = p => { const f = titleOf(p); return f ? plate(f) : ''; };
 // level 0 = still locked: an unpolished outline
 export function plate({ key, level, text }) {
+  const bn = BANNERS[key]; if (bn) return `<span class="ttl tban ${level ? 'lv' + level : 'off'}${bn.ink ? ' ink' : ''}${bn.small ? ' sm' : ''}" style="--b1:${bn.bg[0]};--b2:${bn.bg[1]};--bf:${bn.font.replace(/"/g, "'")}${bn.glow ? `;--glow:${bn.glow}` : ''}"><img src="img/emblems/${bn.img}.png" alt="" loading="lazy"><span>${C.esc(text)}</span></span>`;
   const a = ART[key], t = a?.type || {}, st = [t.weight && `font-weight:${t.weight}`, t.track && `letter-spacing:${t.track}em`, t.upper && 'text-transform:uppercase'].filter(Boolean).join(';');
   return `<span class="ttl ${level ? 'lv' + level : 'off'}${a ? ' art' : ''}"${st ? ` style="${st}"` : ''}>${a?.etch ? `<svg class="et" viewBox="0 0 160 40" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">${a.etch}</svg>` : ''}${a ? `<svg class="mk" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${a.mark}</svg>` : ''}<span>${C.esc(text)}</span></span>`;
 }

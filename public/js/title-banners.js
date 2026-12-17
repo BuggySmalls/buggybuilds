@@ -1,5 +1,6 @@
 // Illustrated title banners (Nick, Dec 17 2026: MW2 calling-card style, the cartoon artist's art, a font that matches each joke).
 // Only titles with real art from the artist get one; the rest keep the engraved metal nameplate. The border is the level's metal.
+// Banner art is a close-up crop (public/img/titles/) so it isn't the same picture as the emblem (Nick, Dec 17 2026).
 // ink = cream paper banner with dark lettering (for the ink-drawn art). No handwriting fonts, no italics (Nick, Oct 21 2026).
 export default {
   turkeyDinner: { img: 'turkey', bg: ['#151827', '#3A4170'], font: '"Black Ops One"' },

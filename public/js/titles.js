@@ -25,11 +25,13 @@ export const titleOf = p => flair(p.id, p.titleBadge);
 // Picture emblems sit on their level's metal; Diamond (level 5) gets the diamond-crusted frame (Nick, Dec 17 2026)
 const imgEmb = (img, cls, big, text = '') => `<span class="emb pic ${cls}${big ? ' big' : ''}"${text ? ` title="${C.esc(text)}"` : ''}><img src="img/emblems/${img}.png" alt="" loading="lazy">${/lv5/.test(cls) ? '<img class="dframe" src="img/emblems/diamond-frame.png" alt="">' : ''}</span>`;
 const hex = (f, big) => f.img ? imgEmb(f.img, f.cls, big, f.text) : `<span class="emb ${f.cls}${big ? ' big' : ''}" title="${C.esc(f.text)}"><i>${C.esc(f.icon)}</i></span>`;
-export const emblemHTML = (p, big) => { const f = emblemOf(p); return f ? hex(f, big) : ''; };
-export const titleHTML = p => { const f = titleOf(p); return f ? plate(f) : ''; };
+// Worn emblem/title: tap to see how that bowler got it (Nick, Dec 17 2026), even inside a row that links to their profile
+const wearing = (p, f, html) => html.replace(/^<span class="/, `<span data-wearing="${C.esc(p.id)}:${f.key}" role="button" tabindex="0" class="tap `);
+export const emblemHTML = (p, big) => { const f = emblemOf(p); return f ? wearing(p, f, hex(f, big)) : ''; };
+export const titleHTML = p => { const f = titleOf(p); return f ? wearing(p, f, plate(f)) : ''; };
 // level 0 = still locked: an unpolished outline
 export function plate({ key, level, text }) {
-  const bn = BANNERS[key]; if (bn) return `<span class="ttl tban ${level ? 'lv' + level : 'off'}${bn.ink ? ' ink' : ''}${bn.small ? ' sm' : ''}" style="--b1:${bn.bg[0]};--b2:${bn.bg[1]};--bf:${bn.font.replace(/"/g, "'")}${bn.glow ? `;--glow:${bn.glow}` : ''}"><img src="img/emblems/${bn.img}.png" alt="" loading="lazy"><span>${C.esc(text)}</span></span>`;
+  const bn = BANNERS[key]; if (bn) return `<span class="ttl tban ${level ? 'lv' + level : 'off'}${bn.ink ? ' ink' : ''}${bn.small ? ' sm' : ''}" style="--b1:${bn.bg[0]};--b2:${bn.bg[1]};--bf:${bn.font.replace(/"/g, "'")}${bn.glow ? `;--glow:${bn.glow}` : ''}"><img src="img/titles/${bn.img}.png" alt="" loading="lazy"><span>${C.esc(text)}</span></span>`;
   const a = ART[key], t = a?.type || {}, st = [t.weight && `font-weight:${t.weight}`, t.track && `letter-spacing:${t.track}em`, t.upper && 'text-transform:uppercase'].filter(Boolean).join(';');
   return `<span class="ttl ${level ? 'lv' + level : 'off'}${a ? ' art' : ''}"${st ? ` style="${st}"` : ''}>${a?.etch ? `<svg class="et" viewBox="0 0 160 40" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">${a.etch}</svg>` : ''}${a ? `<svg class="mk" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${a.mark}</svg>` : ''}<span>${C.esc(text)}</span></span>`;
 }
@@ -114,6 +116,9 @@ function page() {
 }
 export function installTitles(ctx) {
   C = ctx; C.pages.titles = page;
+  const seeHow = e => { const w = e.target.closest('[data-wearing]'); if (!w || (e.type === 'keydown' && e.key !== 'Enter')) return; e.preventDefault(); e.stopPropagation();
+    const [pid, key] = w.dataset.wearing.split(':'), em = emblem(key), k = em ? em.feat : key; if (badge(k)) C.openBadge(pid, k); else openUnlock(pid, k); };
+  document.addEventListener('click', seeHow, true); document.addEventListener('keydown', seeHow, true);
   document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) location.hash = g.dataset.go; const u = e.target.closest('[data-unlock]'); if (u) openUnlock(...u.dataset.unlock.split(':'));
     const tb = e.target.closest('[data-ttab]'); if (tb) { C.S.ttab = tb.dataset.ttab; const y = scrollY; C.route(); scrollTo(0, y); } });
   document.addEventListener('click', async e => {

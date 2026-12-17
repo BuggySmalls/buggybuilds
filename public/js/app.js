@@ -1465,7 +1465,7 @@ installSheets({ S, E, pages, esc, empty, who, pl, avatar, fmtDate, P, route, loa
 installReact({ S, esc, pl, P, linkNames, route });
 installRecap({ S, E, pages, esc, avatar, pl, P, empty, fmtDate, weekNo, awardsFor });
 installCliques({ S, pages, esc, avatar, who, pl, linkNames, empty, P, route });
-installTitles({ S, pages, esc, avatar, pl, P, fmtDate, route, reload });
+installTitles({ S, pages, esc, avatar, pl, P, fmtDate, route, reload, openBadge });
 installLeagues({ S, pages, esc, pl, P, fmtDate, route, empty });
 document.addEventListener('click', e => { if (!e.target.closest('[data-fact]')) return; S.fact = randomFact(S.fact); const f = $('#fact'); if (f) f.textContent = S.fact; });
 

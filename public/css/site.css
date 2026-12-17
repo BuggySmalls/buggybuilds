@@ -1793,3 +1793,11 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 .ttl.tban::after{display:none} .ttl.tban.lv5{box-shadow:0 0 0 1.5px #111,0 0 10px #35B8F5} .ttl.tban.lv4{box-shadow:0 0 0 1.5px #111,0 0 7px #B794F6}
 .profile-head .ttl.tban>span,.tt-top .ttl.tban>span,.tcard .ttl.tban>span{font-size:17px} .tt-top .ttl.tban>img,.tcard .ttl.tban>img,.profile-head .ttl.tban>img{width:54px;height:54px;margin:-12px 0 -12px -8px}
 .profile-head .ttl.tban.sm>span,.tt-top .ttl.tban.sm>span,.tcard .ttl.tban.sm>span{font-size:11px}
+/* Titles next to a name (standings, top five, lists): one tidy line, never bunched up (Nick, Dec 17 2026) */
+.who-cell .ttl.tban{display:flex;max-width:min(170px,100%);min-height:22px;padding:1px 7px 1px 2px;border-width:2px;gap:4px;white-space:nowrap}
+.who-cell .ttl.tban>img{width:24px;height:24px;margin:-5px 0 -5px -3px}
+.who-cell .ttl.tban>span{font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111,1px 1px 0 #111}
+.who-cell .ttl.tban.ink>span{text-shadow:none} .who-cell .ttl.tban.sm>span{font-size:6.5px;line-height:1.6}
+.who-cell .ttl:not(.tban){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){.stand-tbl .who-cell .ttl{max-width:128px}}
+.tap{cursor:pointer} .tap:focus-visible{outline:2px solid var(--lime);outline-offset:2px}

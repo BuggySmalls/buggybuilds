@@ -1731,3 +1731,13 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 .ttl.lv3{--sh:.9;--lv:linear-gradient(180deg,#C9FFE1,#2BD988 38%,#0A9A58 62%,#4BE8A0);box-shadow:0 0 7px rgba(43,217,136,.75)}
 .ttl.lv5{--lv:linear-gradient(120deg,#fff 4%,#A6F3FF 22%,#4CC4FA 42%,#F2FDFF 54%,#7CB8FF 74%,#fff 96%);box-shadow:0 0 12px #35B8F5,inset 0 0 4px #fff}
 @media (prefers-reduced-motion:no-preference){.ttl.lv3::after{animation-duration:3.4s!important}.ttl.lv5::after{animation-duration:1.9s!important}}
+/* Collection: unlocked on top, locked below as small gray tiles (Nick, Dec 17 2026) */
+.coll{display:flex;flex-direction:column;gap:20px} .shelf h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 10px;font:400 14px/1.2 var(--display);text-transform:uppercase} .shelf h3 span{flex:none;font:400 18px/1 var(--pixel);color:var(--lime)}
+.coll-h{margin:6px 0 -6px;padding-top:18px;border-top:3px dashed var(--line-soft);font:400 18px/1.2 var(--display)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:12px 4px} .tile{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:4px 2px;border:0;border-radius:10px;background:none;color:var(--text);cursor:pointer;text-align:center}
+.tile .emb{--s:44px} .tile b{font:600 11px/1.2 var(--body);letter-spacing:-.01em} .tile em{font:400 15px/1 var(--pixel);font-style:normal;color:var(--lime)}
+.tile.locked .emb{filter:grayscale(1) brightness(.75);opacity:.6} .tile.locked b{color:var(--muted)} .tile:focus-visible,.pills button:focus-visible{outline:3px solid var(--lime);outline-offset:1px}
+.pills{display:flex;flex-wrap:wrap;gap:2px 8px} .pills button{min-height:44px;max-width:100%;padding:0;border:0;background:none;cursor:pointer} .pills .ttl{margin:0;font-size:13px;padding:4px 11px}
+.lv-how{margin-top:18px} .lv-how summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.ttl.off{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.5px #4A4060}
+.pills button{min-height:38px}

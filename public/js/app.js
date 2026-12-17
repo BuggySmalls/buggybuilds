@@ -14,7 +14,7 @@ import { installTeamDraw } from './teamdraw.js';
 import { installRecap, homeRecap, recapLink } from './recap.js';
 import { installCliques, profileCliques, badgeCliques, allCliques } from './cliques.js';
 import { unlocks, UNLOCKS } from './unlocks.js';
-import { installTitles, lvCls, emblemHTML, titleHTML } from './titles.js';
+import { installTitles, lvCls, emblemHTML, titleHTML, collectionHTML } from './titles.js';
 import { installArcade, arcadeButton } from './arcade.js';
 import { installSheets, homeSheets, sheetThumbs, liveNow, liveDate, liveCalc, liveDone } from './sheets.js';
 
@@ -780,8 +780,8 @@ pages.player = id => {
     <section class="panel"><div class="panel-head"><h2>Best and worst nights</h2></div>
       ${nightsSorted.length ? `<div class="list">${[...nightsSorted.slice(0, 3).map(n => ['Best', n]), ...nightsSorted.slice(-2).reverse().filter(n => !nightsSorted.slice(0, 3).includes(n)).map(n => ['Worst', n])].map(([t, n]) => `<a class="list-row" href="#/night/${n.date}" style="text-decoration:none"><span class="small ${t === 'Best' ? 'up' : 'down'}" style="width:44px">${t}</span><div class="grow small muted">${fmtDate(n.date, { weekday: 'short', month: 'short', day: 'numeric' })}</div>${frames(n.byPid[id].totals)}<span class="val">${n.byPid[id].series}</span></a>`).join('')}</div>` : empty('No full nights yet')}
     </section>
-    <section class="panel" id="badges"><div class="panel-head"><h2>Badges</h2><span class="small muted">${Object.keys(earned).length} of ${E.BADGES.length} · ${Object.values(earned).reduce((a, e) => a + e.count, 0)} unlocks</span></div>
-      ${badgeGroups(earned, id)}
+    <section class="panel" id="badges"><div class="panel-head"><h2>Badges &amp; titles</h2><span class="small muted">${Object.keys(earned).length} of ${E.BADGES.length} · ${Object.values(earned).reduce((a, e) => a + e.count, 0)} unlocks</span></div>
+      ${collectionHTML(id, { titles: false })}
     </section>
   </div>
 
@@ -814,25 +814,6 @@ function miniBadges(id, max = 7, clickable = false) {
   const cls = b => lvCls(b, earned[b.key]);
   return `<div class="mini-badges">${list.slice(0, max).map(b => (clickable ? `<button type="button" class="mini ${cls(b)}" data-badge="${esc(id)}:${esc(b.key)}" aria-label="${esc(b.name)}, earned ${earned[b.key].count} time${earned[b.key].count === 1 ? '' : 's'}">` : `<span class="mini ${cls(b)}" title="${esc(`${lv(b, earned[b.key]).name} ${b.name}`.trim())} ×${lv(b, earned[b.key]).n}">`) + `<i>${esc(b.icon || '')}</i><b>${lv(b, earned[b.key]).n}</b>` + (clickable ? '</button>' : '</span>')).join('')}${list.length > max ? (clickable ? `<button type="button" class="mini more" data-all-badges aria-label="See all badges">+${list.length - max}</button>` : `<span class="mini more">+${list.length - max}</span>`) : ''}</div>`;
 }
-function badgeGroups(earned, pid) {
-  const groups = [['Skill', b => !b.tone && !b.manual && !['completeBreakfast', 'bowlOfWeek', 'milkRun'].includes(b.key)],
-    ['Cereal Bowlers originals', b => ['completeBreakfast', 'bowlOfWeek', 'milkRun'].includes(b.key)],
-    ['Hall of Shame', b => b.tone === 'shame']];
-  return groups.map(([title, f]) => {
-    const list = E.BADGES.filter(f).sort((a, b) => (earned[b.key]?.count ? 1 : 0) - (earned[a.key]?.count ? 1 : 0));
-    return `<div class="badge-group"><h3>${title}</h3><div class="badges">${list.map(b => badgeHTML(b, earned[b.key], pid)).join('')}</div></div>`;
-  }).join('');
-}
-function badgeHTML(b, got, pid) {
-  const L = lv(b, got), n = L.n;
-  const cls = lvCls(b, got);
-  const when = got?.last ? (E.isPeriodKey(got.last) ? E.monthName(got.last, true) : fmtDate(got.last)) : '';
-  const tag = pid ? 'button' : 'div';
-  return `<${tag} ${pid ? `type="button" data-badge="${esc(pid)}:${esc(b.key)}"` : `title="${esc(b.desc)}"`} class="badge ${cls}${n ? '' : ' locked'}">
-    <div class="hex"><span class="hex-icon">${esc(b.icon || '')}</span><span class="hex-n">${n ? (n < 10 ? '×' + n : n) : '0'}</span></div>
-    <div style="min-width:0"><b>${esc(b.name)}</b>${L.level ? `<span class="lv-tag">${L.name}</span>` : ''}<span>${esc(b.desc)}${n && when ? ` · last ${esc(when)}` : ''}</span></div></${tag}>`;
-}
-
 /* ---------------- Badge detail popup ---------------- */
 function badgeWhen(d) { return !d ? '' : E.isPeriodKey(d) ? E.monthName(d) : fmtDate(d, { weekday: 'short', month: 'short', day: 'numeric' }); }
 function openBadge(pid, key) {
@@ -1400,7 +1381,7 @@ function route() {
   const more = document.querySelector('.tabbar [data-more]');
   if (more) more.toggleAttribute('data-active', !['home', 'standings', 'scores', 'talk'].includes(navKey));
   document.body.classList.remove('sheet-open');
-  const title = { home: '', standings: 'Standings', players: 'Players', player: P(parts[1]).name, stats: 'Statistics', schedule: 'Schedule', night: 'Results', championships: 'Monthly Championships', power: 'Power Rankings', records: 'League Records', rivalries: 'Rivalries', cliques: 'Cliques', titles: 'Titles & Emblems', recap: 'Night recap', leaderboards: 'Leaderboards', purse: 'Purse', faq: 'League Rules & FAQ', pickem: 'Pick’em', poll: S.data.poll?.title || 'League Poll', scores: 'Upload scores', talk: 'Chit Chat', betcha: 'Betcha', ideas: 'Your ideas', arcade: 'Arcade', join: 'Join', login: 'Sign in', me: 'My profile' }[key];
+  const title = { home: '', standings: 'Standings', players: 'Players', player: P(parts[1]).name, stats: 'Statistics', schedule: 'Schedule', night: 'Results', championships: 'Monthly Championships', power: 'Power Rankings', records: 'League Records', rivalries: 'Rivalries', cliques: 'Cliques', titles: 'Titles & Badges', recap: 'Night recap', leaderboards: 'Leaderboards', purse: 'Purse', faq: 'League Rules & FAQ', pickem: 'Pick’em', poll: S.data.poll?.title || 'League Poll', scores: 'Upload scores', talk: 'Chit Chat', betcha: 'Betcha', ideas: 'Your ideas', arcade: 'Arcade', join: 'Join', login: 'Sign in', me: 'My profile' }[key];
   document.title = `${title ? title + ' · ' : ''}${S.data.league.name}`;
   // Home: the hero comes first with only the attendance bar above it, so the ideas box (and the join bar) sit at the
   // bottom of the page; every other page keeps them at the top (Nick, Nov 25 2026).

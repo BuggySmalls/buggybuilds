@@ -1,93 +1,141 @@
-// One-off unlocks: each challenge gives a title and an emblem to wear (Nick, Dec 17 2026: "25-50 Unlockable Titles and Emblems").
-// Worked out from real results, never stored. test(c) returns the night it happened (date string or {date, detail}), or null.
-// Only add to the list: bowlers' picks are saved by key, so never rename or reuse a key.
-import { BADGES, LEVELS, badgeLevel, teamResults, sum } from './engine.js';
+// Titles (Nick, Dec 17 2026): one per feat, worked out from real results, never stored. Names by the comedy writer, approved by Nick one by one.
+// Titles level up like badges (Silver to Diamond) on how many times the feat happened, or on the running total for career ones.
+// test(c) returns every time it happened: [{date, detail?, game?}], or {n, log} for running totals. `steps` = count needed for each level.
+// Only add to the list: bowlers' picks are saved by key, so never rename or reuse a key. Retired keys: comboMeal, allYouCanEat, slingshot,
+// jekyllHyde, spareChange, podiumRegular, kingslayer, dejaVu, heavyHitter, spareParts, solidGold.
+import { BADGES, LEVELS, badgeLevel, teamResults, sum, parseFrames, betWinnerFix, betSettled, betPurse } from './engine.js';
 
 const shameKeys = new Set(BADGES.filter(b => b.tone === 'shame').map(b => b.key));
-const first = (c, f) => { for (const x of c.nights) { const r = f(x.r, x.n, x); if (r) return typeof r === 'string' ? { date: x.n.date, detail: r } : { date: x.n.date }; } return null; };
+const EASY = [1, 3, 5, 10, 25], HARD = [1, 2, 3, 5, 10], COMMON = [5, 10, 25, 50, 100];
+// every night where f() is true (a string becomes the detail)
+const each = (c, f) => c.nights.flatMap(x => { const r = f(x.r, x.n, x); return r ? [{ date: x.n.date, detail: typeof r === 'string' ? r : null }] : []; });
 const has = (x, ...keys) => keys.every(k => x.badges.has(k));
-const played = r => r.totals.filter(t => t != null);
+const played = r => r.totals.filter(t => t != null), games = r => r.totals.join(' / ');
 const fr = (r, k) => sum(r.games.map(g => g?.frames?.[k] || 0));
+// Gutter ball = 0 on the first throw of a frame (Nick, Dec 17 2026), same rule as frameStats. `from` = first frame to look at (0-9)
+const frs = g => { const p = g?.str && parseFrames(g.str); return p && !p.error ? p.frames : []; };
+const gutters = (g, from = 0) => frs(g).slice(from).filter(f => f.balls[0].pins === 0 && !f.balls[0].foul).length;
+const open = f => !f.strike && f.balls[1]?.ch !== '/';
+const inGames = (c, f) => c.nights.flatMap(x => x.r.games.flatMap((g, k) => { const v = g && f(g, x); return v ? [{ date: x.n.date, detail: `Game ${k + 1}${typeof v === 'string' ? ` · ${v}` : ''}` }] : []; }));
+const betRuns = (c, len, won) => { let run = 0; const out = []; for (const b of c.bets) { run = b.won === won ? run + 1 : 0; if (run === len) { out.push({ date: b.date }); run = 0; } } return out; };
 const spread = r => Math.max(...r.totals) - Math.min(...r.totals);
-const after = (c, n, f) => { let t = 0; for (const x of c.nights) { t += f(x.r); if (t >= n) return { date: x.n.date }; } return null; };
 const winMargin = (r, n) => r.place === 1 && n.rows.length > 1 && n.rows[1].place !== 1 ? r.series - n.rows[1].series : null;
-const inARow = (c, len, f) => { let run = 0; for (const x of c.nights) { run = f(x) ? run + 1 : 0; if (run >= len) return { date: x.n.date }; } return null; };
+// runs: counts again every `len` in a row
+const runs = (nights, len, f) => { let run = 0; const out = []; nights.forEach((x, i) => { run = f(x, i) ? run + 1 : 0; if (run === len) { out.push({ date: (x.n || x).date }); run = 0; } }); return out; };
+// running totals: n = the total, log = the night each level was reached
+const total = (c, steps, f) => { let t = 0; const log = []; for (const x of c.nights) { const was = t; t += f(x.r, x); for (const s of steps) if (was < s && t >= s) log.push({ date: x.n.date }); } return { n: t, log }; };
 
-export const GROUPS = [['combo', 'Two or more in one night'], ['night', 'Big nights'], ['win', 'Winning'], ['odd', 'Weird scores'], ['career', 'The long haul'], ['level', 'Badge levels'], ['shame', 'Nothing to be proud of']];
+export const GROUPS = [['combo', 'Two or more in one night'], ['night', 'Big nights'], ['win', 'Winning'], ['odd', 'Weird scores'], ['career', 'The long haul'], ['bet', 'Betchas'], ['shame', 'Hall of Shame']];
+const NIGHTS = [10, 15, 20, 25, 50], VET = [25, 35, 50, 75, 100], PINS = [5000, 10000, 15000, 25000, 50000], GUT = [25, 50, 75, 125, 250];
 export const UNLOCKS = [
   // two or more in one night
-  { key: 'comboMeal', name: 'Combo Meal', icon: '🍔', g: 'combo', desc: 'Earn 3 different badges in one night (Strike! doesn’t count)', test: c => first(c, (r, n, x) => x.good.length >= 3 && x.good.join(', ')) },
-  { key: 'allYouCanEat', name: 'All You Can Eat', icon: '🍽️', g: 'combo', desc: 'Earn 5 different badges in one night (Strike! doesn’t count)', test: c => first(c, (r, n, x) => x.good.length >= 5 && x.good.join(', ')) },
-  { key: 'turkeyDinner', name: 'Turkey Dinner', icon: '🍗', g: 'combo', desc: 'Two Turkeys in one night', test: c => first(c, (r, n, x) => (x.badges.get('turkey') || 0) >= 2) },
-  { key: 'clubSandwich', name: 'Club Sandwich', icon: '🥪', g: 'combo', desc: 'A Turkey and a 150 game in the same night', test: c => first(c, (r, n, x) => has(x, 'turkey', 'club150')) },
-  { key: 'birdWatcher', name: 'Bird Watcher', icon: '🦉', g: 'combo', desc: 'A Turkey and a Turkey Buzzard in the same night', test: c => first(c, (r, n, x) => has(x, 'turkey', 'turkeyBuzzard')) },
-  { key: 'slingshot', name: 'Slingshot', icon: '🪨', g: 'combo', desc: 'Giant Killer and Hat Trick in the same night', test: c => first(c, (r, n, x) => has(x, 'giantKiller', 'hatTrick')) },
-  { key: 'hotHand', name: 'Hot Hand', icon: '🌶️', g: 'combo', desc: 'Hat Trick and Most Improved in the same night', test: c => first(c, (r, n, x) => has(x, 'hatTrick', 'improved')) },
-  { key: 'backFromTheDead', name: 'Back From the Dead', icon: '🧟', g: 'combo', desc: 'Soggy Cereal and Comeback King in the same night', test: c => first(c, (r, n, x) => has(x, 'soggy', 'comeback')) },
-  { key: 'jekyllHyde', name: 'Jekyll & Hyde', icon: '🎭', g: 'combo', desc: 'A 150 game and a game under 100 in the same night', test: c => first(c, (r, n, x) => has(x, 'club150', 'soggy') && r.totals.filter(t => t != null).join(' / ')) },
+  { key: 'turkeyDinner', name: 'Sir, they\'ve hit the Second Turkey', g: 'combo', steps: HARD, desc: 'Two Turkeys in one night', test: c => each(c, (r, n, x) => (x.badges.get('turkey') || 0) >= 2) },
+  { key: 'clubSandwich', name: 'The Neighbors Said I Was Quiet', g: 'combo', steps: EASY, desc: 'A Turkey and a 150 game in the same night', test: c => each(c, (r, n, x) => has(x, 'turkey', 'club150')) },
+  { key: 'birdWatcher', name: 'Both Wives Were at the Funeral', g: 'combo', steps: HARD, desc: 'A Turkey and a Turkey Buzzard (three spares in a row) in the same night', test: c => each(c, (r, n, x) => has(x, 'turkey', 'turkeyBuzzard')) },
+  { key: 'hotHand', name: 'Whatever the Vet Gave Me', g: 'combo', steps: EASY, desc: 'Hat Trick and Most Improved in the same night', test: c => each(c, (r, n, x) => has(x, 'hatTrick', 'improved')) },
+  { key: 'backFromTheDead', name: 'Sorry, I Was in the Wrong Pants', g: 'combo', steps: EASY, desc: 'Bowl under 100, then come back: Soggy Cereal and Comeback King in the same night', test: c => each(c, (r, n, x) => has(x, 'soggy', 'comeback') && games(r)) },
   // big nights
-  { key: 'fullCarton', name: 'Full Carton', icon: '🥛', g: 'night', desc: '10 strikes in one night', test: c => first(c, r => fr(r, 'strikes') >= 10 && `${fr(r, 'strikes')} strikes`) },
-  { key: 'spareChange', name: 'Spare Change', icon: '🪙', g: 'night', desc: '12 spares in one night', test: c => first(c, r => fr(r, 'spares') >= 12 && `${fr(r, 'spares')} spares`) },
-  { key: 'splitPersonality', name: 'Split Personality', icon: '🍌', g: 'night', desc: 'Pick up 2 splits in one night', test: c => first(c, r => fr(r, 'splitsMade') >= 2) },
-  { key: 'tripleThreat', name: 'Triple Threat', icon: '🔱', g: 'night', desc: 'All three games 150 or better', test: c => first(c, r => r.n === 3 && r.totals.every(t => t >= 150) && r.totals.join(' / ')) },
-  { key: 'levelUp', name: 'Level Up', icon: '🚀', g: 'night', desc: 'Beat your own high game by 30 pins', test: c => { let hg = null; for (const { r, n } of c.nights) for (const t of played(r)) { if (hg != null && t >= hg + 30) return { date: n.date, detail: `${hg} to ${t}` }; hg = Math.max(hg ?? 0, t); } return null; } },
-  { key: 'theClimb', name: 'The Climb', icon: '🧗', g: 'night', desc: 'Each game at least 10 pins better than the last', test: c => first(c, r => r.n === 3 && r.totals[1] - r.totals[0] >= 10 && r.totals[2] - r.totals[1] >= 10 && r.totals.join(' / ')) },
-  { key: 'teamCarry', name: 'Team Carry', icon: '🏋️', g: 'night', desc: 'Highest series on the winning team on team night', test: c => first(c, (r, n) => {
+  { key: 'splitPersonality', name: 'Marriage Counselor, Unlicensed', g: 'night', steps: HARD, desc: 'Pick up 2 splits in one night', test: c => each(c, r => fr(r, 'splitsMade') >= 2) },
+  { key: 'fullCarton', name: 'Hasn\'t Worked Since the Strike', g: 'night', steps: EASY, desc: '10 strikes in one night', test: c => each(c, r => fr(r, 'strikes') >= 10 && `${fr(r, 'strikes')} strikes`) },
+  { key: 'tripleThreat', name: 'Dentist With a Boat', g: 'night', steps: EASY, desc: 'All three games 150 or better', test: c => each(c, r => r.n === 3 && r.totals.every(t => t >= 150) && games(r)) },
+  { key: 'levelUp', name: 'Wearing a Dead Man\'s Shoes', g: 'night', steps: HARD, desc: 'Beat your own high game by 30 pins', test: c => { let hg = null; const out = []; for (const { r, n } of c.nights) for (const t of played(r)) { if (hg != null && t >= hg + 30) out.push({ date: n.date, detail: `${hg} to ${t}` }); hg = Math.max(hg ?? 0, t); } return out; } },
+  { key: 'theClimb', name: 'The Stairs Were Fine Going Up', g: 'night', steps: EASY, desc: 'Each game at least 10 pins better than the last', test: c => each(c, r => r.n === 3 && r.totals[1] - r.totals[0] >= 10 && r.totals[2] - r.totals[1] >= 10 && games(r)) },
+  { key: 'teamCarry', name: 'We Don\'t Discuss the Lifeboat', g: 'night', steps: EASY, desc: 'Highest series on the winning team on team night', test: c => each(c, (r, n) => {
     const t = teamResults(n, n.raw.teams); if (!t) return false;
     const best = Math.max(...t.map(x => x.wins)), won = t.filter(x => x.wins === best); if (won.length !== 1 || !won[0].pids.includes(r.pid)) return false;
     return won[0].pids.every(p => (n.byPid[p]?.series ?? 0) <= r.series) && `${r.series} series for ${won[0].name}`; }) },
   // winning
-  { key: 'topOfTheBox', name: 'Top of the Box', icon: '🥇', g: 'win', desc: 'Win a night', test: c => first(c, (r, n) => r.place === 1 && n.rows.length > 1 && `${r.series} series`) },
-  { key: 'secondHelping', name: 'Second Helping', icon: '🥣', g: 'win', desc: 'Win two of your nights in a row', test: c => inARow(c, 2, x => x.r.place === 1) },
-  { key: 'photoFinish', name: 'Photo Finish', icon: '📸', g: 'win', desc: 'Win a night by 5 pins or fewer', test: c => first(c, (r, n) => { const m = winMargin(r, n); return m != null && m <= 5 && `by ${m}`; }) },
-  { key: 'mercyRule', name: 'Mercy Rule', icon: '🚨', g: 'win', desc: 'Win a night by 50 pins or more', test: c => first(c, (r, n) => { const m = winMargin(r, n); return m != null && m >= 50 && `by ${m}`; }) },
-  { key: 'underdog', name: 'Underdog', icon: '🐶', g: 'win', desc: 'Win a night with one of the bottom-half averages coming in', test: c => first(c, (r, n) => { const a = n.rows.map(x => x.avgIn).filter(v => v != null).sort((p, q) => p - q); return r.place === 1 && r.avgIn != null && a.length >= 4 && a.filter(v => v < r.avgIn).length < Math.floor(a.length / 2) && `${r.avgIn} average coming in`; }) },
-  { key: 'worstToFirst', name: 'Worst to First', icon: '🪜', g: 'win', desc: 'Finish last, then win your very next night', test: c => { for (let i = 1; i < c.nights.length; i++) { const a = c.nights[i - 1], b = c.nights[i]; if (a.last && b.r.place === 1) return { date: b.n.date }; } return null; } },
-  { key: 'podiumRegular', name: 'Podium Regular', icon: '🏆', g: 'win', desc: 'Finish in the top three 5 times', test: c => after(c, 5, r => r.place <= 3 ? 1 : 0) },
-  { key: 'kingslayer', name: 'Kingslayer', icon: '🗡️', g: 'win', desc: 'Outscore the league leader on 3 nights', test: c => after2(c, 3, 'giantKiller') },
+  { key: 'topOfTheBox', name: 'First Offense', g: 'win', steps: EASY, desc: 'Win a night', test: c => each(c, (r, n) => r.place === 1 && n.rows.length > 1 && `${r.series} series`) },
+  { key: 'secondHelping', name: 'Twice Is a Pattern, Detective', g: 'win', steps: HARD, desc: 'Win two of your nights in a row', test: c => runs(c.nights, 2, x => x.r.place === 1) },
+  { key: 'photoFinish', name: 'Won on a Technicality, Slept Fine', g: 'win', steps: HARD, desc: 'Win a night by 5 pins or fewer', test: c => each(c, (r, n) => { const m = winMargin(r, n); return m != null && m <= 5 && `by ${m}`; }) },
+  { key: 'mercyRule', name: 'Closed Casket', g: 'win', steps: HARD, desc: 'Win a night by 50 pins or more', test: c => each(c, (r, n) => { const m = winMargin(r, n); return m != null && m >= 50 && `by ${m}`; }) },
+  { key: 'underdog', name: 'That Horse Was Supposed to Lose', g: 'win', steps: HARD, desc: 'Win a night with one of the bottom-half averages coming in', test: c => each(c, (r, n) => { const a = n.rows.map(x => x.avgIn).filter(v => v != null); return r.place === 1 && r.avgIn != null && a.length >= 4 && a.filter(v => v < r.avgIn).length < Math.floor(a.length / 2) && `${r.avgIn} average coming in`; }) },
+  { key: 'worstToFirst', name: 'Faked My Own Death, Went Fine', g: 'win', steps: HARD, desc: 'Finish last, then win your very next night', test: c => c.nights.flatMap((x, i) => i && c.nights[i - 1].last && x.r.place === 1 ? [{ date: x.n.date }] : []) },
+  { key: 'partyCrasher', name: 'The Marshals Said to Blend In', g: 'win', once: 3, desc: 'Finish in the top three on your first night ever. One shot, so it’s always Emerald', test: c => { const x = c.nights[0]; return x.n.idx > 0 && x.n.rows.length >= 4 && x.r.place <= 3 ? [{ date: x.n.date, detail: `${x.r.series} series` }] : []; } },
   // weird scores
-  { key: 'centuryMark', name: 'Century Mark', icon: '💯', g: 'odd', desc: 'Bowl exactly 100', test: c => first(c, r => r.totals.includes(100)) },
-  { key: 'jackpot', name: 'Jackpot', icon: '🎰', g: 'odd', desc: 'Bowl a 77, 111, 177 or 222', test: c => first(c, r => { const t = played(r).find(v => [77, 111, 177, 222].includes(v)); return t && `scored ${t}`; }) },
-  { key: 'nice', name: 'Nice', icon: '😏', g: 'odd', desc: 'Bowl a game ending in 69', test: c => first(c, r => { const t = played(r).find(v => v % 100 === 69); return t && `scored ${t}`; }) },
-  { key: 'dejaVu', name: 'Déjà Vu', icon: '👯', g: 'odd', desc: 'The same score twice in one night', test: c => first(c, r => new Set(played(r)).size < r.n && played(r).join(' / ')) },
-  { key: 'twinning', name: 'Twinning', icon: '🪞', g: 'odd', desc: 'Tie another bowler’s exact score in two games on one night', test: c => first(c, (r, n) => r.totals.filter((t, k) => t != null && n.rows.some(o => o !== r && o.totals[k] === t)).length >= 2) },
-  { key: 'cruiseControl', name: 'Cruise Control', icon: '🚗', g: 'odd', desc: 'All three games within 10 pins of each other', test: c => first(c, r => r.n === 3 && spread(r) <= 10 && r.totals.join(' / ')) },
-  { key: 'rollerCoaster', name: 'Roller Coaster', icon: '🎢', g: 'odd', desc: '60 pins or more between your best and worst game of a night', test: c => first(c, r => r.n === 3 && spread(r) >= 60 && r.totals.join(' / ')) },
+  { key: 'nice', name: 'Grandma Asked What\'s So Funny', g: 'odd', steps: HARD, desc: 'Bowl a game ending in 69', test: c => each(c, r => { const t = played(r).find(v => v % 100 === 69); return t && `scored ${t}`; }) },
+  { key: 'centuryMark', name: 'Died at 100, Still Owed Me Twenty', g: 'odd', steps: HARD, desc: 'Bowl exactly 100', test: c => each(c, r => r.totals.includes(100)) },
+  { key: 'jackpot', name: 'Three Cherries, Then Security', g: 'odd', steps: HARD, desc: 'Bowl a 77, 111 or 222', test: c => each(c, r => { const t = played(r).find(v => [77, 111, 222].includes(v)); return t && `scored ${t}`; }) },
+  { key: 'twinning', name: 'Separated at Birth, for a Reason', g: 'odd', steps: HARD, desc: 'Tie another bowler’s exact score in two games on one night', test: c => each(c, (r, n) => r.totals.filter((t, k) => t != null && n.rows.some(o => o !== r && o.totals[k] === t)).length >= 2) },
+  { key: 'cruiseControl', name: 'Same Sandwich for Eleven Years', g: 'odd', steps: HARD, desc: 'All three games within 5 pins of each other', test: c => each(c, r => r.n === 3 && spread(r) <= 5 && games(r)) },
+  { key: 'rollerCoaster', name: 'The Brakes Were Fine This Morning', g: 'odd', steps: EASY, desc: '60 pins or more between your best and worst game of a night', test: c => each(c, r => r.n === 3 && spread(r) >= 60 && games(r)) },
+  { key: 'sameChair', name: 'Found in the Same Chair', g: 'odd', steps: HARD, desc: 'Finish in the same place three of your nights in a row', test: c => { let run = 1; const out = []; for (let i = 1; i < c.nights.length; i++) { run = c.nights[i].r.place === c.nights[i - 1].r.place ? run + 1 : 1; if (run === 3) { out.push({ date: c.nights[i].n.date }); run = 1; } } return out; } },
+  { key: 'sealedDna', name: 'My DNA Results Were Sealed', g: 'odd', steps: HARD, desc: 'Tie someone’s exact series', test: c => each(c, (r, n) => { const o = r.n === 3 && n.rows.find(o => o !== r && o.n === 3 && o.series === r.series); return o && `${r.series} series`; }) },
+  { key: 'threeHoles', name: 'Three Holes, No Questions', g: 'night', steps: HARD, desc: 'Start a game with three strikes', test: c => inGames(c, g => { const f = frs(g); return f.length && f[0].strike && f[1].strike && f[2].strike && `scored ${g.total}`; }) },
+  { key: 'grandpa', name: 'Grandpa Said It at Thanksgiving', g: 'night', steps: HARD, desc: 'Bowl a Turkey in November', test: c => (c.ach.turkey?.log || []).filter(x => x.date?.slice(5, 7) === '11').map(x => ({ date: x.date, detail: `Game ${x.game}` })) },
+  // betchas (only accepted ones with a winner count)
+  { key: 'taxExempt', name: 'Technically, It\'s a Church', g: 'bet', steps: HARD, desc: 'Win 3 betchas in a row', test: c => betRuns(c, 3, true) },
+  { key: 'birthdayCard', name: 'The IRS Sends a Birthday Card', g: 'bet', steps: [1, 25, 50, 100, 250], unit: 'dollars won', desc: 'Have the most betcha winnings in the league. Lose the lead and you lose the title', test: c => ({ n: c.topEarner ? c.betWon : 0, log: [] }) },
+  { key: 'fourStates', name: 'Bankrupt in Four States', g: 'bet', steps: [4, 8, 12, 20, 40], unit: 'betchas lost', desc: 'Lose 4 betchas', test: c => ({ n: c.bets.filter(b => !b.won).length, log: [] }) },
+  { key: 'paidMyDues', name: 'My Wife\'s Boyfriend Paid My Dues', g: 'bet', steps: HARD, desc: 'Lose 3 betchas in a row', test: c => betRuns(c, 3, false) },
   // the long haul
-  { key: 'seasonTicket', name: 'Season Ticket', icon: '🎟️', g: 'career', desc: 'Bowl 5 league nights in a row', test: c => { let run = 0; for (const n of c.all) { run = n.byPid[c.pid] ? run + 1 : 0; if (run >= 5) return { date: n.date }; } return null; } },
-  { key: 'houseRegular', name: 'House Regular', icon: '🪑', g: 'career', desc: 'Bowl 10 league nights', test: c => after(c, 10, () => 1) },
-  { key: 'laneVeteran', name: 'Lane Veteran', icon: '🎖️', g: 'career', desc: 'Bowl 25 league nights', test: c => after(c, 25, () => 1) },
-  { key: 'pinCollector', name: 'Pin Collector', icon: '🎳', g: 'career', desc: 'Score 5,000 in total', test: c => after(c, 5000, r => r.series) },
-  { key: 'heavyHitter', name: 'Heavy Hitter', icon: '🔨', g: 'career', desc: 'Score 10,000 in total', test: c => after(c, 10000, r => r.series) },
-  { key: 'spareParts', name: 'Spare Parts', icon: '🔧', g: 'career', desc: 'Pick up 100 spares', test: c => after(c, 100, r => fr(r, 'spares')) },
-  // badge levels
-  { key: 'varietyPack', name: 'Variety Pack', icon: '📦', g: 'level', desc: 'Earn 10 different badges (not counting Hall of Shame)', test: c => c.keys.filter(k => !shameKeys.has(k)).length >= 10 && {} },
-  { key: 'solidGold', name: 'Solid Gold', icon: '👑', g: 'level', desc: 'Three badges at Gold or higher (not counting Hall of Shame)', test: c => c.keys.filter(k => !shameKeys.has(k) && c.lv(k) >= 2).length >= 3 && {} },
-  { key: 'royalFlush', name: 'Royal Flush', icon: '🃏', g: 'level', desc: 'Hold a Silver, Gold, Emerald, Platinum and Diamond badge at once', test: c => { const on = new Set(c.keys.map(c.lv)); return LEVELS.every((_, i) => on.has(i + 1)) && {}; } },
-  { key: 'diamondHands', name: 'Diamond Hands', icon: '💎', g: 'level', desc: 'Get any badge to Diamond (not counting Hall of Shame)', test: c => c.keys.some(k => !shameKeys.has(k) && c.lv(k) === LEVELS.length) && {} },
-  // nothing to be proud of
-  { key: 'drownedInMilk', name: 'Drowned in Milk', icon: '🌊', g: 'shame', desc: 'All three games under 100', test: c => first(c, r => r.n === 3 && r.totals.every(t => t < 100) && r.totals.join(' / ')) },
-  { key: 'wastedTurkey', name: 'Wasted Turkey', icon: '🍂', g: 'shame', desc: 'Bowl a Turkey and still finish that game under 125', test: c => { const e = c.ach.turkey?.log.find(x => { const r = c.nights.find(y => y.n.date === x.date)?.r; return r && r.totals[x.game - 1] < 125; }); return e ? { date: e.date, detail: `Game ${e.game}` } : null; } },
-  { key: 'badBreakup', name: 'Bad Breakup', icon: '💔', g: 'shame', desc: 'Lose two games by 1 pin in the same night', test: c => first(c, (r, n, x) => (x.badges.get('heartbreaker') || 0) >= 2) },
-  { key: 'walkOfShame', name: 'Walk of Shame', icon: '🚶', g: 'shame', desc: 'Earn 4 different Hall of Shame badges', test: c => c.keys.filter(k => shameKeys.has(k)).length >= 4 && {} },
-  { key: 'gutterMayor', name: 'Gutter Mayor', icon: '🎩', g: 'shame', desc: 'Throw 25 gutter balls', test: c => after(c, 25, r => fr(r, 'gutters')) },
-  { key: 'basementDweller', name: 'Basement Dweller', icon: '🕸️', g: 'shame', desc: 'Finish last on 3 nights', test: c => { let k = 0; for (const x of c.nights) if (x.last && ++k === 3) return { date: x.n.date }; return null; } },
+  { key: 'readMeter', name: 'Just Here to Read the Meter', g: 'career', once: 1, desc: 'Bowl your first league night', test: c => [{ date: c.nights[0].n.date }] },
+  { key: 'seasonTicket', name: 'Nobody\'s Waiting Up', g: 'career', steps: HARD, desc: 'Bowl 5 league nights in a row', test: c => runs(c.all, 5, n => !!n.byPid[c.pid]) },
+  { key: 'houseRegular', name: 'My Mail Comes Here Now', g: 'career', steps: NIGHTS, unit: 'nights', desc: 'Bowl 10 league nights', test: c => total(c, NIGHTS, () => 1) },
+  { key: 'laneVeteran', name: 'Bury Me Near the Ball Return', g: 'career', steps: VET, unit: 'nights', desc: 'Bowl 25 league nights', test: c => total(c, VET, () => 1) },
+  { key: 'pinCollector', name: 'They Had Families', g: 'career', steps: PINS, unit: 'pins', desc: 'Score 5,000 in total', test: c => total(c, PINS, r => r.series) },
+  { key: 'varietyPack', name: 'General of a Very Small Country', g: 'career', steps: [10, 13, 16, 19, 22], unit: 'badges', desc: 'Earn 10 different badges (not counting Hall of Shame)', test: c => ({ n: c.keys.filter(k => !shameKeys.has(k)).length, log: [] }) },
+  { key: 'diamondHands', name: 'Nowhere to Go but Florida', g: 'career', steps: [1, 2, 3, 4, 5], unit: 'Diamond badges', desc: 'Get a badge to Diamond (not counting Hall of Shame)', test: c => ({ n: c.keys.filter(k => !shameKeys.has(k) && c.lv(k) === LEVELS.length).length, log: [] }) },
+  { key: 'royalFlush', name: 'Had It All, Kept It in a Shed', g: 'career', once: 5, desc: 'Hold a Silver, Gold, Emerald, Platinum and Diamond badge at once. That takes a Diamond, so it always is one', test: c => { const on = new Set(c.keys.map(c.lv)); return LEVELS.every((_, i) => on.has(i + 1)) ? [{ date: null }] : []; } },
+  // hall of shame
+  { key: 'drownedInMilk', name: 'The Pins Declined to Press Charges', g: 'shame', steps: EASY, desc: 'All three games under 100', test: c => each(c, r => r.n === 3 && r.totals.every(t => t < 100) && games(r)) },
+  { key: 'wastedTurkey', name: 'Nice Eulogy, Wrong Funeral', g: 'shame', steps: HARD, desc: 'Bowl a Turkey and still finish that game under 125', test: c => (c.ach.turkey?.log || []).filter(x => c.nights.find(y => y.n.date === x.date)?.r.totals[x.game - 1] < 125).map(x => ({ date: x.date, detail: `Game ${x.game}` })) },
+  { key: 'badBreakup', name: 'Even the Backup Parachute!?', g: 'shame', steps: HARD, desc: 'Lose two games by 1 pin in the same night', test: c => each(c, (r, n, x) => (x.badges.get('heartbreaker') || 0) >= 2) },
+  { key: 'godSaw', name: 'God Saw That', g: 'shame', steps: EASY, desc: 'Throw a gutter ball in the 10th frame', test: c => inGames(c, g => gutters(g, 9) > 0) },
+  { key: 'priest', name: 'The Priest Needed a Minute', g: 'shame', steps: HARD, desc: 'Throw 5 gutter balls in one night', test: c => each(c, r => { const k = sum(r.games.map(g => gutters(g))); return k >= 5 && `${k} gutter balls`; }) },
+  { key: 'safeWord', name: 'My Safe Word Is "Gutter"', g: 'shame', steps: EASY, desc: 'Throw 3 gutter balls in one game', test: c => inGames(c, g => gutters(g) >= 3 && `${gutters(g)} gutter balls`) },
+  { key: 'fakedIt', name: 'I Faked the Last Three', g: 'shame', steps: COMMON, desc: 'End a game with three open frames', test: c => inGames(c, g => { const f = frs(g); return f.length && f.slice(7).every(open) && `scored ${g.total}`; }) },
+  { key: 'twoMinutes', name: 'Finished in Under Two Minutes', g: 'shame', steps: EASY, desc: 'Have your best game first, then get worse each game', test: c => each(c, r => r.n === 3 && r.totals[0] > r.totals[1] && r.totals[1] > r.totals[2] && games(r)) },
+  { key: 'walkOfShame', name: 'The Family Asks for Privacy', g: 'shame', steps: [4, 15, 30, 60, 100], unit: 'shame badges', desc: 'Earn 4 different Hall of Shame badges. After that, every shame badge counts', test: c => { const k = c.keys.filter(k => shameKeys.has(k)); return { n: k.length >= 4 ? sum(k.map(x => c.ach[x].count)) : 0, log: [] }; } },
+  { key: 'gutterMayor', name: 'Last Seen Near the Storm Drain', g: 'shame', steps: GUT, unit: 'gutter balls', desc: 'Throw 25 gutter balls', test: c => total(c, GUT, r => sum(r.games.map(g => gutters(g)))) },
+  { key: 'basementDweller', name: 'In Lieu of Flowers, Send Pins', g: 'shame', steps: [3, 5, 8, 12, 20], unit: 'last-place nights', desc: 'Finish last on 3 nights', test: c => total(c, [3, 5, 8, 12, 20], (r, x) => x.last ? 1 : 0) },
+  // Dec 17 2026, Nick's evening notes + the comedian's five (approved by Nick)
+  { key: 'splitFan', name: 'When Split Hits the Fan', g: 'shame', steps: HARD, desc: 'Leave 4 splits in one night', test: c => each(c, r => fr(r, 'splits') >= 4 && `${fr(r, 'splits')} splits`) },
+  { key: 'tenthTurkey', name: 'Tenth Frame Turkey', g: 'night', steps: HARD, desc: 'Three strikes in the 10th frame', test: c => each(c, (r, n, x) => x.badges.has('wildTurkey')) },
+  { key: 'factorySealed', name: 'Factory Sealed Fresh', g: 'night', steps: [1, 5, 10, 25, 50], desc: 'Bowl all three games without a Soggy Cereal (no game under 100)', test: c => each(c, (r, n, x) => played(r).length === 3 && !x.badges.has('soggy')) },
+  { key: 'monthChamp', name: 'Breakfast of Champions', g: 'win', steps: HARD, desc: 'Win a monthly championship', test: c => (c.ach.firstChamp?.log || []).map(x => ({ date: x.date || null, detail: x.detail || null })) },
+  { key: 'raccoons', name: 'Raised by Raccoons', g: 'shame', steps: HARD, desc: 'A whole game without a strike or a spare', test: c => inGames(c, g => { const f = frs(g); return f.length === 10 && f.every(open); }) },
+  { key: 'outForMilk', name: 'Went Out for Milk', g: 'shame', steps: HARD, desc: 'Bowl game 1, then miss game 3', test: c => each(c, r => r.totals[0] != null && r.totals[2] == null) },
+  { key: 'duckMoney', name: 'Owes Money to a Duck', g: 'bet', steps: HARD, desc: 'Lose a betcha by 10 pins or fewer', test: c => c.bets.filter(b => !b.won && b.m != null && b.m <= 10).map(b => ({ date: b.date, detail: `by ${b.m}` })) },
+  { key: 'cowLetIn', name: 'The Cow Let Herself In', g: 'odd', steps: HARD, desc: 'Come back after missing 2 or more league nights in a row', test: c => c.nights.flatMap((x, i) => { if (!i) return []; const gap = c.all.filter(n => n.date > c.nights[i - 1].n.date && n.date < x.n.date).length; return gap >= 2 ? [{ date: x.n.date, detail: `Missed ${gap}` }] : []; }) },
+  { key: 'ownWedding', name: 'Runner-Up at My Own Wedding', g: 'win', steps: HARD, desc: 'Finish 2nd by 5 pins or fewer', test: c => each(c, (r, n) => { const w = n.rows.find(q => q.place === 1); return r.place === 2 && w && w.series - r.series <= 5 && `${w.series - r.series} pins short`; }) },
 ];
-function after2(c, n, key) { let t = 0; for (const e of c.ach[key]?.log || []) { t += e.times; if (t >= n) return { date: e.date }; } return null; }
+// → { n, level: 0-5, name, next: {name, at} | null } for one unlock entry from unlocks()
+export function titleLevel(u, got) {
+  if (!got) return { n: 0, level: 0, name: '', next: u.once ? null : { name: LEVELS[0], at: u.steps[0] } };
+  if (u.once) return { n: 1, level: u.once, name: LEVELS[u.once - 1], next: null };
+  const level = u.steps.filter(s => got.n >= s).length;
+  return { n: got.n, level, name: LEVELS[level - 1] || '', next: level < 5 ? { name: LEVELS[level], at: u.steps[level] } : null };
+}
 
-// → { pid: { key: { date, detail } } }
-export function unlocks(data, nights, achievements) {
-  const name = Object.fromEntries(BADGES.map(b => [b.key, b.name])), out = {};
+// → { pid: { key: { n, date (first time), detail, log } } }, only titles that are at least Silver
+export function unlocks(data, nights, achievements, bets = []) {
+  const out = {}, byDate = Object.fromEntries(nights.map(n => [n.date, n])), won = {};
+  // who won each betcha: Nick's fix, else the higher series that night; ties and no-shows don't count
+  const settled = bets.filter(b => b.status === 'accepted').sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id).flatMap(b => {
+    const x = byDate[b.date]?.byPid[b.from], y = byDate[b.date]?.byPid[b.to], fix = betWinnerFix(b, data); if (!x || !y || (!fix && x.series === y.series)) return [];
+    const w = fix || (x.series > y.series ? b.from : b.to); if (betSettled(b, data)) won[w] = (won[w] || 0) + betPurse(b);
+    return [{ date: b.date, w, l: w === b.from ? b.to : b.from, m: fix ? null : Math.abs(x.series - y.series) }]; });
+  const most = Math.max(0, ...Object.values(won));
   for (const p of data.players) {
     const ach = achievements[p.id] || {}, byNight = {};
     for (const [k, e] of Object.entries(ach)) for (const x of e.log) if (x.date) { const m = byNight[x.date] ||= new Map(); m.set(k, (m.get(k) || 0) + x.times); }
     const mine = nights.filter(n => n.byPid[p.id]).map(n => {
-      const r = n.byPid[p.id], badges = byNight[n.date] || new Map();
-      return { n, r, badges, good: [...badges.keys()].filter(k => !shameKeys.has(k) && k !== 'firstStrike').map(k => name[k]), last: n.rows.length >= 4 && r.place === Math.max(...n.rows.map(q => q.place)) };
+      const r = n.byPid[p.id];
+      return { n, r, badges: byNight[n.date] || new Map(), last: n.rows.length >= 4 && r.place === Math.max(...n.rows.map(q => q.place)) };
     });
-    const c = { pid: p.id, nights: mine, all: nights, ach, keys: Object.keys(ach), lv: k => badgeLevel(k, ach[k]).level };
+    const c = { bets: settled.filter(b => b.w === p.id || b.l === p.id).map(b => ({ date: b.date, won: b.w === p.id, m: b.m })), betWon: won[p.id] || 0, topEarner: most > 0 && won[p.id] === most, pid: p.id, nights: mine, all: nights, ach, keys: Object.keys(ach), lv: k => badgeLevel(k, ach[k]).level };
     out[p.id] = {};
-    if (mine.length) for (const u of UNLOCKS) { const hit = u.test(c); if (hit) out[p.id][u.key] = { date: hit.date || null, detail: hit.detail || null }; }
+    if (mine.length) for (const u of UNLOCKS) {
+      const hit = u.test(c), log = hit.log || hit, n = hit.n ?? log.length;
+      if (n && titleLevel(u, { n }).level) out[p.id][u.key] = { n, date: log[0]?.date || null, detail: log[0]?.detail || null, log };
+    }
   }
+  return out;
+}
+// Each time a title was unlocked or went up a level: [{date, detail, level}], oldest first (Chit Chat feed)
+export function titleMoments(u, got) {
+  let was = 0; const out = [];
+  got.log.forEach((x, i) => { const level = u.once || (u.unit || u.key === 'basementDweller' ? i + 1 : u.steps.filter(s => i + 1 >= s).length); if (level > was && x.date) out.push({ date: x.date, detail: x.detail, level }); was = Math.max(was, level); });
   return out;
 }

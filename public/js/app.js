@@ -55,12 +55,12 @@ async function load() {
   S.season = E.currentSeason(data, S.todayISO);
   S.seasonNights = S.season ? S.nights.filter(n => n.date >= S.season.start && (!S.season.end || n.date <= S.season.end)) : S.nights;
   S.achievements = E.achievements(data, S.nights, S.champs);
-  S.unlocks = unlocks(data, S.nights, S.achievements);
   S.attendance = E.attendance(data, S.nights);
   S.purse = E.purse(data, S.nights);
   S.next = E.nextNight(data, new Date());
   S.cache = {};
   S.games = S.apiDown ? null : await fetchGames();
+  S.unlocks = unlocks(data, S.nights, S.achievements, S.games?.bets);
   S.fact ??= randomFact();
 }
 
@@ -834,7 +834,8 @@ function openBadge(pid, key) {
     <button type="button" class="bd-close" data-close-badge aria-label="Close">×</button>
     <div class="bd-top"><div class="badge ${cls}${got ? '' : ' locked'}"><div class="hex"><span class="hex-icon">${esc(b.icon || '')}</span><span class="hex-n">${L.n}</span></div></div>
       <div style="min-width:0"><h2>${esc(`${L.name} ${b.name}`.trim())}</h2><p>${esc(b.desc)}</p></div></div>
-    <div class="lv-row">${E.badgeSteps(key).map((s, i) => `<span class="lv-chip lv${i + 1}${L.level > i ? '' : ' off'}">${E.LEVELS[i]} <b>${s}</b></span>`).join('')}</div>
+    <p class="bd-tier">${E.badgeTier(b)}${b.tier === 'legend' ? ' · Diamond the first time you get it' : ''}</p>
+    ${b.tier === 'legend' ? '' : `<div class="lv-row">${E.badgeSteps(key).map((s, i) => `<span class="lv-chip lv${i + 1}${L.level > i ? '' : ' off'}">${E.LEVELS[i]} <b>${s}</b></span>`).join('')}</div>`}
     ${L.next ? `<p class="small muted">${L.next.at - L.n} more ${b.unit || ''} to ${L.next.name}</p>` : '<p class="small muted">Top level</p>'}
     ${(() => { const pool = S.active, have = pool.filter(x => (S.achievements[x.id] || {})[key]).length, pct = pool.length ? Math.round(have / pool.length * 100) : 0;
       // Tap the count to see who else has it (Nick, Nov 11 2026); tapping a bowler opens their copy of the badge
@@ -1081,7 +1082,7 @@ pages.faq = () => {
     qa('Do I get my own recap?', `<p>Yes. As soon as a night is official, your own recap shows up on the home page: your games against your average, points, badges, highlights and where you moved in the standings. It stays up until the next league day. Everyone’s older ones are on their profile.</p>`),
     qa('What’s a clique?', `<p>A small group that not everyone gets to be in. The league has two: <b>Turkey Club</b> takes three strikes in a row, and <b>10th Frame</b> takes three strikes in the 10th.</p><p>Signed-in bowlers can start up to three of their own and decide who gets in: <b>only people you invite</b>, or <b>anyone who meets your rules</b>. Rules can use badges, high game, high series, average, nights bowled, winning nights, strikes, spares, gutter balls or which hand you throw with, and you can mix up to five. Whoever runs it is always in, and can let someone in or keep someone out. Members can flex on anyone who isn’t in, which posts in Chit Chat. <a href="#/cliques">See the cliques</a>.</p>`),
     qa('How do badges work?', `<p>Badges unlock automatically from the scores, and you can earn each one again and again. The number in the middle is how many times you've earned it. Hall of Shame badges show up in their own color.</p><p>A few to chase: Dutch 200 (strike, spare, strike, spare all game for exactly 200), Triplicate (the same score three games in a row), Clean Sweep (top score in all three games), and Giant Killer (outscore the league leader). And a few to avoid: Soggy Cereal (a game under 100) and Heartbreaker (losing by a single pin). Lubed Up is the only one Nick hands out himself: slip on the lane and it's yours.</p><p>Show off: on your profile's edit page, pick up to two badges you've earned and they show up big next to your name. Gold for the good ones, brown for the Hall of Shame.</p>`),
-    qa('How do badge levels, titles and emblems work?', `<p>Every badge levels up the more you earn it: Silver at 1, Gold at 3, Emerald at 5, Platinum at 10 and Diamond at 25. Strike! counts every single strike, so its levels are 10, 25, 50, 100 and 250.</p><p>On top of that there are ${UNLOCKS.length} one-off challenges, some for pulling off two badges in the same night. Each unlocks its own title and emblem.</p><p>Wear one emblem and one title next to your name on your profile and in the standings. A badge’s title keeps its name and changes color and shine as it levels up. <a href="#/titles">See them all and pick yours</a>.</p>`),
+    qa('How do badge levels, titles and emblems work?', `<p>Badges level up the more you earn them. Regular badges are Silver at 1, Gold at 3, Emerald at 5, Platinum at 10 and Diamond at 25. Rare ones only take 1, 2, 3, 5 and 10. A few are legendary (Perfect Game, 250 Club, 700 Series, Dutch 200, Dynasty) and go straight to Diamond. Strike! counts every single strike, so its levels are 10, 25, 50, 100 and 250.</p><p>There are also ${UNLOCKS.length} titles, each for a certain feat (or disaster). Titles level up the same way: the words never change, but the plate goes from Silver all the way to Diamond. Rare feats need fewer repeats.</p><p>Wear one title and one emblem next to your name. Pick them under <a href="#/me">Edit profile</a>, and <a href="#/titles">see everything you can unlock here</a>.</p>`),
   ])}`;
 };
 

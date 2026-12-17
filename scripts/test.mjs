@@ -1,7 +1,7 @@
 // Engine tests. Run: node scripts/test.mjs
 import { readdirSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { UNLOCKS, GROUPS, unlocks } from '../public/js/unlocks.js';
+import { UNLOCKS, GROUPS, unlocks, titleLevel, titleMoments } from '../public/js/unlocks.js';
 import * as E from '../public/js/engine.js';
 
 let pass = 0, fail = 0;
@@ -180,13 +180,25 @@ eq(E.badgeLevel('turkey', { count: 25 }).name, 'Diamond', '25 is Diamond');
 eq(E.badgeLevel('firstStrike', { n: 9 }).level, 0, 'Strike! starts at 10 strikes');
 eq(E.badgeLevel('firstStrike', { n: 250 }).name, 'Diamond', 'Strike! Diamond at 250');
 eq(ach.amy.firstStrike.n, 6, 'Strike! counts every strike, not every game');
-eq(ach.amy.club200.log.find(x => x.up === 'Gold')?.game, 2, 'third 200 game flips it to Gold');
+eq(ach.amy.club200.log.find(x => x.up === 'Gold')?.game, 1, 'a rare badge flips to Gold on the second one');
+eq([E.badgeLevel('hambone', { count: 10 }).name, E.badgeLevel('perfect', { count: 1 }).name, E.badgeLevel('perfect', undefined).level], ['Diamond', 'Diamond', 0], 'rare is Diamond at 10, legendary at 1');
+eq([E.frameStats(E.parseFrames('-9 5- -/ 1- F3 X 11 11 11 X-1')).gutters, E.frameStats(E.parseFrames('1- 1- 1- 1- 1- 1- 1- 1- 1- 1-')).gutters], [2, 0], 'a gutter ball is a 0 on the first throw only');
 {
   const keys = UNLOCKS.map(u => u.key);
   eq(new Set([...keys, ...E.BADGES.map(b => b.key)]).size, keys.length + E.BADGES.length, 'unlock keys are unique and differ from badge keys');
   ok(keys.every(k => /^[A-Za-z0-9]{1,24}$/.test(k) && k !== 'none') && UNLOCKS.every(u => GROUPS.some(([g]) => g === u.g)), 'unlock keys are saveable and grouped');
   const u = unlocks(d, E.buildNights(d), ach);
-  ok(u.amy.jekyllHyde && u.dee.drownedInMilk && u.cal.topOfTheBox && !u.dee.topOfTheBox, 'unlocks land on the right bowlers');
+  ok(u.ben.topOfTheBox === undefined && u.dee.drownedInMilk && u.cal.topOfTheBox && !u.dee.topOfTheBox, 'titles land on the right bowlers');
+  ok(UNLOCKS.every(x => x.once || (x.steps.length === 5 && x.steps.every((s, i) => !i || s > x.steps[i - 1]))), 'every title has five rising levels, or is once-only');
+  const ds = UNLOCKS.find(x => x.key === 'drownedInMilk'), cc = UNLOCKS.find(x => x.key === 'mercyRule');
+  eq(titleLevel(ds, { n: 3 }).name, 'Gold', 'three times is Gold'); eq(titleLevel(cc, { n: 10 }).name, 'Diamond', 'a rare feat is Diamond at 10'); eq(titleLevel(cc, undefined).level, 0, 'locked');
+  { // gutter balls read from dashes, and betcha titles
+    const z = base(); z.events.push({ date: '2026-10-21', status: 'completed', scores: { amy: [0, 10, 20], ben: [100, 100, 100] }, frames: { amy: ['-- -- -- -- -- -- -- -- -- --', '1- 1- 1- 1- 1- 1- 1- 1- 1- 1-', null] } });
+    const nz = E.buildNights(z), bet = i => ({ id: i, from: 'amy', to: 'ben', date: '2026-10-21', status: 'accepted', stakes: '$5', gotAt: 1 }), uz = unlocks(z, nz, E.achievements(z, nz, null), [bet(1), bet(2), bet(3), bet(4), { ...bet(5), status: 'declined' }]);
+    ok(uz.amy.safeWord?.n === 1 && uz.amy.priest?.detail === '10 gutter balls' && uz.amy.godSaw?.n === 1, 'a dash on a full rack is a gutter ball; a missed second ball is not');
+    ok(uz.ben.birthdayCard?.n === 20 && uz.ben.taxExempt?.n === 1 && uz.amy.fourStates?.n === 4 && uz.amy.paidMyDues?.n === 1 && !uz.amy.birthdayCard, 'betcha titles');
+  }
+  eq(titleMoments(cc, { log: [{ date: 'a' }, { date: 'b' }, { date: 'c' }, { date: 'd' }] }).map(x => x.date + x.level), ['a1', 'b2', 'c3'], 'feed: unlock, then level-ups only');
 }
 
 // --- handicap uses the most recent N games when set

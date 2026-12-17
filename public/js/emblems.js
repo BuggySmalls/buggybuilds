@@ -1,0 +1,22 @@
+// Picture emblems (Nick approved them all Dec 17 2026). Each one unlocks with a feat (a badge or a title key) and takes that feat's level.
+// Picks are saved by key (letters and digits only), so never rename or reuse a key. Art lives in public/img/emblems/<img>.png.
+// Turkey goes with "Sir, they've hit the Second Turkey" and Parachute with "Even the Backup Parachute!?" (Nick: those two must match their titles).
+export const EMBLEMS = [
+  { key: 'emTurkey', img: 'turkey', name: 'Secret Service Turkey', feat: 'turkeyDinner' },
+  { key: 'emParachute', img: 'parachute', name: 'Ripped Parachute', feat: 'badBreakup' },
+  { key: 'emBanana', img: 'banana', name: 'Banana Peel', feat: 'lubedUp' },
+  { key: 'emDisco', img: 'disco', name: 'Disco Ball', feat: 'diamondHands' },
+  { key: 'emDivorced', img: 'divorced', name: 'Recently Divorced', feat: 'splitPersonality' },
+  { key: 'emLifeboat', img: 'lifeboat', name: 'The Lifeboat', feat: 'teamCarry' },
+  { key: 'emMeh', img: 'meh', name: 'Meh', feat: 'underdog' },
+  { key: 'emMilkDad', img: 'milkdad', name: 'Milk Dad', feat: 'milkRun' },
+  { key: 'emPaperBag', img: 'paperbag', name: 'Paper Bag', feat: 'walkOfShame' },
+  { key: 'emReaper', img: 'reaper', name: 'The Reaper', feat: 'mercyRule' },
+  { key: 'emGoblin', img: 'goblin', name: 'Points Goblin', feat: 'mostPoints' },
+  { key: 'emMeter', img: 'meter', name: 'Meter Reader', feat: 'readMeter' },
+  { key: 'emNeckBrace', img: 'neckbrace', name: 'Neck Brace', feat: 'rollerCoaster' },
+  { key: 'emGhostSocks', img: 'ghostsocks', name: 'Dead Man’s Shoes', feat: 'levelUp' },
+  { key: 'emCake', img: 'cake', name: 'Wedding Cake', feat: 'bridesmaid' },
+  { key: 'emCow', img: 'cow', name: 'The Cow', feat: 'cowLetIn' },
+];
+export const emblem = k => EMBLEMS.find(e => e.key === k);

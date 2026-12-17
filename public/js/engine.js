@@ -77,9 +77,10 @@ export function frameStats(parsed) {
   parsed.frames.forEach((f, i) => {
     const b = f.balls;
     s.firstBallPins += b[0].pins; s.firstBalls++;
+    // Gutter ball = 0 on the first throw of a frame (Nick, Dec 17 2026). The lane screens show "-" for every zero and never mark gutters, so it's the only kind we can be sure of.
+    if (b[0].pins === 0 && !b[0].foul) s.gutters++;
     if (f.split) { s.splits++; if (b[1]?.ch === '/') s.splitsMade++; }
     b.forEach((ball, j) => {
-      if (ball.gutter) s.gutters++;
       if (ball.full) {
         s.strikeOpp++;
         if (ball.ch === 'X') { s.strikes++; run++; s.longestStrikeRun = Math.max(s.longestStrikeRun, run); }
@@ -591,52 +592,55 @@ export const BADGES = [
   // skill
   { key: 'firstStrike', name: 'Strike!', desc: 'A game with at least one strike. Levels up on total strikes', frames: true, icon: 'X', steps: [10, 25, 50, 100, 250], unit: 'strikes' },
   { key: 'turkey', name: 'Turkey', desc: 'Three strikes in a row', frames: true, icon: 'XXX' },
-  { key: 'hambone', name: 'Hambone', desc: 'Four strikes in a row', frames: true, icon: '4X' },
-  { key: 'fiveBagger', name: 'Five-Bagger', desc: 'Five strikes in a row', frames: true, icon: '5X' },
-  { key: 'wildTurkey', name: 'Wild Turkey', desc: 'Three strikes in the 10th frame', frames: true, icon: 'XXX' },
-  { key: 'cleanGame', name: 'Clean Game', desc: 'A game with no open frames', frames: true, icon: '✓' },
-  { key: 'dutch200', name: 'Dutch 200', desc: 'Strike, spare, strike, spare… exactly 200', frames: true, icon: 'X/' },
+  { key: 'hambone', tier: 'rare', name: 'Hambone', desc: 'Four strikes in a row', frames: true, icon: '4X' },
+  { key: 'fiveBagger', tier: 'rare', name: 'Five-Bagger', desc: 'Five strikes in a row', frames: true, icon: '5X' },
+  { key: 'wildTurkey', tier: 'rare', name: 'Wild Turkey', desc: 'Three strikes in the 10th frame', frames: true, icon: 'XXX' },
+  { key: 'cleanGame', tier: 'rare', name: 'Clean Game', desc: 'A game with no open frames', frames: true, icon: '✓' },
+  { key: 'dutch200', tier: 'legend', name: 'Dutch 200', desc: 'Strike, spare, strike, spare… exactly 200', frames: true, icon: 'X/' },
   { key: 'turkeyBuzzard', name: 'Turkey Buzzard', desc: 'Three spares in a row', frames: true, icon: '///' },
   { key: 'splitHappens', name: 'Split Happens', desc: 'Picked up a split', frames: true, icon: 'S' },
   { key: 'club150', name: '150 Club', desc: 'Bowled a 150 game', icon: '150' },
-  { key: 'club200', name: '200 Club', desc: 'Bowled a 200 game', icon: '200' },
-  { key: 'club250', name: '250 Club', desc: 'Bowled a 250 game', icon: '250' },
-  { key: 'perfect', name: 'Perfect Game', desc: 'Bowled a 300', icon: '300', gold: true },
-  { key: 'series600', name: '600 Series', desc: 'Three games totaling 600', icon: '600' },
-  { key: 'series700', name: '700 Series', desc: 'Three games totaling 700', icon: '700', gold: true },
+  { key: 'club200', tier: 'rare', name: '200 Club', desc: 'Bowled a 200 game', icon: '200' },
+  { key: 'club250', tier: 'legend', name: '250 Club', desc: 'Bowled a 250 game', icon: '250' },
+  { key: 'perfect', tier: 'legend', name: 'Perfect Game', desc: 'Bowled a 300', icon: '300', gold: true },
+  { key: 'series600', tier: 'rare', name: '600 Series', desc: 'Three games totaling 600', icon: '600' },
+  { key: 'series700', tier: 'legend', name: '700 Series', desc: 'Three games totaling 700', icon: '700', gold: true },
   { key: 'hatTrick', name: 'Hat Trick', desc: 'All three games above your average', icon: '3↑' },
-  { key: 'triplicate', name: 'Triplicate', desc: 'The same score all three games', icon: '=' },
-  { key: 'cleanSweep', name: 'Clean Sweep', desc: 'Top score in all three games of a night', icon: '1·1·1' },
+  { key: 'triplicate', tier: 'rare', name: 'Triplicate', desc: 'The same score all three games', icon: '=' },
+  { key: 'cleanSweep', tier: 'rare', name: 'Clean Sweep', desc: 'Top score in all three games of a night', icon: '1·1·1' },
   { key: 'giantKiller', name: 'Giant Killer', desc: 'Outscored the league leader’s series', icon: 'GK' },
   { key: 'comeback', name: 'Comeback King', desc: 'Game 3 at least 50 pins better than game 1', icon: '↗' },
   { key: 'heater', name: 'Heater', desc: 'Three winning nights in a row', icon: '🔥' },
-  { key: 'tenWins', name: 'Ten Winning Nights', desc: 'Every 10 nights beating more of the field than not', icon: '10' },
-  { key: 'strikeMachine', name: 'Strike Machine', desc: 'Every 50 career strikes', frames: true, icon: '50X' },
-  { key: 'rivalry', name: 'Rivalry Dominator', desc: 'Won 10+ games against one bowler, 75% or more of them', icon: 'VS' },
+  { key: 'tenWins', tier: 'rare', name: 'Ten Winning Nights', desc: 'Every 10 nights beating more of the field than not', icon: '10' },
+  { key: 'strikeMachine', tier: 'rare', name: 'Strike Machine', desc: 'Every 50 career strikes', frames: true, icon: '50X' },
+  { key: 'rivalry', tier: 'rare', name: 'Rivalry Dominator', desc: 'Won 10+ games against one bowler, 75% or more of them', icon: 'VS' },
   // league
-  { key: 'firstChamp', name: 'Champion', desc: 'Won a monthly championship', icon: '★', gold: true },
-  { key: 'mostPoints', name: 'Most Points', desc: 'Most points in a title race the champion won another way', icon: 'PTS', silver: true },
-  { key: 'threeChamp', name: 'Dynasty', desc: 'Every three monthly championships', icon: '★★★', gold: true },
+  { key: 'firstChamp', tier: 'rare', name: 'Champion', desc: 'Won a monthly championship', icon: '★', gold: true },
+  { key: 'mostPoints', tier: 'rare', name: 'Most Points', desc: 'Most points in a title race the champion won another way', icon: 'PTS', silver: true },
+  { key: 'threeChamp', tier: 'legend', name: 'Dynasty', desc: 'Every three monthly championships', icon: '★★★', gold: true },
   { key: 'improved', name: 'Most Improved', desc: 'Won a weekly Most Improved award', icon: '↑' },
   // Cereal Bowlers originals
-  { key: 'completeBreakfast', name: 'Complete Breakfast', desc: 'Bowled every night of a month', icon: '🥣' },
-  { key: 'bowlOfWeek', name: 'Bowl of the Week', desc: 'Every three Bowler of the Week wins', icon: 'BOW' },
-  { key: 'milkRun', name: 'Milk Run', desc: 'Five weeks in a row improving your series', icon: '🥛' },
+  { key: 'completeBreakfast', tier: 'rare', name: 'Complete Breakfast', desc: 'Bowled every night of a month', icon: '🥣' },
+  { key: 'bowlOfWeek', tier: 'rare', name: 'Bowl of the Week', desc: 'Every three Bowler of the Week wins', icon: 'BOW' },
+  { key: 'milkRun', tier: 'rare', name: 'Milk Run', desc: 'Five weeks in a row improving your series', icon: '🥛' },
   // hall of shame
   { key: 'soggy', name: 'Soggy Cereal', desc: 'A game under 100', tone: 'shame', icon: '<100' },
   { key: 'gutterBunny', name: 'Gutter Bunny', desc: 'Three or more gutter balls in one game', frames: true, tone: 'shame', icon: 'G' },
   { key: 'heartbreaker', name: 'Heartbreaker', desc: 'Lost a game to someone by 1 pin', tone: 'shame', icon: '−1' },
   { key: 'fade', name: 'The Fade', desc: 'Each game worse than the last, down 50+ pins', tone: 'shame', icon: '↘' },
-  { key: 'bridesmaid', name: 'Bridesmaid', desc: 'Every three 2nd-place nights', tone: 'shame', icon: '2nd' },
-  { key: 'lubedUp', name: 'Lubed Up', desc: 'Slipped on the lane', tone: 'shame', manual: true, icon: '💦' },
+  { key: 'bridesmaid', tier: 'rare', name: 'Bridesmaid', desc: 'Every three 2nd-place nights', tone: 'shame', icon: '2nd' },
+  { key: 'lubedUp', tier: 'rare', name: 'Lubed Up', desc: 'Slipped on the lane', tone: 'shame', manual: true, icon: '💦' },
 ];
 
-// Badge levels (Nick, Dec 17 2026). Most badges level up on times earned; a badge can set its own `steps` (Strike! counts every strike).
+// Badge levels (Nick, Dec 17 2026): regular 1/3/5/10/25, rare (tier) 1/2/3/5/10, legendary (tier 'legend') is Diamond the first time. A badge can set its own `steps` (Strike! counts every strike).
 export const LEVELS = ['Silver', 'Gold', 'Emerald', 'Platinum', 'Diamond'];
 export const LEVEL_STEPS = [1, 3, 5, 10, 25];
-export const badgeSteps = key => BADGES.find(b => b.key === key)?.steps || LEVEL_STEPS;
+export const RARE_STEPS = [1, 2, 3, 5, 10];
+export const badgeSteps = key => { const b = BADGES.find(b => b.key === key); return b?.steps || (b?.tier === 'rare' ? RARE_STEPS : LEVEL_STEPS); };
+export const badgeTier = b => b.tier === 'legend' ? 'Legendary' : b.tier === 'rare' ? 'Rare' : 'Regular';
 // → { n: what counts toward the level, level: 0 (none) to 5 (Diamond), name, next: {name, at} | null }
 export function badgeLevel(key, got) {
+  if (BADGES.find(b => b.key === key)?.tier === 'legend') { const n = got?.count || 0; return { n, level: n ? 5 : 0, name: n ? 'Diamond' : '', next: n ? null : { name: 'Diamond', at: 1 } }; }
   const steps = badgeSteps(key), n = got?.n ?? got?.count ?? 0, level = steps.filter(s => n >= s).length;
   return { n, level, name: LEVELS[level - 1] || '', next: level < steps.length ? { name: LEVELS[level], at: steps[level] } : null };
 }

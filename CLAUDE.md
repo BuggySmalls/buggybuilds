@@ -103,6 +103,14 @@ Nick cleared the old roster: bowlers now make their own profiles on the site. Lo
 - Pulling photos without gh: write the date to `sheets-request.txt` and push to the `sheets-request` branch; the workflow runs for that date. Only approved photos can be pulled.
 - Pulling photos: run the `Fetch scoresheets` workflow (`gh api -X POST repos/BuggySmalls/buggybuilds/actions/workflows/scoresheets.yml/dispatches -f ref=main -f inputs[date]=YYYY-MM-DD`), then `git fetch origin scoresheets` and read `scoresheets/<date>/lane<L>-game<G>-id<N>.jpg` (+ `sheets.json` with tagged bowlers). Public list endpoint: `GET /api/sheets?date=…`. Transcribe as in "Logging a night". The photos are a source, not the record: league.json `events` stays the only real data; never log test sheets into `events`.
 
+## Other leagues: Charlotte (Nick, Dec 17 2026)
+- `league.json` → `leagues.clt {name, sub, commissioner}`. Charlotte's commissioner is ZB (set `commissioner` to his account's playerId). Nick still oversees everything; ZB has NO say in Rhode Island (every RI admin check is still `league.commissioner`).
+- `#/leagues` = the cereal shelf (one box per league: Rhode Island = the main site, Charlotte = `#/clt`, Both = `#/both`); link in the desktop nav + More sheet. `public/js/leagues.js`.
+- ZB posts each night himself on `#/clt`: date, scoreboard photo, then one line per bowler (a Charlotte account from the list, or a typed name) with 3 games → `POST /api/lg/night?lg=clt&date&rows[&id]` (raw JPEG body), `lg_nights` table, photo at `/api/lgphoto/<id>`, all nights public at `GET /api/lg`. His post is the approval: it shows on #/clt right away. Edit/Delete by ZB or Nick (an edit sends it back out of Both).
+- Both leagues (`#/both`): RI events + only the Charlotte nights Nick approved (button on each night on #/clt, `POST /api/lg/night/:id/mix {on}`, Nick only). Nick gets an ntfy push whenever ZB posts. Ranked by average, 6+ games.
+- Bowlers pick their league in Edit profile (`profile.league`: '' = RI, 'clt'). Charlotte bowlers are left out of RI's lists (`S.active`).
+- Charlotte nights are NOT in league.json `events`; they live on the account server.
+
 ## Lane & shoe costs (Nick, Oct 29 2026) — off the site
 - Nick wants nightly and monthly totals of what he pays Kingstown Bowl, kept on the side, never on the site. Ledger: `expenses/lane-costs.md` on the `records` branch (one row per night: lanes, hours, shoe pairs, paid, expected at the agreed rate; plus a monthly totals table). Agreed rate: $25 per lane per hour, shoes half off (believed $2/pair, was $4). Flag when what he paid doesn't match the agreed rate.
 

@@ -306,7 +306,7 @@ function page() {
 }
 
 /* Resize to at most 2000px on the long side so the frames stay readable but the upload stays small */
-function shrink(file) {
+export function shrink(file) {
   return new Promise((resolve, reject) => {
     const im = new Image(), url = URL.createObjectURL(file);
     im.onload = () => {

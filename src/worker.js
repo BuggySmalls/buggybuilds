@@ -35,6 +35,8 @@ const SHEET_MAX = 1500 * 1024; // scoresheet photos are resized in the browser f
 // Chit Chat pictures + GIFs (Nick, Oct 31 2026). Photos are shrunk to JPEG in the browser; GIFs go up as-is.
 // A Durable Object SQLite value tops out at 2 MB, so that's the ceiling.
 const MEDIA_MAX = 1900 * 1024;
+// Other leagues (Nick, Dec 17 2026: Charlotte, run by its own commissioner). RI stays league.json's events.
+const LEAGUE_IDS = ['clt'];
 const mediaType = b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? 'image/jpeg'
   : b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38 ? 'image/gif'
   : b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 ? 'image/png'
@@ -144,6 +146,8 @@ function cleanProfile(p = {}) {
   };
   // Emblem + title worn next to the name (Nick, Dec 17 2026): a badge key (BADGES) or unlock key (unlocks.js), or 'none'
   for (const k of ['emblem', 'titleBadge']) if (typeof p[k] === 'string' && /^[A-Za-z0-9]{1,24}$/.test(p[k])) out[k] = p[k];
+  // Home league (Nick, Dec 17 2026): '' = Rhode Island, 'clt' = Charlotte
+  if (LEAGUE_IDS.includes(p.league)) out.league = p.league;
   return out;
 }
 
@@ -159,6 +163,7 @@ export class Accounts extends DurableObject {
         created_at INTEGER NOT NULL, fails INTEGER NOT NULL DEFAULT 0, lockouts INTEGER NOT NULL DEFAULT 0,
         locked_until INTEGER NOT NULL DEFAULT 0, profile TEXT NOT NULL DEFAULT '{}',
         photo BLOB, photo_v INTEGER NOT NULL DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS lg_nights (id INTEGER PRIMARY KEY AUTOINCREMENT, lg TEXT NOT NULL, date TEXT NOT NULL, rows TEXT NOT NULL, photo BLOB, ukey TEXT NOT NULL, mix INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, ukey TEXT NOT NULL, created_at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS signups (ip TEXT NOT NULL, at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS picks (date TEXT NOT NULL, ukey TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (date, ukey, k));
@@ -344,7 +349,7 @@ export class Accounts extends DurableObject {
         account: a.username, claimed: true,
         ...(pr.color && { color: pr.color }), ...(pr.bio && { bio: pr.bio }), ...(pr.cereal && { cereal: pr.cereal }),
         ...(pr.ball && { ball: pr.ball }), ...(pr.song && { song: pr.song }), ...(pr.showcase?.length && { showcase: pr.showcase }),
-        ...(pr.emblem && { emblem: pr.emblem }), ...(pr.titleBadge && { titleBadge: pr.titleBadge }),
+        ...(pr.emblem && { emblem: pr.emblem }), ...(pr.titleBadge && { titleBadge: pr.titleBadge }), ...(pr.league && { league: pr.league }),
         ...(a.photo_v && { photo: `/api/photo/${a.player_id}?v=${a.photo_v}` }),
       };
       const base = byId[a.player_id];
@@ -478,6 +483,15 @@ export class Accounts extends DurableObject {
         return json({ ok: true }, 200, { 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0` });
       }
 
+      // Other leagues' nights (Charlotte): public. Posted by that league's commissioner (league.json leagues[lg].commissioner);
+      // `mix` = Nick let it count in the Both-leagues view.
+      if (method === 'GET' && path === '/lg') {
+        const rows = this.sql.exec('SELECT id, lg, date, rows, mix, at, photo IS NOT NULL AS ph FROM lg_nights ORDER BY date, id').toArray();
+        return json({ nights: rows.map(n => ({ id: n.id, lg: n.lg, date: n.date, rows: JSON.parse(n.rows), mix: !!n.mix, photo: n.ph ? `/api/lgphoto/${n.id}` : null })) });
+      }
+      { const m = method === 'GET' && path.match(/^\/lgphoto\/(\d+)$/);
+        if (m) { const n = this.sql.exec('SELECT photo FROM lg_nights WHERE id = ?', +m[1]).toArray()[0]; if (!n?.photo) return new Response('Not found', { status: 404 });
+          return new Response(n.photo, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=86400' } }); } }
       if (method === 'GET' && path === '/games') {
         const L = await this.league(url.origin);
         await this.drawDue(L);
@@ -488,6 +502,39 @@ export class Accounts extends DurableObject {
 
       const me = await this.me(request);
       if (!me) return fail(401, 'Sign in first.');
+      // Post a night for another league: scoreboard photo (raw JPEG body) + ?lg=&date=&rows=[{pid, name, scores:[g1,g2,g3]}]
+      // Only that league's commissioner or Nick. Posting is the approval; it shows on that league's page right away.
+      if (method === 'POST' && path === '/lg/night') {
+        const L = await this.league(url.origin), lg = url.searchParams.get('lg'), date = url.searchParams.get('date') || '';
+        const boss = me.player_id === L.league?.commissioner, lgBoss = LEAGUE_IDS.includes(lg) && me.player_id && me.player_id === L.leagues?.[lg]?.commissioner;
+        if (!boss && !lgBoss) return fail(403, 'Only that league’s commissioner can post scores.');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, 'Pick the date.');
+        let rows; try { rows = JSON.parse(url.searchParams.get('rows') || '[]'); } catch { return fail(400, 'Scores didn’t make sense.'); }
+        const ids = new Set(this.merged(L).map(p => p.id));
+        rows = (Array.isArray(rows) ? rows : []).slice(0, 40).map(x => ({ pid: ids.has(x?.pid) ? x.pid : '', name: clean(x?.name, 24), scores: [0, 1, 2].map(i => { const v = x?.scores?.[i]; return Number.isInteger(+v) && v !== '' && v !== null && +v >= 0 && +v <= 300 ? +v : null; }) }))
+          .filter(x => (x.pid || x.name) && x.scores.some(v => v != null));
+        if (!rows.length) return fail(400, 'Add at least one bowler with a score.');
+        const keys = rows.map(x => x.pid || x.name.toLowerCase()); if (new Set(keys).size !== keys.length) return fail(400, 'Someone is listed twice.');
+        const buf = new Uint8Array(await request.arrayBuffer());
+        if (buf.length > MEDIA_MAX) return fail(413, 'That photo is too big.');
+        if (buf.length && !(buf[0] === 0xff && buf[1] === 0xd8)) return fail(415, 'Photos have to be JPEGs.');
+        const id = +url.searchParams.get('id') || 0;
+        if (id) {
+          const old = this.sql.exec('SELECT lg FROM lg_nights WHERE id = ?', id).toArray()[0]; if (!old || old.lg !== lg) return fail(404, 'That night is gone.');
+          this.sql.exec(`UPDATE lg_nights SET date = ?, rows = ?, mix = 0, at = ?${buf.length ? ', photo = ?' : ''} WHERE id = ?`, date, JSON.stringify(rows), now(), ...(buf.length ? [buf] : []), id);
+        } else this.sql.exec('INSERT INTO lg_nights (lg, date, rows, photo, ukey, at) VALUES (?, ?, ?, ?, ?, ?)', lg, date, JSON.stringify(rows), buf.length ? buf : null, me.ukey, now());
+        if (!boss) await this.push(L, `${L.leagues[lg].name || lg} scores posted`, `${me.username} posted ${date} (${rows.length} bowlers). Check it before it counts in Both leagues.`, 'bowling').catch(() => {});
+        return json({ ok: true });
+      }
+      { const m = path.match(/^\/lg\/night\/(\d+)(\/mix)?$/);
+        if (m && (method === 'DELETE' || (method === 'POST' && m[2]))) {
+          const L = await this.league(url.origin), n = this.sql.exec('SELECT lg FROM lg_nights WHERE id = ?', +m[1]).toArray()[0]; if (!n) return fail(404, 'That night is gone.');
+          const boss = me.player_id === L.league?.commissioner, lgBoss = me.player_id && me.player_id === L.leagues?.[n.lg]?.commissioner;
+          // only Nick decides what counts in the Both-leagues view (edits by the league's commissioner send it back to him)
+          if (m[2]) { if (!boss) return fail(403, 'Only Nick can add nights to Both leagues.'); const { on } = await request.json(); this.sql.exec('UPDATE lg_nights SET mix = ? WHERE id = ?', on ? 1 : 0, +m[1]); return json({ ok: true }); }
+          if (!boss && !lgBoss) return fail(403, 'Only that league’s commissioner can delete it.');
+          this.sql.exec('DELETE FROM lg_nights WHERE id = ?', +m[1]); return json({ ok: true });
+        } }
       if (method === 'POST' && path === '/pick') {
         const { date, key, value } = await request.json();
         const L = await this.league(url.origin);

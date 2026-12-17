@@ -1758,3 +1758,19 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 .emb.pic>img{position:absolute;inset:-4% -8%;width:116%;height:108%;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .emb.pic>img.dframe{inset:-9% -10%;width:120%;height:118%;filter:none;pointer-events:none}
 .tile.locked .emb.pic{filter:grayscale(1) brightness(.7);opacity:.55}
+/* Leagues shelf (Nick, Dec 17 2026): each cereal box is a league */
+.shelf-wood{padding:22px 14px 0;border-bottom:16px solid #8A4B22;box-shadow:0 10px 0 #5C3115;border-radius:6px 6px 0 0;background:linear-gradient(#1B1530,#241B3D)}
+.cboxes{display:flex;gap:14px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
+.cbox{position:relative;display:block;width:150px;text-decoration:none;color:#fff;transform:rotate(-1.5deg);transition:transform .15s}
+.cbox:nth-child(2){transform:rotate(1deg)} .cbox:nth-child(3){transform:rotate(-.5deg)} .cbox:hover,.cbox:focus-visible{transform:translateY(-8px)}
+.cbox-top{display:block;height:14px;margin:0 6px 0 10px;background:var(--c2);border:3px solid #111;border-bottom:0;transform:skewX(-35deg);transform-origin:bottom}
+.cbox-face{display:grid;gap:8px;justify-items:center;min-height:200px;padding:14px 10px;background:linear-gradient(160deg,var(--c1),var(--c2));border:3px solid #111;box-shadow:8px 0 0 #111;text-align:center}
+.cbox-face b{font:400 17px/1.05 var(--display);text-shadow:2px 2px 0 #111} .cbox-face em{font:600 12px/1.2 var(--body);font-style:normal;background:#111;padding:3px 7px;border-radius:6px}
+.cbox-art{display:flex;gap:2px;align-items:flex-end;justify-content:center;flex:1} .cbox-art svg{width:26px;height:44px}
+.lg-tag{font:700 11px var(--body);padding:2px 6px;border-radius:5px;background:#7B2FF7;color:#fff} .lg-tag.clt{background:#00A86B}
+.lg-row{display:grid;grid-template-columns:1fr 1fr 1fr 44px;gap:6px;align-items:center;margin:0 0 12px;padding-bottom:12px;border-bottom:1px dashed #4A4060} .lg-row select{grid-column:span 2;min-width:0} .lg-row [data-f=name]{grid-column:span 2;min-width:0} .lg-row select:has(+[hidden]){grid-column:span 4} .lg-row .sc{width:100%;min-width:0;text-align:center} .lg-x{min-width:40px;padding:0}
+.lg-photo{max-width:100%;max-height:360px;border-radius:8px;border:2px solid #111}
+.lg-mix{font-size:12px;color:var(--muted)} .lg-mix.on{color:var(--lime)}
+.lg-night{margin:8px 0}
+.lg-tbl{width:100%;border-collapse:collapse;font:500 14px var(--body);color:#fff} .lg-tbl th{font:400 11px var(--display);text-align:left;padding:8px 6px;background:#7B2FF7;color:#fff}
+.lg-tbl td{padding:9px 6px;font:600 15px var(--body);color:#111;background:#F6F2FF;border-bottom:2px dashed #D9D2E6;text-align:center} .lg-tbl tr:nth-child(even) td{background:#EAE2FA} .lg-tbl td:nth-child(2){text-align:left;white-space:normal} .lg-tbl td:not(:nth-child(2)),.lg-tbl th:not(:nth-child(2)){text-align:center}

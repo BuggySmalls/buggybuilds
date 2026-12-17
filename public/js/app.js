@@ -15,6 +15,7 @@ import { installRecap, homeRecap, recapLink } from './recap.js';
 import { installCliques, profileCliques, badgeCliques, allCliques } from './cliques.js';
 import { unlocks, UNLOCKS } from './unlocks.js';
 import { installTitles, lvCls, emblemHTML, titleHTML, collectionHTML } from './titles.js';
+import { installLeagues } from './leagues.js';
 import { installArcade, arcadeButton } from './arcade.js';
 import { installSheets, homeSheets, sheetThumbs, liveNow, liveDate, liveCalc, liveDone } from './sheets.js';
 
@@ -51,7 +52,8 @@ async function load() {
   S.champs = E.championships(data, S.nights, S.todayISO);
   S.players = Object.fromEntries(data.players.map(p => [p.id, p]));
   S.formerId = Object.fromEntries(data.players.flatMap(p => (p.formerIds || []).map(o => [o, p.id])));
-  S.active = data.players.filter(p => p.active !== false);
+  // Charlotte bowlers (league 'clt') live on #/clt, not in Rhode Island's lists (Nick, Dec 17 2026)
+  S.active = data.players.filter(p => p.active !== false && p.league !== 'clt');
   S.season = E.currentSeason(data, S.todayISO);
   S.seasonNights = S.season ? S.nights.filter(n => n.date >= S.season.start && (!S.season.end || n.date <= S.season.end)) : S.nights;
   S.achievements = E.achievements(data, S.nights, S.champs);
@@ -1464,6 +1466,7 @@ installReact({ S, esc, pl, P, linkNames, route });
 installRecap({ S, E, pages, esc, avatar, pl, P, empty, fmtDate, weekNo, awardsFor });
 installCliques({ S, pages, esc, avatar, who, pl, linkNames, empty, P, route });
 installTitles({ S, pages, esc, avatar, pl, P, fmtDate, route, reload });
+installLeagues({ S, pages, esc, pl, P, fmtDate, route, empty });
 document.addEventListener('click', e => { if (!e.target.closest('[data-fact]')) return; S.fact = randomFact(S.fact); const f = $('#fact'); if (f) f.textContent = S.fact; });
 
 /* ================================================================== *

@@ -264,6 +264,7 @@ function mePage() {
       <div class="form-grid">
         <label class="field">Name on the scoresheet<input class="txt" name="name" maxlength="24" value="${esc(pr.name || '')}" placeholder="${esc(S.me.username)}"></label>
         <label class="field">Nickname<input class="txt" name="nickname" maxlength="28" value="${esc(pr.nickname || '')}" placeholder="The Gutter Gourmet"></label>
+        <label class="field">Your league<select name="league"><option value=""${pr.league ? '' : ' selected'}>Rhode Island (Kingstown Bowl)</option><option value="clt"${pr.league === 'clt' ? ' selected' : ''}>Charlotte</option></select></label>
         <label class="field">Favorite cereal<input class="txt" name="cereal" maxlength="40" value="${esc(pr.cereal || '')}" placeholder="Cap’n Crunch"></label>
         <label class="field">Walk-up song<input class="txt" name="song" maxlength="60" value="${esc(pr.song || '')}" placeholder="Song · Artist"></label>
         <label class="field">Ball weight<select name="ball">${opt('', pr.ball)}${[6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(n => opt(n, pr.ball)).join('')}</select></label>
@@ -310,7 +311,7 @@ function afterMe() {
     e.preventDefault();
     const btn = f.querySelector('[type=submit]'); btn.disabled = true;
     try {
-      const r = await api('/profile', { method: 'POST', body: { name: f.name.value, nickname: f.nickname.value, cereal: f.cereal.value, song: f.song.value, ball: f.ball.value || null, bio: f.bio.value, hand, color, showcase } });
+      const r = await api('/profile', { method: 'POST', body: { name: f.name.value, nickname: f.nickname.value, cereal: f.cereal.value, league: f.league.value, song: f.song.value, ball: f.ball.value || null, bio: f.bio.value, hand, color, showcase } });
       S.me = r.user; await C.reload({ keep: true }); msg('Saved. It’s live on your profile.', 'ok');
     } catch (err) { msg(err.message); }
     btn.disabled = false;

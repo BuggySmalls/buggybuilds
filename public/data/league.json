@@ -89,6 +89,13 @@
     },
     "commissioner": "buggy"
   },
+  "leagues": {
+    "clt": {
+      "name": "Charlotte Cereal Bowlers",
+      "sub": "Charlotte, NC",
+      "commissioner": ""
+    }
+  },
   "players": [
     {
       "id": "natehasboobs",

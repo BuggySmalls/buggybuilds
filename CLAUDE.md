@@ -110,6 +110,8 @@ Nick cleared the old roster: bowlers now make their own profiles on the site. Lo
 - Both leagues (`#/both`): RI events + only the Charlotte nights Nick approved (button on each night on #/clt, `POST /api/lg/night/:id/mix {on}`, Nick only). Nick gets an ntfy push whenever ZB posts. Ranked by average, 6+ games.
 - Bowlers pick their league in Edit profile (`profile.league`: '' = RI, 'clt'). Charlotte bowlers are left out of RI's lists (`S.active`).
 - Charlotte nights are NOT in league.json `events`; they live on the account server.
+- ZB = account `zack` (made Dec 17 2026; NOT `queue`, the other Zack). He's Charlotte's commissioner (`leagues.clt.commissioner`).
+- Charlotte bowlers (Nick, Dec 17 2026): `leagues.clt.members: [pid]` makes a bowler Charlotte no matter what their profile says (green CLT tag on their profile). Anyone in members or with profile league `clt` can't check in or check in late for RI (`outOfRI` in worker.js; `/api/attend`, `/api/late` refuse), is dropped from RI attendance lists, lineups and team/lane draws (`withGuests` filters them), and sees a "Charlotte bowler" note instead of the check-in bar. Their league is Charlotte + Both leagues. Nick already has every Charlotte commissioner power (post, edit, delete nights on #/clt, plus the Both-leagues button).
 
 ## Lane & shoe costs (Nick, Oct 29 2026) — off the site
 - Nick wants nightly and monthly totals of what he pays Kingstown Bowl, kept on the side, never on the site. Ledger: `expenses/lane-costs.md` on the `records` branch (one row per night: lanes, hours, shoe pairs, paid, expected at the agreed rate; plus a monthly totals table). Agreed rate: $25 per lane per hour, shoes half off (believed $2/pair, was $4). Flag when what he paid doesn't match the agreed rate.

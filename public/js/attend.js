@@ -44,6 +44,9 @@ export function renderAttendBar() {
   const late = !!st && lateOpen(st.date) && !(C.S.me && st.att.mine === true), mineLate = !!st && !!C.S.me && st.att.yes.some(x => x.late && x.pid === C.S.me.playerId);
   if (!st || ['join', 'login'].includes(key) || (st.locked && !late && !mineLate && !(st.team && st.teams))) { bar.hidden = true; return; }
   const { att, team, day, locked } = st, S = C.S;
+  // Charlotte bowlers don't check in for Rhode Island nights (Nick, Dec 17 2026): their scores go to Charlotte + Both leagues
+  const myLg = S.me && (S.data.players.find(p => p.id === S.me.playerId)?.league || S.me.profile?.league);
+  if (myLg === 'clt') { bar.hidden = false; bar.innerHTML = '<span class="at-msg"><b>Charlotte bowler.</b> No Rhode Island check-in for you. Your scores go to <a href="#/clt">Charlotte</a> and <a href="#/both">Both leagues</a>.</span>'; return; }
   const chip = team && !slot ? '<span class="at-chip">Team night</span>' : '';
   const count = att.yes.length ? `<span class="at-count">${att.yes.length} in</span>` : '';
   let html;

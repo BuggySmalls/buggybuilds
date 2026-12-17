@@ -744,7 +744,7 @@ pages.player = id => {
     ${S.me?.playerId === id ? '<a class="edit-pill" href="#/me" aria-label="Edit my profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Edit</a>' : ''}
     ${avatar(p, 92)}
     <div style="min-width:0">
-      <div class="name-row"><h1>${esc(p.name)}</h1>${emblemHTML(p, true)}</div>
+      <div class="name-row"><h1>${esc(p.name)}</h1>${emblemHTML(p, true)}${p.league === 'clt' ? '<a class="lg-tag clt" href="#/clt" title="Charlotte, NC league">CLT</a>' : ''}</div>
       ${titleHTML(p)}${showcaseHTML(p, earned)}
       ${p.nickname ? `<div style="font:700 20px var(--display);color:var(--maple)">“${esc(p.nickname)}”</div>` : ''}
       ${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ''}

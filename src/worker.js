@@ -300,6 +300,10 @@ export class Accounts extends DurableObject {
   }
   admin(L) { const a = L.accounts || {}; return { hidden: new Set((a.hidden || []).map(keyOf)), resets: Object.fromEntries(Object.entries(a.resets || {}).map(([k, v]) => [keyOf(k), v])) }; }
   account(ukey) { return this.sql.exec('SELECT * FROM accounts WHERE ukey = ?', ukey).toArray()[0] || null; }
+  // Charlotte bowlers (Nick, Dec 17 2026): league.json leagues.clt.members, plus anyone whose profile picks Charlotte.
+  // They never check in for, or get drawn into, a Rhode Island night; their league is Charlotte (+ Both leagues).
+  outOfRI(L) { const s = new Set(); for (const [lg, v] of Object.entries(L.leagues || {})) for (const pid of v.members || []) s.add(pid);
+    for (const a of this.all()) { try { if (LEAGUE_IDS.includes(JSON.parse(a.profile).league)) s.add(a.player_id); } catch {} } return s; }
   all() { return this.sql.exec('SELECT ukey, username, player_id, created_at, profile, photo_v FROM accounts ORDER BY created_at').toArray(); }
   hasScores(L, pid) { return (L.events || []).some(e => e.scores && Object.prototype.hasOwnProperty.call(e.scores, pid)); }
 
@@ -356,7 +360,7 @@ export class Accounts extends DurableObject {
         account: a.username, claimed: true,
         ...(pr.color && { color: pr.color }), ...(pr.bio && { bio: pr.bio }), ...(pr.cereal && { cereal: pr.cereal }),
         ...(pr.ball && { ball: pr.ball }), ...(pr.song && { song: pr.song }), ...(pr.showcase?.length && { showcase: pr.showcase }),
-        ...(pr.emblem && { emblem: pr.emblem }), ...(pr.titleBadge && { titleBadge: pr.titleBadge }), ...(pr.league && { league: pr.league }),
+        ...(pr.emblem && { emblem: pr.emblem }), ...(pr.titleBadge && { titleBadge: pr.titleBadge }), ...((L.leagues?.clt?.members || []).includes(a.player_id) ? { league: 'clt' } : pr.league && { league: pr.league }),
         ...(a.photo_v && { photo: `/api/photo/${a.player_id}?v=${a.photo_v}` }),
       };
       const base = byId[a.player_id];
@@ -657,6 +661,7 @@ export class Accounts extends DurableObject {
         const bad = this.openNight(L, date); if (bad) return fail(400, bad.replace('Picks lock', 'Attendance locks').replace('Picks open', 'Attendance opens'));
         if (L.teamNights?.[date] && now() >= this.drawAt(L, date)) return fail(400, 'Too late. Teams are already drawn.');
         if (typeof going !== 'boolean') return fail(400, 'Yes or no?');
+        if (going && this.outOfRI(L).has(me.player_id)) return fail(403, 'You bowl in Charlotte, so you don’t check in for Rhode Island nights. Your scores go to Charlotte and Both leagues.');
         const prev = this.sql.exec('SELECT going FROM attendance WHERE date = ? AND ukey = ?', date, me.ukey).toArray()[0];
         this.sql.exec('INSERT INTO attendance (date, ukey, going, at) VALUES (?,?,?,?) ON CONFLICT(date, ukey) DO UPDATE SET going = excluded.going, at = excluded.at', date, me.ukey, going ? 1 : 0, now());
         await this.ctx.storage.put('origin', url.origin);
@@ -676,6 +681,7 @@ export class Accounts extends DurableObject {
         const L = await this.league(url.origin), date = nyDate(now()), w = this.lateWindow(L, date);
         if (!w || now() < w.from || now() >= w.to) return fail(400, 'Late check-in isn’t open right now.');
         if ((L.events || []).some(e => e.date === date && e.status === 'completed')) return fail(400, 'Tonight’s already in the books.');
+        if (this.outOfRI(L).has(me.player_id)) return fail(403, 'You bowl in Charlotte, so you don’t check in for Rhode Island nights.');
         if (this.sql.exec('SELECT going FROM attendance WHERE date = ? AND ukey = ?', date, me.ukey).toArray()[0]?.going) return fail(409, 'You’re already checked in.');
         await this.drawDue(L);
         this.sql.exec('INSERT INTO attendance (date, ukey, going, at, late) VALUES (?,?,1,?,1) ON CONFLICT(date, ukey) DO UPDATE SET going = 1, at = excluded.at, late = 1', date, me.ukey, now());
@@ -1136,7 +1142,7 @@ export class Accounts extends DurableObject {
   // night's queue, team draw and lane draw as if they'd said Yes (Nick, Nov 25 2026).
   // Any night, team night or not: nightGuests["<date>"] = [pid, …] (Nick, Dec 2 2026).
   nightGuests(L, date) { const g = [...(L.teamNights?.[date]?.guests || []), ...(L.nightGuests?.[date] || [])]; return [...new Set(g.filter(x => typeof x === 'string'))]; }
-  withGuests(L, date, pool) { return [...new Set([...pool, ...this.nightGuests(L, date)])]; }
+  withGuests(L, date, pool) { const out = this.outOfRI(L); return [...new Set([...pool, ...this.nightGuests(L, date)])].filter(pid => !out.has(pid)); }
   // teamNights[date].avgs keys can be a pid, an account username, a display/scoresheet name, an alias or a first name.
   drawAvgs(L, date, pool) {
     const want = L.teamNights?.[date]?.avgs || {}, out = {};
@@ -1342,9 +1348,9 @@ export class Accounts extends DurableObject {
     const hiddenPosts = new Set((L.talk?.hidden || []).map(Number));
     const posts = this.postList(L, 0, pidOf, live, hiddenPosts);
     const seenAt = me ? (this.sql.exec('SELECT at FROM seen WHERE ukey = ?', me.ukey).toArray()[0]?.at || 0) : 0;
-    const attendance = {};
+    const attendance = {}, outRI = this.outOfRI(L);
     for (const r of this.sql.exec('SELECT date, ukey, going, at, late FROM attendance ORDER BY at').toArray()) {
-      if (!live(r.ukey)) continue;
+      if (!live(r.ukey) || outRI.has(pidOf[r.ukey])) continue;
       const a = attendance[r.date] ??= { lockAt: L.teamNights?.[r.date] ? this.drawAt(L, r.date) : this.lockAt(L, r.date), drawAt: L.teamNights?.[r.date] ? this.drawAt(L, r.date) : null, yes: [], no: [], mine: null };
       a[r.going ? 'yes' : 'no'].push({ pid: pidOf[r.ukey], at: r.at, ...(r.going && r.late && { late: true }) });
       if (me && r.ukey === me.ukey) a.mine = !!r.going;

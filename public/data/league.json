@@ -1780,6 +1780,12 @@
     { "date": "2026-12-16", "pid": "way-2-butch", "game": 2, "lane": 20, "score": 78, "frames": "1- 16 8/ 7/ 13 33 8- 9- 7- 71" },
     { "date": "2026-12-16", "pid": "k8lyn", "game": 2, "lane": 21, "score": 103, "frames": "6/ -/ 4/ 33 71 45 7- X -9 35" },
     { "date": "2026-12-16", "pid": "sydney", "game": 2, "lane": 21, "score": 84, "frames": "S8- 3- -8 9- 16 -8 X 8- S7- -8" },
-    { "date": "2026-12-16", "pid": "fontes", "game": 2, "lane": 21, "score": 110, "frames": "15 -- 8- 6- 9/ 4/ X 72 X 9-" }
+    { "date": "2026-12-16", "pid": "fontes", "game": 2, "lane": 21, "score": 110, "frames": "15 -- 8- 6- 9/ 4/ X 72 X 9-" },
+    { "date": "2026-12-16", "pid": "k8lyn", "game": 3, "lane": 21, "score": 118, "frames": "9- 7/ 51 81 62 X 3/ -/ 54 X34" },
+    { "date": "2026-12-16", "pid": "sydney", "game": 3, "lane": 21, "score": 75, "frames": "7- -8 9- -7 X 3- 1- -/ 8- 1-" },
+    { "date": "2026-12-16", "pid": "fontes", "game": 3, "lane": 21, "score": 103, "frames": "7- 7/ X 72 S8- 3- 5- 8- 7/ 7-" },
+    { "date": "2026-12-16", "pid": "curran", "game": 3, "lane": 22, "score": 146, "frames": "54 7- X X 7/ 9- 9/ 81 X 9-" },
+    { "date": "2026-12-16", "pid": "liam", "game": 3, "lane": 22, "score": 103, "frames": "8/ 9- S8- 72 S81 18 8/ 7- 72 -7" },
+    { "date": "2026-12-16", "pid": "queue", "game": 3, "lane": 22, "score": 111, "frames": "26 8/ 9- 71 8- 6/ 8/ 54 8- 9-" }
   ]
 }

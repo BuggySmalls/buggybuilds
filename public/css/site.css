@@ -1833,6 +1833,10 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 /* Standings: the title always takes its own line under the name, even when there's room beside it (sideways phones), and every row is as tall as a row with a title (Nick, Dec 17 2026) */
 .stand-tbl .who-cell:has(>.ttl)::before{content:"";order:1;flex-basis:100%;height:0;margin-top:-4px}
 .stand-tbl .who-cell>.ttl{order:2}
-.stand-tbl tbody tr{height:82px}
-@media (orientation:landscape) and (max-height:500px){.stand-tbl tbody tr{height:70px}}
-@media (max-width:560px) and (orientation:portrait){.stand-tbl tbody tr{height:110px}}
+/* Snug rows (Nick, Dec 17 2026): the cell border almost touches the name on top and the title underneath */
+.stand-tbl tbody td{padding-block:3px!important}
+.stand-tbl .who-cell:has(>.ttl){row-gap:2px} .stand-tbl .who-cell:has(>.ttl)::before{margin-top:-2px}
+.stand-tbl tbody td.l{padding-inline:4px!important}
+.stand-tbl tbody tr{height:65px}
+@media (orientation:landscape) and (max-height:500px){.stand-tbl tbody tr{height:59px}}
+@media (max-width:560px) and (orientation:portrait){.stand-tbl tbody tr{height:91px}}

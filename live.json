@@ -1,35 +1,35 @@
 {
-  "fetchedAt": "2026-12-17T00:54:53Z",
+  "fetchedAt": "2026-12-17T01:01:13Z",
   "live": [
     {
       "date": "2026-12-16",
       "pid": "curran",
       "game": 1,
-      "lane": 2,
-      "score": 166,
+      "lane": 22,
+      "score": 162,
       "ok": true,
-      "at": 1797467590914,
-      "sheet": 16
+      "at": 1797468879495,
+      "sheet": 17
     },
     {
       "date": "2026-12-16",
       "pid": "liam",
       "game": 1,
-      "lane": 2,
-      "score": 127,
+      "lane": 22,
+      "score": 122,
       "ok": true,
-      "at": 1797467590914,
-      "sheet": 16
+      "at": 1797468879495,
+      "sheet": 17
     },
     {
       "date": "2026-12-16",
       "pid": "queue",
       "game": 1,
-      "lane": 2,
-      "score": 75,
+      "lane": 22,
+      "score": 109,
       "ok": true,
-      "at": 1797467590914,
-      "sheet": 16
+      "at": 1797468879495,
+      "sheet": 17
     }
   ],
   "teams": {
@@ -622,6 +622,23 @@
         "curran": 166,
         "liam": 127,
         "queue": 75
+      },
+      "status": "approved"
+    },
+    {
+      "id": 17,
+      "date": "2026-12-16",
+      "lane": 22,
+      "game": 1,
+      "pids": [
+        "curran",
+        "liam",
+        "queue"
+      ],
+      "scores": {
+        "curran": 162,
+        "liam": 122,
+        "queue": 109
       },
       "status": "approved"
     },

@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-17T00:40:46Z",
+  "fetchedAt": "2026-12-17T00:42:38Z",
   "poll": {
     "id": "champ-scoring-2026-11",
     "voters": 3,
@@ -462,6 +462,11 @@
         {
           "pid": "liam",
           "at": 1797464641299
+        },
+        {
+          "pid": "k8lyn",
+          "at": 0,
+          "guest": true
         }
       ],
       "no": [],

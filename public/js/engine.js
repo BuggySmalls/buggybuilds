@@ -604,8 +604,8 @@ export const BADGES = [
   { key: 'club250', tier: 'legend', name: '250 Club', desc: 'Bowled a 250 game', icon: '250' },
   { key: 'perfect', tier: 'legend', name: 'Perfect Game', desc: 'Bowled a 300', icon: '300', gold: true },
   { key: 'series600', tier: 'rare', name: '600 Series', desc: 'Three games totaling 600', icon: '600' },
-  // Nick's notes, Dec 17 2026: white bubble-letter "3/5" emblem for a 315 series (or a perfect game)
-  { key: 'threeFifteen', tier: 'legend', name: '3/5', desc: 'A 315 series, on the nose (or a perfect game)', icon: '3/5' },
+  // Nick's notes, Dec 17 2026: white bubble-letter "3/5" = three-fifths of a perfect game, a 180 on the nose (a 300 counts too). Key kept from a first draft
+  { key: 'threeFifteen', tier: 'legend', name: '3/5', desc: 'A 180 game on the nose, three-fifths of a perfect game (or the whole thing)', icon: '3/5' },
   { key: 'series700', tier: 'legend', name: '700 Series', desc: 'Three games totaling 700', icon: '700', gold: true },
   { key: 'hatTrick', name: 'Hat Trick', desc: 'All three games above your average', icon: '3↑' },
   { key: 'triplicate', tier: 'rare', name: 'Triplicate', desc: 'The same score all three games', icon: '=' },
@@ -683,6 +683,7 @@ export function achievements(data, nights, champs) {
         if (g.total >= 200) give(r.pid, 'club200', n.date, 1, G());
         if (g.total >= 250) give(r.pid, 'club250', n.date, 1, G());
         if (g.total === 300) give(r.pid, 'perfect', n.date, 1, G());
+        if (g.total === 180 || g.total === 300) give(r.pid, 'threeFifteen', n.date, 1, G());
         if (g.total < 100) give(r.pid, 'soggy', n.date, 1, G());
         { const o = n.rows.find(o => o !== r && o.totals[k] != null && o.totals[k] - g.total === 1); if (o) give(r.pid, 'heartbreaker', n.date, 1, G(`${g.total} to ${o.totals[k]} vs ${data.players.find(p => p.id === o.pid)?.name || o.pid}`)); }
         if (g.frames && g.str) {
@@ -703,7 +704,6 @@ export function achievements(data, nights, champs) {
       });
       if (r.n === 3) {
         if (r.series >= 600) give(r.pid, 'series600', n.date, 1, { detail: `${r.totals.join(' / ')} · ${r.series} series` });
-        if ((r.series === 315 && r.totals.every(t => t != null)) || r.totals.includes(300)) give(r.pid, 'threeFifteen', n.date, 1, { detail: r.series === 315 ? `${r.totals.join(' / ')} · 315 series` : 'Perfect game' });
         if (r.series >= 700) give(r.pid, 'series700', n.date, 1, { detail: `${r.totals.join(' / ')} · ${r.series} series` });
         if (r.totals[2] - r.totals[0] >= 50) give(r.pid, 'comeback', n.date, 1, { detail: `${r.totals.join(' / ')} · ${r.series} series` });
         if (r.avgIn != null && r.totals.every(t => t > r.avgIn)) give(r.pid, 'hatTrick', n.date, 1, { detail: `${r.totals.join(' / ')} · ${r.series} series` });

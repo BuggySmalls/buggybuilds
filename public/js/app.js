@@ -496,7 +496,11 @@ pages.home = () => {
     ${homeBox('#/talk?chat', 'chat', 'Chit Chat', latest ? `Last up: ${esc(P(latest.from).name)}` : 'Say something', '#fff')}
     ${homeBox('#/cliques', 'lock', 'Cliques', inCliques ? `You’re in ${inCliques}` : 'Are you in?', '#FF9D5C')}</nav>`;
   const motw = (() => { const ld = liveDate(), Lv = ld && liveFor(ld); return (Lv && motwBox(ld)) || (last ? motwBox(last.date) : ''); })();
+  // Pantry shelf right under the ticker (Nick, Dec 17 2026): three cereal boxes, thin side out, one per league's standings
+  const spine = (href, lab, a, b, h, name) => `<a class="pspine" href="${href}" style="--a:${a};--b:${b};--h:${h}px" aria-label="${name} standings"><span>${lab}</span></a>`;
+  const pantry = `<nav class="pantry" aria-label="League standings">${spine('#/standings', 'RI', '#7B2FF7', '#FF2E93', 92, 'Rhode Island')}${spine('#/clt', 'NC', '#00A86B', '#00E5E8', 84, 'Charlotte')}${spine('#/both', 'USA', '#FF7A1A', '#FFE347', 96, 'Both leagues')}</nav>`;
   return `
+  ${pantry}
   <div class="home-top">${meCard(table)}${strip}</div>
   ${homeRecap()}
   ${pollStrip}
@@ -620,7 +624,7 @@ function raceChart(m, top = 5) {
 /* ---------------- Standings ---------------- */
 // Trimmed by Nick (Nov 4 2026): no Hdcp, Streak or Month pts columns
 const COLS = [
-  ['points', 'Pts'], ['avg', 'Avg'], ['w', 'W'], ['l', 'L'], ['winPct', 'Win<br>%'], ['games', 'Games'], ['pins', 'Total<br>score'], ['pinsDown', 'Pins<br>down'],
+  ['points', 'Pts'], ['avg', 'Avg'], ['w', 'W'], ['l', 'L'], ['winPct', 'Win<br>%'], ['games', 'Gms'], ['pins', 'Total<br>score'], ['pinsDown', 'Pins<br>down'],
   ['strikePct', 'Strike<br>%'], ['sparePct', 'Spare<br>%'],
 ];
 const rankMove = (was, now) => { const mv = was ? was - now : 0; return `<small class="rmv ${mv > 0 ? 'up' : mv < 0 ? 'down' : 'faint'}">${was ? (mv ? `${mv > 0 ? '▲' : '▼'} ${Math.abs(mv)}` : '—') : 'new'}</small>`; };

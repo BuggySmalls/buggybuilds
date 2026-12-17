@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-17T02:32:10Z",
+  "fetchedAt": "2026-12-17T02:37:50Z",
   "poll": {
     "id": "champ-scoring-2026-11",
     "voters": 3,
@@ -467,6 +467,18 @@
           "pid": "k8lyn",
           "at": 0,
           "guest": true
+        }
+      ],
+      "no": [],
+      "mine": null
+    },
+    "2026-12-23": {
+      "lockAt": 1798071300000,
+      "drawAt": null,
+      "yes": [
+        {
+          "pid": "buggy",
+          "at": 1797474826070
         }
       ],
       "no": [],

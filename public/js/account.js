@@ -269,6 +269,7 @@ function mePage() {
       <div class="field"><span>How you bowl</span><div class="seg" role="group" id="handSeg">${['', ...HANDS].map(h => `<button type="button" data-hand="${h}" aria-pressed="${(pr.hand || '') === h}">${h || 'Not saying'}</button>`).join('')}</div></div>
       <div class="field"><span>Your color</span><div class="swatches" id="swatches">${COLORS.map(c => `<button type="button" data-color="${c}" style="--c:${c}" aria-label="Color ${c}" aria-pressed="${c === pr.color}"></button>`).join('')}</div></div>
       ${showcasePicker(S, pr)}
+      <div class="field"><span>Your emblem and title in the standings</span><a class="btn" href="#/titles">Pick emblem and title</a></div>
       <label class="field">Bio<textarea class="txt" name="bio" maxlength="160" rows="3" placeholder="Trash talk goes here">${esc(pr.bio || '')}</textarea></label>
       <div class="controls"><button class="btn primary" type="submit">Save profile</button><a class="btn" href="#/player/${esc(S.me.playerId)}">Done</a></div>
     </form>

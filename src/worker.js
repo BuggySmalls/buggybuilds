@@ -128,6 +128,8 @@ function checkUsername(u) {
 }
 const clean = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
 
+// The profile form doesn't send the emblem and title, so saving it keeps the ones already picked
+const worn = a => { const { emblem, titleBadge } = JSON.parse(a.profile); return { emblem, titleBadge }; };
 function cleanProfile(p = {}) {
   const out = {
     name: clean(p.name, 24),
@@ -140,6 +142,8 @@ function cleanProfile(p = {}) {
     song: clean(p.song, 60),
     showcase: Array.isArray(p.showcase) ? [...new Set(p.showcase.filter(k => typeof k === 'string' && /^[A-Za-z0-9]{1,24}$/.test(k)))].slice(0, 2) : [],
   };
+  // Emblem + title worn next to the name (Nick, Dec 17 2026): a badge key (BADGES) or unlock key (unlocks.js), or 'none'
+  for (const k of ['emblem', 'titleBadge']) if (typeof p[k] === 'string' && /^[A-Za-z0-9]{1,24}$/.test(p[k])) out[k] = p[k];
   return out;
 }
 
@@ -340,6 +344,7 @@ export class Accounts extends DurableObject {
         account: a.username, claimed: true,
         ...(pr.color && { color: pr.color }), ...(pr.bio && { bio: pr.bio }), ...(pr.cereal && { cereal: pr.cereal }),
         ...(pr.ball && { ball: pr.ball }), ...(pr.song && { song: pr.song }), ...(pr.showcase?.length && { showcase: pr.showcase }),
+        ...(pr.emblem && { emblem: pr.emblem }), ...(pr.titleBadge && { titleBadge: pr.titleBadge }),
         ...(a.photo_v && { photo: `/api/photo/${a.player_id}?v=${a.photo_v}` }),
       };
       const base = byId[a.player_id];
@@ -902,7 +907,14 @@ export class Accounts extends DurableObject {
       }
       if (method === 'POST' && path === '/profile') {
         const body = await request.json();
-        this.sql.exec('UPDATE accounts SET profile = ? WHERE ukey = ?', JSON.stringify(cleanProfile(body)), me.ukey);
+        this.sql.exec('UPDATE accounts SET profile = ? WHERE ukey = ?', JSON.stringify(cleanProfile({ ...worn(me), ...body })), me.ukey);
+        return json(this.publicMe(this.account(me.ukey)));
+      }
+      // Change just the emblem and/or title; everything else on the profile stays
+      if (method === 'POST' && path === '/wear') {
+        const body = await request.json(), set = {};
+        for (const k of ['emblem', 'titleBadge']) if (typeof body?.[k] === 'string') set[k] = body[k];
+        this.sql.exec('UPDATE accounts SET profile = ? WHERE ukey = ?', JSON.stringify(cleanProfile({ ...JSON.parse(me.profile), ...set })), me.ukey);
         return json(this.publicMe(this.account(me.ukey)));
       }
       if (method === 'POST' && path === '/photo') {

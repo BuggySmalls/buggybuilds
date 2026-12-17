@@ -1681,3 +1681,39 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 .rx-bd button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 7px;border:3px solid #111;border-radius:12px;background:var(--red);color:#fff;font:700 14px var(--body);cursor:pointer}
 .rx-bd button.shame{background:#4A3A5C} .rx-bd i{font:400 12px var(--display);background:rgba(0,0,0,.3);border-radius:7px;padding:5px 6px}
 @media (min-width:860px){.rx-head,.rx-games{max-width:720px;width:100%;margin-inline:auto}}
+
+/* Badge levels, titles and emblems (Nick, Dec 17 2026). --lv = the level's metal, --lvi = ink on it */
+.lv1{--lv:linear-gradient(180deg,#F4F6FB,#B9C0D0 55%,#868FA5);--lvi:#1B1E2A}
+.lv2{--lv:linear-gradient(180deg,#FFF1A6,#FFD23F 50%,#D99A00);--lvi:#2A1D00}
+.lv3{--lv:linear-gradient(180deg,#8DF7BE,#12B76A 50%,#057A45);--lvi:#01230F}
+.lv4{--lv:linear-gradient(160deg,#F3E6FF,#B794F6 50%,#7444C9);--lvi:#1F0A45}
+.lv5{--lv:linear-gradient(135deg,#FFFFFF 5%,#8FF0FF 30%,#35B8F5 50%,#DDFBFF 62%,#5AA9FF 95%);--lvi:#04263F}
+.lvU{--lv:linear-gradient(135deg,#FF2E93,#7B2FF7 55%,#00C2D8);--lvi:#fff}
+.badge:is(.lv1,.lv2,.lv3,.lv4,.lv5) .hex,.mini:is(.lv1,.lv2,.lv3,.lv4,.lv5),.show-badge .sb-hex:is(.lv1,.lv2,.lv3,.lv4,.lv5){background:var(--lv);color:var(--lvi)}
+.badge.shame:is(.lv1,.lv2,.lv3,.lv4,.lv5) .hex{color:#FFD9E4}
+.badge.shame:is(.lv1,.lv2,.lv3,.lv4,.lv5) .hex::before{inset:5px;background:#4A2E16;filter:none}
+.mini.shame:is(.lv1,.lv2,.lv3,.lv4,.lv5),.show-badge .sb-hex.shame:is(.lv1,.lv2,.lv3,.lv4,.lv5){position:relative;color:#F6E3C8}
+.mini.shame:is(.lv1,.lv2,.lv3,.lv4,.lv5)::before,.show-badge .sb-hex.shame::before,.emb.shame::before{content:"";position:absolute;inset:3px;clip-path:inherit;background:#4A2E16}
+.mini.shame>*,.show-badge .sb-hex.shame>*,.emb.shame>*{position:relative}
+.badge .lv-tag{display:block;font:700 11px/1 var(--body);letter-spacing:.04em;margin:3px 0;color:var(--text)}
+.emb{--s:24px;flex:none;position:relative;display:inline-grid;place-items:center;width:var(--s);height:calc(var(--s)*1.1);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--lv,var(--red));color:var(--lvi,#fff);overflow:hidden}
+.emb i{font:400 calc(var(--s)*.34)/1 var(--display);font-style:normal;white-space:nowrap;letter-spacing:-.04em}
+.emb.lvU i{font-size:calc(var(--s)*.5)} .emb.shame{color:#F6E3C8}
+.emb.lvU:not(.shame)::before{content:"";position:absolute;inset:8%;clip-path:inherit;background:#1B1530} .emb.lvU>i{position:relative}
+.emb.big{--s:48px}
+.nm-row{display:flex;align-items:center;gap:6px;min-width:0} .nm-row .nm{min-width:0}
+.ttl{display:block;width:fit-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 11.5px/1.35 var(--body);letter-spacing:.01em;margin-top:2px;padding:1px 7px;border-radius:99px;background:var(--lv);color:var(--lvi)}
+.ttl.shame{background:#4A2E16;color:#F6E3C8}
+.profile-head .ttl{font-size:14px;padding:4px 12px;border:2px solid #111;margin:6px 0 8px}
+.stand-tbl .ttl{max-width:132px}
+.lv-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lv-chip{display:inline-flex;gap:6px;align-items:center;padding:4px 9px;border-radius:99px;background:var(--lv);color:var(--lvi);font:700 12.5px/1.2 var(--body)} .lv-chip.off{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 2px var(--line-soft)}
+.tt-prev{display:inline-flex;max-width:100%;padding:12px 16px;border-radius:14px;background:#fff;color:#111;border:3px solid #111}
+.tt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.tt-card{display:flex;gap:12px;align-items:flex-start;padding:12px;border:3px solid #111;border-radius:14px;background:var(--panel-2);min-width:0}
+.tt-card.locked>.emb{filter:grayscale(1);opacity:.5}
+.tt-body{flex:1;min-width:0} .tt-body>b{font:400 15px/1.2 var(--display)} .tt-body p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.tt-body .tt-got{color:var(--lime)} .tt-body details{margin-top:4px;font-size:13.5px} .tt-body summary{cursor:pointer;padding:6px 0;color:var(--text)}
+.tt-wear{display:flex;gap:8px;margin-top:10px} .tt-wear button{flex:1;min-height:44px;border:3px solid #111;border-radius:10px;background:#fff;color:#111;font:700 14px var(--body);cursor:pointer} .tt-wear button[aria-pressed=true]{background:var(--maple)} .tt-wear button[aria-pressed=true]::after{content:" ✓"}
+.bf-up{font-weight:700;color:var(--gold)}
+.show-badge.gold .sb-hex.lv2{background:linear-gradient(180deg,#F0B400,#A86C00);color:#fff}

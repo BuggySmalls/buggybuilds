@@ -13,6 +13,8 @@ import { installShowtime } from './showtime.js';
 import { installTeamDraw } from './teamdraw.js';
 import { installRecap, homeRecap, recapLink } from './recap.js';
 import { installCliques, profileCliques, badgeCliques, allCliques } from './cliques.js';
+import { unlocks, UNLOCKS } from './unlocks.js';
+import { installTitles, lvCls, emblemHTML, titleHTML } from './titles.js';
 import { installArcade, arcadeButton } from './arcade.js';
 import { installSheets, homeSheets, sheetThumbs, liveNow, liveDate, liveCalc, liveDone } from './sheets.js';
 
@@ -53,6 +55,7 @@ async function load() {
   S.season = E.currentSeason(data, S.todayISO);
   S.seasonNights = S.season ? S.nights.filter(n => n.date >= S.season.start && (!S.season.end || n.date <= S.season.end)) : S.nights;
   S.achievements = E.achievements(data, S.nights, S.champs);
+  S.unlocks = unlocks(data, S.nights, S.achievements);
   S.attendance = E.attendance(data, S.nights);
   S.purse = E.purse(data, S.nights);
   S.next = E.nextNight(data, new Date());
@@ -90,9 +93,10 @@ function avatarPlain(p, size = 36) {
   return p.photo ? `<span class="avatar" style="${st}"><img src="${esc(p.photo)}" alt=""></span>`
     : `<span class="avatar ph" style="${st}" title="Photo coming soon">${size >= 44 ? `<i>${esc(initials(p.name))}</i>` : ''}</span>`;
 }
-function who(id, { size = 32, link = true, nick = true } = {}) {
+// flair: the bowler's emblem and title (titles.js), for the standings
+function who(id, { size = 32, link = true, nick = true, flair = false } = {}) {
   const p = P(id);
-  const inner = `${avatar(p, size)}<span style="min-width:0"><span class="nm">${esc(p.name)}</span>${nick && p.nickname ? `<span class="nick">“${esc(p.nickname)}”</span>` : ''}</span>`;
+  const inner = `${avatar(p, size)}<span style="min-width:0">${flair ? `<span class="nm-row"><span class="nm">${esc(p.name)}</span>${emblemHTML(p)}</span>${titleHTML(p)}` : `<span class="nm">${esc(p.name)}</span>`}${nick && p.nickname ? `<span class="nick">“${esc(p.nickname)}”</span>` : ''}</span>`;
   return link ? `<a class="who-cell" href="#/player/${esc(p.id)}">${inner}</a>` : `<span class="who-cell">${inner}</span>`;
 }
 // Any bowler name, anywhere: tap it to open their profile. A span (not <a>) so it also works inside other links and cards.
@@ -513,7 +517,7 @@ pages.home = () => {
   <div class="folds">
   ${fold('teams', 'Tonight’s rosters', 'Both teams, averages and handicaps', homeAttend())}
   ${fold('stand', 'Standings', leader?.games ? `${esc(P(leader.id).name)} leads with ${leader.points}` : 'Starts after week 1', `
-        ${table.length ? `<div class="list">${table.slice(0, 5).map((r, i) => `<div class="list-row"><div class="rk">${medal(i + 1)}${S.seasonNights.length > 1 ? rankMove(rankBefore(S.seasonNights.length - 1)[r.id], i + 1) : ''}</div><div class="grow">${who(r.id, { size: 32 })}</div><span class="muted small">${r.avg} avg</span><span class="val">${r.points}</span></div>`).join('')}</div>` : empty('No standings yet')}
+        ${table.length ? `<div class="list">${table.slice(0, 5).map((r, i) => `<div class="list-row"><div class="rk">${medal(i + 1)}${S.seasonNights.length > 1 ? rankMove(rankBefore(S.seasonNights.length - 1)[r.id], i + 1) : ''}</div><div class="grow">${who(r.id, { size: 32, nick: false, flair: true })}</div><span class="muted small">${r.avg} avg</span><span class="val">${r.points}</span></div>`).join('')}</div>` : empty('No standings yet')}
     <div class="controls"><a class="btn" href="#/standings">Full standings</a></div>
 `)}
   ${race ? fold('race', `${esc(E.monthName(race.key).split(' ').slice(0, -1).join(' '))} title race`, race.remaining ? `${race.remaining} night${race.remaining > 1 ? 's' : ''} left` : 'Final', `
@@ -638,7 +642,7 @@ pages.standings = () => {
   const placeBefore = showMove ? Object.fromEntries(E.standings(S.data, prevNights, 'points').filter(r => r.games).map((r, i) => [r.id, i + 1])) : {};
   const lastMonth = S.nights.at(-1)?.month;
   const monthPts = Object.fromEntries((S.champs.months.find(m => m.key === lastMonth)?.table || []).map(r => [r.id, r.points]));
-  let rows = E.standings(L ? L.data : S.data, nights, sort === 'monthPts' || sort === 'streak' ? 'points' : sort).filter(r => r.games || view === 'season');
+  let rows = E.standings(L ? L.data : S.data, nights, sort === 'monthPts' || sort === 'streak' ? 'points' : sort).filter(r => r.games); // only bowlers with games in what's shown (Nick, Dec 17 2026)
   if (sort === 'monthPts') rows.sort((a, b) => (monthPts[b.id] || 0) - (monthPts[a.id] || 0));
   if (sort === 'streak') rows.sort((a, b) => ((b.streak?.kind === 'W' ? 1 : -1) * (b.streak?.len || 0)) - ((a.streak?.kind === 'W' ? 1 : -1) * (a.streak?.len || 0)));
   const hasFrames = rows.some(r => r.hasFrames);
@@ -659,7 +663,7 @@ pages.standings = () => {
     ${frNight ? `<div class="seg" role="group" aria-label="Show"><button data-q="fr=" aria-pressed="${!showFr}">Scoreboard</button><button data-q="fr=1&cum=" aria-pressed="${showFr}">Everyone’s frames</button></div>` : ''}</div>
   ${showFr ? allFrames(frNight) : `<section class="panel">
     ${rows.some(r => r.games) ? `<div class="tbl stand-tbl"><table><thead><tr><th class="l">#</th><th class="l sticky">Bowler</th>${cols.map(([k, t]) => `<th><button data-q="sort=${k}" aria-sort="${sort === k ? 'descending' : 'none'}">${t}</button></th>`).join('')}</tr></thead><tbody>
-    ${rows.map((r, i) => `<tr class="${i < 3 && r.games ? `top3 p${i + 1}` : ''}"><td class="l">${r.games ? `<div class="rk">${medal(i + 1)}${showMove ? rankMove(placeBefore[r.id], i + 1) : ''}</div>` : '<span class="rank">–</span>'}</td><td class="l sticky">${who(r.id, { size: 30, nick: false })}</td>${cols.map(([k]) => `<td>${cell(r, k)}</td>`).join('')}</tr>`).join('')}
+    ${rows.map((r, i) => `<tr class="${i < 3 && r.games ? `top3 p${i + 1}` : ''}"><td class="l">${r.games ? `<div class="rk">${medal(i + 1)}${showMove ? rankMove(placeBefore[r.id], i + 1) : ''}</div>` : '<span class="rank">–</span>'}</td><td class="l sticky">${who(r.id, { size: 30, nick: false, flair: true })}</td>${cols.map(([k]) => `<td>${cell(r, k)}</td>`).join('')}</tr>`).join('')}
     </tbody></table></div>` : empty('Nothing bowled in this period yet', 'Check back after the next league night.')}
   </section>`}
   ${ld && !wkNight ? `<div class="live-note">${L ? `${liveDone(ld, L) ? `<b>All scores in</b> These standings include tonight’s final scores and turn official within a minute.` : `<b>● Live</b> These standings include tonight’s unofficial scores, as if the night ended now.`} <a href="#/standings?view=${view}&live=0">Show before tonight</a>` : `Showing standings before tonight. <a href="#/standings?view=${view}">Show live</a>`}</div>` : ''}
@@ -737,7 +741,8 @@ pages.player = id => {
     ${S.me?.playerId === id ? '<a class="edit-pill" href="#/me" aria-label="Edit my profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Edit</a>' : ''}
     ${avatar(p, 92)}
     <div style="min-width:0">
-      <div class="name-row"><h1>${esc(p.name)}</h1>${showcaseHTML(p, earned)}</div>
+      <div class="name-row"><h1>${esc(p.name)}</h1>${emblemHTML(p, true)}</div>
+      ${titleHTML(p)}${showcaseHTML(p, earned)}
       ${p.nickname ? `<div style="font:700 20px var(--display);color:var(--maple)">“${esc(p.nickname)}”</div>` : ''}
       ${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ''}
       ${aliases.length ? `<div class="aliases"><span>Known aliases</span>${aliases.map(a => `<b>${esc(a)}</b>`).join('')}</div>` : ''}
@@ -748,7 +753,7 @@ pages.player = id => {
     <div class="head-badges"><span class="hb-label">Badges <b>${Object.values(earned).reduce((a, e) => a + e.count, 0)}</b></span>${miniBadges(id, 16, true)}</div>
   </section>
 
-  <div class="controls">${S.me?.playerId !== id && !S.apiDown ? `<a class="btn primary" href="#/player/${esc(id)}?betcha">Betcha</a>` : ''}<a class="btn" href="#/rivalries?a=${esc(id)}">Compare with another bowler</a>${recapLink(id)}${!p.claimed && !S.apiDown && !S.me ? `<a class="btn" href="#/join?claim=${esc(id)}">This is me</a>` : ''}</div>
+  <div class="controls">${S.me?.playerId !== id && !S.apiDown ? `<a class="btn primary" href="#/player/${esc(id)}?betcha">Betcha</a>` : ''}<a class="btn" href="#/rivalries?a=${esc(id)}">Compare with another bowler</a>${recapLink(id)}<a class="btn" href="#/titles">Titles &amp; Emblems</a>${!p.claimed && !S.apiDown && !S.me ? `<a class="btn" href="#/join?claim=${esc(id)}">This is me</a>` : ''}</div>
   ${profileBets(id)}
   ${profileCallouts(id)}
 
@@ -799,14 +804,15 @@ pages.player = id => {
 function showcaseHTML(p, earned) {
   const list = (p.showcase || []).map(k => E.BADGES.find(b => b.key === k)).filter(b => b && earned[b.key]?.count).slice(0, 2);
   if (!list.length) return '';
-  return `<div class="showcase">${list.map(b => `<button type="button" class="show-badge ${b.tone === 'shame' ? 'poo' : b.silver ? 'silver' : 'gold'}" data-badge="${esc(p.id)}:${esc(b.key)}" aria-label="${esc(b.name)}, earned ${earned[b.key].count} time${earned[b.key].count === 1 ? '' : 's'}"><span class="sb-hex"><i>${esc(b.icon || '')}</i></span><span class="sb-txt"><b>${esc(b.name)}</b>${earned[b.key].count > 1 ? `<em>×${earned[b.key].count}</em>` : ''}</span></button>`).join('')}</div>`;
+  return `<div class="showcase">${list.map(b => `<button type="button" class="show-badge ${b.tone === 'shame' ? 'poo' : b.silver ? 'silver' : 'gold'}" data-badge="${esc(p.id)}:${esc(b.key)}" aria-label="${esc(b.name)}, ${esc(lv(b, earned[b.key]).name)}, earned ${earned[b.key].count} time${earned[b.key].count === 1 ? '' : 's'}"><span class="sb-hex ${lvCls(b, earned[b.key])}"><i>${esc(b.icon || '')}</i></span><span class="sb-txt"><b>${esc(b.name)}</b><em>${[lv(b, earned[b.key]).name, lv(b, earned[b.key]).n > 1 ? '×' + lv(b, earned[b.key]).n : ''].filter(Boolean).join(' ')}</em></span></button>`).join('')}</div>`;
 }
+const lv = (b, got) => E.badgeLevel(b.key, got);
 function miniBadges(id, max = 7, clickable = false) {
   const earned = S.achievements[id] || {};
-  const list = E.BADGES.filter(b => earned[b.key]?.count).sort((a, b) => earned[b.key].count - earned[a.key].count);
+  const list = E.BADGES.filter(b => earned[b.key]?.count).sort((a, b) => lv(b, earned[b.key]).level - lv(a, earned[a.key]).level || lv(b, earned[b.key]).n - lv(a, earned[a.key]).n);
   if (!list.length) return '<div class="mini-badges empty-b">No badges yet</div>';
-  const cls = b => b.tone === 'shame' ? 'shame' : b.manual ? 'pick' : b.gold ? 'gold' : b.silver ? 'silver' : 'skill';
-  return `<div class="mini-badges">${list.slice(0, max).map(b => (clickable ? `<button type="button" class="mini ${cls(b)}" data-badge="${esc(id)}:${esc(b.key)}" aria-label="${esc(b.name)}, earned ${earned[b.key].count} time${earned[b.key].count === 1 ? '' : 's'}">` : `<span class="mini ${cls(b)}" title="${esc(b.name)} ×${earned[b.key].count}">`) + `<i>${esc(b.icon || '')}</i><b>${earned[b.key].count}</b>` + (clickable ? '</button>' : '</span>')).join('')}${list.length > max ? (clickable ? `<button type="button" class="mini more" data-all-badges aria-label="See all badges">+${list.length - max}</button>` : `<span class="mini more">+${list.length - max}</span>`) : ''}</div>`;
+  const cls = b => lvCls(b, earned[b.key]);
+  return `<div class="mini-badges">${list.slice(0, max).map(b => (clickable ? `<button type="button" class="mini ${cls(b)}" data-badge="${esc(id)}:${esc(b.key)}" aria-label="${esc(b.name)}, earned ${earned[b.key].count} time${earned[b.key].count === 1 ? '' : 's'}">` : `<span class="mini ${cls(b)}" title="${esc(`${lv(b, earned[b.key]).name} ${b.name}`.trim())} ×${lv(b, earned[b.key]).n}">`) + `<i>${esc(b.icon || '')}</i><b>${lv(b, earned[b.key]).n}</b>` + (clickable ? '</button>' : '</span>')).join('')}${list.length > max ? (clickable ? `<button type="button" class="mini more" data-all-badges aria-label="See all badges">+${list.length - max}</button>` : `<span class="mini more">+${list.length - max}</span>`) : ''}</div>`;
 }
 function badgeGroups(earned, pid) {
   const groups = [['Skill', b => !b.tone && !b.manual && !['completeBreakfast', 'bowlOfWeek', 'milkRun'].includes(b.key)],
@@ -818,13 +824,13 @@ function badgeGroups(earned, pid) {
   }).join('');
 }
 function badgeHTML(b, got, pid) {
-  const n = got?.count || 0;
-  const cls = b.tone === 'shame' ? 'shame' : b.manual ? 'pick' : b.gold ? 'gold' : b.silver ? 'silver' : 'skill';
+  const L = lv(b, got), n = L.n;
+  const cls = lvCls(b, got);
   const when = got?.last ? (E.isPeriodKey(got.last) ? E.monthName(got.last, true) : fmtDate(got.last)) : '';
   const tag = pid ? 'button' : 'div';
   return `<${tag} ${pid ? `type="button" data-badge="${esc(pid)}:${esc(b.key)}"` : `title="${esc(b.desc)}"`} class="badge ${cls}${n ? '' : ' locked'}">
     <div class="hex"><span class="hex-icon">${esc(b.icon || '')}</span><span class="hex-n">${n ? (n < 10 ? '×' + n : n) : '0'}</span></div>
-    <div style="min-width:0"><b>${esc(b.name)}</b><span>${esc(b.desc)}${n && when ? ` · last ${esc(when)}` : ''}</span></div></${tag}>`;
+    <div style="min-width:0"><b>${esc(b.name)}</b>${L.level ? `<span class="lv-tag">${L.name}</span>` : ''}<span>${esc(b.desc)}${n && when ? ` · last ${esc(when)}` : ''}</span></div></${tag}>`;
 }
 
 /* ---------------- Badge detail popup ---------------- */
@@ -832,7 +838,7 @@ function badgeWhen(d) { return !d ? '' : E.isPeriodKey(d) ? E.monthName(d) : fmt
 function openBadge(pid, key) {
   const b = E.BADGES.find(x => x.key === key), p = S.players[pid]; if (!b || !p) return;
   const got = (S.achievements[pid] || {})[key];
-  const cls = b.tone === 'shame' ? 'shame' : b.manual ? 'pick' : b.gold ? 'gold' : b.silver ? 'silver' : 'skill';
+  const cls = lvCls(b, got), L = lv(b, got);
   const log = [...(got?.log || [])].sort((x, y) => (y.date || '').localeCompare(x.date || '') || (y.game || 0) - (x.game || 0));
   const night = d => d && d.length === 10 && S.nights.some(n => n.date === d);
   const rows = log.map(e => {
@@ -845,16 +851,18 @@ function openBadge(pid, key) {
     dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close-badge]') || e.target.closest('a')) dlg.close(); }); }
   dlg.innerHTML = `<div class="bd-card">
     <button type="button" class="bd-close" data-close-badge aria-label="Close">×</button>
-    <div class="bd-top"><div class="badge ${cls}${got ? '' : ' locked'}"><div class="hex"><span class="hex-icon">${esc(b.icon || '')}</span><span class="hex-n">${got?.count || 0}</span></div></div>
-      <div style="min-width:0"><h2>${esc(b.name)}</h2><p>${esc(b.desc)}</p></div></div>
+    <div class="bd-top"><div class="badge ${cls}${got ? '' : ' locked'}"><div class="hex"><span class="hex-icon">${esc(b.icon || '')}</span><span class="hex-n">${L.n}</span></div></div>
+      <div style="min-width:0"><h2>${esc(`${L.name} ${b.name}`.trim())}</h2><p>${esc(b.desc)}</p></div></div>
+    <div class="lv-row">${E.badgeSteps(key).map((s, i) => `<span class="lv-chip lv${i + 1}${L.level > i ? '' : ' off'}">${E.LEVELS[i]} <b>${s}</b></span>`).join('')}</div>
+    ${L.next ? `<p class="small muted">${L.next.at - L.n} more ${b.unit || ''} to ${L.next.name}</p>` : '<p class="small muted">Top level</p>'}
     ${(() => { const pool = S.active, have = pool.filter(x => (S.achievements[x.id] || {})[key]).length, pct = pool.length ? Math.round(have / pool.length * 100) : 0;
       // Tap the count to see who else has it (Nick, Nov 11 2026); tapping a bowler opens their copy of the badge
-      const who = pool.filter(x => (S.achievements[x.id] || {})[key]).map(x => ({ p: x, n: S.achievements[x.id][key].count || 1 })).sort((a, c) => c.n - a.n || a.p.name.localeCompare(c.p.name));
+      const who = pool.filter(x => (S.achievements[x.id] || {})[key]).map(x => ({ p: x, n: lv(b, S.achievements[x.id][key]).n || 1 })).sort((a, c) => c.n - a.n || a.p.name.localeCompare(c.p.name));
       const head = `<div class="bd-pct"><b>${pct}%</b> of bowlers have this badge <span class="faint">(${have} of ${pool.length})</span>${have ? '<span class="bd-who-hint">See who ›</span>' : ''}</div><div class="bd-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
       if (!have) return `<div class="bd-rarity">${head}</div>`;
       return `<details class="bd-rarity bd-who"><summary>${head}</summary><div class="bd-who-list">${who.map(w => `<button type="button" class="bd-who-row${w.p.id === pid ? ' me' : ''}" data-badge="${esc(w.p.id)}:${esc(key)}">${avatar(w.p, 26)}<span class="bd-who-name">${esc(w.p.name)}</span><span class="bd-x">×${w.n}</span></button>`).join('')}</div></details>`; })()}
     ${badgeCliques(key)}
-    <div class="bd-sub">${pl(p.id)} · ${got ? `earned ${got.count} time${got.count === 1 ? '' : 's'}` : 'not earned yet'}</div>
+    <div class="bd-sub">${pl(p.id)} · ${got ? `${b.unit ? `${L.n} ${b.unit} in ${got.count} game${got.count === 1 ? '' : 's'}` : `earned ${got.count} time${got.count === 1 ? '' : 's'}`}` : 'not earned yet'}</div>
     ${rows ? `<div class="bd-list">${rows}</div>` : `<p class="small muted">${b.manual ? 'Handed out by Nick.' : 'Nothing yet — keep bowling.'}</p>`}
   </div>`;
   if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
@@ -1092,6 +1100,7 @@ pages.faq = () => {
     qa('Do I get my own recap?', `<p>Yes. As soon as a night is official, your own recap shows up on the home page: your games against your average, points, badges, highlights and where you moved in the standings. It stays up until the next league day. Everyone’s older ones are on their profile.</p>`),
     qa('What’s a clique?', `<p>A small group that not everyone gets to be in. The league has two: <b>Turkey Club</b> takes three strikes in a row, and <b>10th Frame</b> takes three strikes in the 10th.</p><p>Signed-in bowlers can start up to three of their own and decide who gets in: <b>only people you invite</b>, or <b>anyone who meets your rules</b>. Rules can use badges, high game, high series, average, nights bowled, winning nights, strikes, spares, gutter balls or which hand you throw with, and you can mix up to five. Whoever runs it is always in, and can let someone in or keep someone out. Members can flex on anyone who isn’t in, which posts in Chit Chat. <a href="#/cliques">See the cliques</a>.</p>`),
     qa('How do badges work?', `<p>Badges unlock automatically from the scores, and you can earn each one again and again. The number in the middle is how many times you've earned it. Hall of Shame badges show up in their own color.</p><p>A few to chase: Dutch 200 (strike, spare, strike, spare all game for exactly 200), Triplicate (the same score three games in a row), Clean Sweep (top score in all three games), and Giant Killer (outscore the league leader). And a few to avoid: Soggy Cereal (a game under 100) and Heartbreaker (losing by a single pin). Lubed Up is the only one Nick hands out himself: slip on the lane and it's yours.</p><p>Show off: on your profile's edit page, pick up to two badges you've earned and they show up big next to your name. Gold for the good ones, brown for the Hall of Shame.</p>`),
+    qa('How do badge levels, titles and emblems work?', `<p>Every badge levels up the more you earn it: Silver at 1, Gold at 3, Emerald at 5, Platinum at 10 and Diamond at 25. Strike! counts every single strike, so its levels are 10, 25, 50, 100 and 250.</p><p>On top of that there are ${UNLOCKS.length} one-off challenges, some for pulling off two badges in the same night. Each unlocks its own title and emblem.</p><p>Wear one emblem and one title next to your name on your profile and in the standings. A badge’s title follows its level, so Gold Turkey turns into Emerald Turkey on its own. <a href="#/titles">See them all and pick yours</a>.</p>`),
   ])}`;
 };
 
@@ -1391,7 +1400,7 @@ function route() {
   const more = document.querySelector('.tabbar [data-more]');
   if (more) more.toggleAttribute('data-active', !['home', 'standings', 'scores', 'talk'].includes(navKey));
   document.body.classList.remove('sheet-open');
-  const title = { home: '', standings: 'Standings', players: 'Players', player: P(parts[1]).name, stats: 'Statistics', schedule: 'Schedule', night: 'Results', championships: 'Monthly Championships', power: 'Power Rankings', records: 'League Records', rivalries: 'Rivalries', cliques: 'Cliques', recap: 'Night recap', leaderboards: 'Leaderboards', purse: 'Purse', faq: 'League Rules & FAQ', pickem: 'Pick’em', poll: S.data.poll?.title || 'League Poll', scores: 'Upload scores', talk: 'Chit Chat', betcha: 'Betcha', ideas: 'Your ideas', arcade: 'Arcade', join: 'Join', login: 'Sign in', me: 'My profile' }[key];
+  const title = { home: '', standings: 'Standings', players: 'Players', player: P(parts[1]).name, stats: 'Statistics', schedule: 'Schedule', night: 'Results', championships: 'Monthly Championships', power: 'Power Rankings', records: 'League Records', rivalries: 'Rivalries', cliques: 'Cliques', titles: 'Titles & Emblems', recap: 'Night recap', leaderboards: 'Leaderboards', purse: 'Purse', faq: 'League Rules & FAQ', pickem: 'Pick’em', poll: S.data.poll?.title || 'League Poll', scores: 'Upload scores', talk: 'Chit Chat', betcha: 'Betcha', ideas: 'Your ideas', arcade: 'Arcade', join: 'Join', login: 'Sign in', me: 'My profile' }[key];
   document.title = `${title ? title + ' · ' : ''}${S.data.league.name}`;
   // Home: the hero comes first with only the attendance bar above it, so the ideas box (and the join bar) sit at the
   // bottom of the page; every other page keeps them at the top (Nick, Nov 25 2026).
@@ -1472,6 +1481,7 @@ installSheets({ S, E, pages, esc, empty, who, pl, avatar, fmtDate, P, route, loa
 installReact({ S, esc, pl, P, linkNames, route });
 installRecap({ S, E, pages, esc, avatar, pl, P, empty, fmtDate, weekNo, awardsFor });
 installCliques({ S, pages, esc, avatar, who, pl, linkNames, empty, P, route });
+installTitles({ S, pages, esc, avatar, pl, P, fmtDate, route, reload });
 document.addEventListener('click', e => { if (!e.target.closest('[data-fact]')) return; S.fact = randomFact(S.fact); const f = $('#fact'); if (f) f.textContent = S.fact; });
 
 /* ================================================================== *

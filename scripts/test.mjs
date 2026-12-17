@@ -1,4 +1,5 @@
 // Engine tests. Run: node scripts/test.mjs
+import { UNLOCKS, GROUPS, unlocks } from '../public/js/unlocks.js';
 import * as E from '../public/js/engine.js';
 
 let pass = 0, fail = 0;
@@ -167,6 +168,24 @@ eq(E.parseFrames('X 9/ X 9/ X 9/ X 9/ X 9/X').score, 200, 'a Dutch 200 scores 20
 d.events[1].scores.amy[0] = 200;
 ach = E.achievements(d, E.buildNights(d), null);
 eq(ach.amy.dutch200.count, 1, 'Dutch 200 detected');
+
+// --- badge levels and one-off unlocks (Nick, Dec 17 2026)
+eq(E.badgeLevel('turkey', { count: 1 }).name, 'Silver', 'one Turkey is Silver');
+eq(E.badgeLevel('turkey', { count: 4 }).name, 'Gold', 'four is Gold');
+eq(E.badgeLevel('turkey', { count: 5 }).name, 'Emerald', 'five is Emerald');
+eq(E.badgeLevel('turkey', { count: 24 }).name, 'Platinum', '24 is Platinum');
+eq(E.badgeLevel('turkey', { count: 25 }).name, 'Diamond', '25 is Diamond');
+eq(E.badgeLevel('firstStrike', { n: 9 }).level, 0, 'Strike! starts at 10 strikes');
+eq(E.badgeLevel('firstStrike', { n: 250 }).name, 'Diamond', 'Strike! Diamond at 250');
+eq(ach.amy.firstStrike.n, 6, 'Strike! counts every strike, not every game');
+eq(ach.amy.club200.log.find(x => x.up === 'Gold')?.game, 2, 'third 200 game flips it to Gold');
+{
+  const keys = UNLOCKS.map(u => u.key);
+  eq(new Set([...keys, ...E.BADGES.map(b => b.key)]).size, keys.length + E.BADGES.length, 'unlock keys are unique and differ from badge keys');
+  ok(keys.every(k => /^[A-Za-z0-9]{1,24}$/.test(k) && k !== 'none') && UNLOCKS.every(u => GROUPS.some(([g]) => g === u.g)), 'unlock keys are saveable and grouped');
+  const u = unlocks(d, E.buildNights(d), ach);
+  ok(u.amy.jekyllHyde && u.dee.drownedInMilk && u.cal.topOfTheBox && !u.dee.topOfTheBox, 'unlocks land on the right bowlers');
+}
 
 // --- handicap uses the most recent N games when set
 d = base();

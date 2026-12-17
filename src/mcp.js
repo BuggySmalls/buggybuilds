@@ -93,7 +93,7 @@ const TOOLS = [
         consistencyStdDev: r1(s.consistency), currentHandicap: E.currentHandicap(ctx.data, ctx.nights, p.id),
         frames: s.hasFrames ? { gamesWithFrames: s.frameGames, strikePct: pct(s.strikePct), sparePct: pct(s.sparePct), strikes: s.strikes, spares: s.spares, openFrames: s.open, splits: s.splits, splitsConverted: s.splitsMade, gutters: s.gutters, longestStrikeRun: s.longestStrikeRun, firstBallAvg: r1(s.firstBallAvg) } : null,
         nightByNight: s.seriesList, streak: E.nightStreak(nights, p.id),
-        badges: Object.entries(ach).map(([k, v]) => ({ badge: badgeName[k] || k, times: v.count, first: v.first, last: v.last })) };
+        badges: Object.entries(ach).map(([k, v]) => ({ badge: badgeName[k] || k, times: v.count, level: E.badgeLevel(k, v).name || undefined, first: v.first, last: v.last })) };
     } },
   { name: 'head_to_head', description: 'Head-to-head record between two bowlers, game by game on the same nights (game 1 vs game 1, etc.): wins/losses, averages against each other, biggest wins, every matchup.',
     inputSchema: { type: 'object', properties: { a: { type: 'string' }, b: { type: 'string' } }, required: ['a', 'b'] },

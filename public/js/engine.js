@@ -589,7 +589,7 @@ export function ordinal(n) { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; re
  * ------------------------------------------------------------------ */
 export const BADGES = [
   // skill
-  { key: 'firstStrike', name: 'Strike!', desc: 'A game with at least one strike', frames: true, icon: 'X' },
+  { key: 'firstStrike', name: 'Strike!', desc: 'A game with at least one strike. Levels up on total strikes', frames: true, icon: 'X', steps: [10, 25, 50, 100, 250], unit: 'strikes' },
   { key: 'turkey', name: 'Turkey', desc: 'Three strikes in a row', frames: true, icon: 'XXX' },
   { key: 'hambone', name: 'Hambone', desc: 'Four strikes in a row', frames: true, icon: '4X' },
   { key: 'fiveBagger', name: 'Five-Bagger', desc: 'Five strikes in a row', frames: true, icon: '5X' },
@@ -631,6 +631,16 @@ export const BADGES = [
   { key: 'lubedUp', name: 'Lubed Up', desc: 'Slipped on the lane', tone: 'shame', manual: true, icon: '💦' },
 ];
 
+// Badge levels (Nick, Dec 17 2026). Most badges level up on times earned; a badge can set its own `steps` (Strike! counts every strike).
+export const LEVELS = ['Silver', 'Gold', 'Emerald', 'Platinum', 'Diamond'];
+export const LEVEL_STEPS = [1, 3, 5, 10, 25];
+export const badgeSteps = key => BADGES.find(b => b.key === key)?.steps || LEVEL_STEPS;
+// → { n: what counts toward the level, level: 0 (none) to 5 (Diamond), name, next: {name, at} | null }
+export function badgeLevel(key, got) {
+  const steps = badgeSteps(key), n = got?.n ?? got?.count ?? 0, level = steps.filter(s => n >= s).length;
+  return { n, level, name: LEVELS[level - 1] || '', next: level < steps.length ? { name: LEVELS[level], at: steps[level] } : null };
+}
+
 /**
  * Badges can be earned again and again. Returns earned[pid][key] = { count, first, last }.
  * Manual badges come from data.badges = [{ pid, key, date, note? }].
@@ -641,9 +651,11 @@ export function achievements(data, nights, champs) {
   // log: every time it was earned → {date, game (1-3 or null), times, detail}
   const give = (pid, key, date, times = 1, info = {}) => {
     if (!earned[pid] || times <= 0) return;
-    const e = earned[pid][key] ||= { count: 0, first: date || null, last: null, log: [] };
+    const e = earned[pid][key] ||= { count: 0, n: 0, first: date || null, last: null, log: [] };
+    const was = badgeLevel(key, e).level; e.n += info.n ?? times;
+    const now = badgeLevel(key, e);
     e.count += times; if (date) { e.last = date; e.first ||= date; }
-    e.log.push({ date: date || null, game: info.game ?? null, times, detail: info.detail ?? null });
+    e.log.push({ date: date || null, game: info.game ?? null, times, detail: info.detail ?? null, ...(now.level > was && now.level > 1 && { up: now.name }) });
   };
   const strikeRuns = g => {           // lengths of every run of strikes across the game
     const p = parseFrames(g.str); if (p.error) return [];
@@ -669,7 +681,7 @@ export function achievements(data, nights, champs) {
         { const o = n.rows.find(o => o !== r && o.totals[k] != null && o.totals[k] - g.total === 1); if (o) give(r.pid, 'heartbreaker', n.date, 1, G(`${g.total} to ${o.totals[k]} vs ${data.players.find(p => p.id === o.pid)?.name || o.pid}`)); }
         if (g.frames && g.str) {
           const runs = strikeRuns(g);
-          if (g.frames.strikes) give(r.pid, 'firstStrike', n.date, 1, G(`${g.frames.strikes} strike${g.frames.strikes === 1 ? '' : 's'}`));
+          if (g.frames.strikes) give(r.pid, 'firstStrike', n.date, 1, { ...G(`${g.frames.strikes} strike${g.frames.strikes === 1 ? '' : 's'}`), n: g.frames.strikes });
           give(r.pid, 'turkey', n.date, runs.filter(x => x >= 3).length, G());
           give(r.pid, 'hambone', n.date, runs.filter(x => x >= 4).length, G());
           give(r.pid, 'fiveBagger', n.date, runs.filter(x => x >= 5).length, G());

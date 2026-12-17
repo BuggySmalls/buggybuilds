@@ -1,6 +1,7 @@
 // Chit Chat (was Betchas & Shit Talk; renamed by Nick, Oct 31 2026), the Talk tab, and notifications (bell + pop-ups).
 // Posts live on the account server; notifications are built in the browser from
 // /api/games (posts, betchas, call-outs) and compared with the last time you looked.
+import { UNLOCKS } from './unlocks.js';
 import { api, fetchMe, meUnknown } from './account.js';
 import { reactBar } from './react.js';
 import { renderAttendBar } from './attend.js';
@@ -244,10 +245,12 @@ function badgeItems() {
     for (const [pid, keys] of Object.entries(ach || {})) for (const [key, e] of Object.entries(keys)) for (const x of e.log || []) {
       if (!x.date || (onlyDate && x.date !== onlyDate)) continue;
       const b = E.BADGES.find(y => y.key === key); if (!b) continue;
-      out.push({ pid, b, date: x.date, game: x.game, times: x.times || 1, detail: x.detail, live });
+      out.push({ pid, b, date: x.date, game: x.game, times: x.times || 1, detail: x.detail, up: x.up, live });
     }
   };
   add(C.S.achievements, false);
+  // One-off titles show up the night they're unlocked (Nick, Dec 17 2026)
+  for (const [pid, keys] of Object.entries(C.S.unlocks || {})) for (const [key, x] of Object.entries(keys)) { const u = x.date && UNLOCKS.find(y => y.key === key); if (u) out.push({ pid, u, b: { key, name: u.name, icon: u.icon, tone: u.g === 'shame' ? 'shame' : '', gold: true }, date: x.date, game: null, times: 1, detail: x.detail, live: false }); }
   try {
     const d = liveDate(), L = d && liveCalc(d);
     if (L) add(E.achievements(L.data, L.nights, C.S.champs), true, d);
@@ -257,8 +260,8 @@ function badgeItems() {
 const bfCls = b => b.tone === 'shame' ? 'shame' : b.manual ? 'pick' : b.gold ? 'gold' : b.silver ? 'silver' : 'skill';
 function badgeRow(x) {
   const { esc, avatar, P, fmtDate } = C, cls = bfCls;
-  return `<button type="button" class="bf-item ${cls(x.b)}" data-badge="${esc(x.pid)}:${esc(x.b.key)}">
-    ${avatar(P(x.pid), 30)}<span class="bf-body"><span class="bf-top"><b>${esc(P(x.pid).name)}</b> earned <span class="bf-icon">${esc(x.b.icon || '')}</span> <b>${esc(x.b.name)}</b>${x.times > 1 ? ` ×${x.times}` : ''}</span>
+  return `<button type="button" class="bf-item ${cls(x.b)}" ${x.u ? 'data-go="#/titles"' : `data-badge="${esc(x.pid)}:${esc(x.b.key)}"`}>
+    ${avatar(P(x.pid), 30)}<span class="bf-body"><span class="bf-top"><b>${esc(P(x.pid).name)}</b> ${x.u ? 'unlocked the title' : 'earned'} <span class="bf-icon">${esc(x.b.icon || '')}</span> <b>${esc(x.b.name)}</b>${x.times > 1 ? ` ×${x.times}` : ''}${x.up ? ` <span class="bf-up">now ${esc(x.up)}</span>` : ''}</span>
     <span class="bf-when">${x.live ? '<span class="bf-live">Live*</span> ' : ''}${esc(fmtDate(x.date, { month: 'short', day: 'numeric' }))}${x.game ? ` · Game ${x.game}` : ''}${x.detail ? ` · ${esc(x.detail)}` : ''}</span></span></button>`;
 }
 function badgeStrip(max) {

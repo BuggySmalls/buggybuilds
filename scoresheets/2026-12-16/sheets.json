@@ -1,1 +1,1 @@
-[{"id":16,"date":"2026-12-16","lane":2,"game":1,"pids":["curran","liam","queue"],"status":"approved","read":{"game":null,"rows":[],"at":1797467593121,"error":"unreadable"}}]
+[{"id":16,"date":"2026-12-16","lane":2,"game":1,"pids":["curran","liam","queue"],"status":"approved","read":{"game":1,"lane":22,"rows":[{"name":"CURRAN","total":166,"pid":"curran"},{"name":"LOT LIZ","total":127,"pid":"liam"},{"name":"QUEUE","total":75,"pid":"queue"}],"at":1797468708871,"v":2,"by":"@cf/meta/llama-4-scout-17b-16e-instruct"}}]

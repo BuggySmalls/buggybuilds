@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-17T01:24:53Z",
+  "fetchedAt": "2026-12-17T02:24:35Z",
   "live": [
     {
       "date": "2026-12-16",
@@ -60,6 +60,66 @@
       "ok": true,
       "at": 1797468879495,
       "sheet": 17
+    },
+    {
+      "date": "2026-12-16",
+      "pid": "curran",
+      "game": 3,
+      "lane": 22,
+      "score": 146,
+      "ok": true,
+      "at": 1797470072108,
+      "sheet": 19
+    },
+    {
+      "date": "2026-12-16",
+      "pid": "liam",
+      "game": 3,
+      "lane": 22,
+      "score": 103,
+      "ok": true,
+      "at": 1797470072108,
+      "sheet": 19
+    },
+    {
+      "date": "2026-12-16",
+      "pid": "queue",
+      "game": 3,
+      "lane": 22,
+      "score": 111,
+      "ok": true,
+      "at": 1797470072108,
+      "sheet": 19
+    },
+    {
+      "date": "2026-12-16",
+      "pid": "k8lyn",
+      "game": 3,
+      "lane": 21,
+      "score": 118,
+      "ok": true,
+      "at": 1797470739522,
+      "sheet": 20
+    },
+    {
+      "date": "2026-12-16",
+      "pid": "sydney",
+      "game": 3,
+      "lane": 21,
+      "score": 75,
+      "ok": true,
+      "at": 1797470739522,
+      "sheet": 20
+    },
+    {
+      "date": "2026-12-16",
+      "pid": "fontes",
+      "game": 3,
+      "lane": 21,
+      "score": 103,
+      "ok": true,
+      "at": 1797470739522,
+      "sheet": 20
     }
   ],
   "teams": {
@@ -639,6 +699,23 @@
   ],
   "sheets": [
     {
+      "id": 20,
+      "date": "2026-12-16",
+      "lane": 21,
+      "game": 3,
+      "pids": [
+        "k8lyn",
+        "sydney",
+        "fontes"
+      ],
+      "scores": {
+        "k8lyn": 118,
+        "sydney": 75,
+        "fontes": 103
+      },
+      "status": "approved"
+    },
+    {
       "id": 16,
       "date": "2026-12-16",
       "lane": 22,
@@ -669,6 +746,23 @@
         "curran": 162,
         "liam": 122,
         "queue": 109
+      },
+      "status": "approved"
+    },
+    {
+      "id": 19,
+      "date": "2026-12-16",
+      "lane": 22,
+      "game": 3,
+      "pids": [
+        "curran",
+        "liam",
+        "queue"
+      ],
+      "scores": {
+        "curran": 146,
+        "liam": 103,
+        "queue": 111
       },
       "status": "approved"
     },

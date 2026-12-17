@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-16T23:35:43Z",
+  "fetchedAt": "2026-12-17T00:11:03Z",
   "live": [],
   "teams": {
     "2026-10-28": {
@@ -99,6 +99,34 @@
         }
       ],
       "at": 1795651505041
+    },
+    "2026-12-16": {
+      "teams": [
+        {
+          "name": "Team Red",
+          "pids": [
+            "poopbird",
+            "deedra",
+            "curran",
+            "sydney",
+            "timmy",
+            "way-2-butch",
+            "liam"
+          ]
+        },
+        {
+          "name": "Team Blue",
+          "pids": [
+            "tony",
+            "kate",
+            "queue",
+            "n8",
+            "fontes",
+            "buggy"
+          ]
+        }
+      ],
+      "at": 1797465605006
     }
   },
   "lanes": {
@@ -336,6 +364,44 @@
         }
       ],
       "at": 1796861105004
+    },
+    "2026-12-16": {
+      "lanes": [
+        {
+          "lane": 1,
+          "pids": [
+            "timmy",
+            "poopbird",
+            "queue"
+          ]
+        },
+        {
+          "lane": 2,
+          "pids": [
+            "fontes",
+            "curran",
+            "sydney",
+            "buggy"
+          ]
+        },
+        {
+          "lane": 3,
+          "pids": [
+            "tony",
+            "kate",
+            "way-2-butch"
+          ]
+        },
+        {
+          "lane": 4,
+          "pids": [
+            "liam",
+            "n8",
+            "deedra"
+          ]
+        }
+      ],
+      "at": 1797465605062
     }
   },
   "bets": [

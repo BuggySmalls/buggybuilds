@@ -43,13 +43,14 @@ export function collectionHTML(pid, { titles = true } = {}) {
   const { S, esc } = C, e = S.achievements[pid] || {}, un = S.unlocks[pid] || {}, lv = b => badgeLevel(b.key, e[b.key]);
   const got = BADGES.filter(b => e[b.key]).sort((a, b) => lv(b).level - lv(a).level || lv(b).n - lv(a).n), mine = UNLOCKS.filter(u => un[u.key]);
   const shelf = (t, n, of, body, none) => `<div class="shelf"><h3>${t} <span>${n} of ${of}</span></h3>${n ? body : `<p class="small muted">${none}</p>`}</div>`;
-  const section = (t, all, left, draw, cls = 'tiles') => `<div class="shelf"><h3>${t} <span>${all.length - left.length} of ${all.length}</span></h3>${left.length ? `<div class="${cls}">${left.map(draw).join('')}</div>` : '<p class="small muted">All unlocked</p>'}</div>`;
+  // every section lists all of it: unlocked in color next to the gray locked ones (Nick, Dec 17 2026)
+  const section = (t, all, have, draw, cls = 'tiles') => `<div class="shelf"><h3>${t} <span>${all.filter(have).length} of ${all.length}</span></h3><div class="${cls}">${[...all.filter(have), ...all.filter(x => !have(x))].map(draw).join('')}</div></div>`;
   return `<div class="coll">${shelf('Unlocked badges', got.length, BADGES.length, `<div class="tiles">${got.map(b => badgeTile(b, pid)).join('')}</div>`, 'No badges yet')}
     ${shelf('Unlocked titles', mine.length, UNLOCKS.length, `<div class="pills">${mine.map(u => unlockPill(u, pid)).join('')}</div>`, 'No titles yet')}
     ${pid === S.me?.playerId ? '<div><a class="btn primary" href="#/me">Change what you’re wearing</a></div>' : ''}
-    <h2 class="coll-h">Still locked</h2>
-    ${BADGE_GROUPS.map(([t, f]) => { const all = BADGES.filter(f); return section(t, all, all.filter(b => !e[b.key]), b => badgeTile(b, pid)); }).join('')}
-    ${titles ? GROUPS.map(([g, t]) => { const all = UNLOCKS.filter(u => u.g === g); return section(`Titles: ${t.toLowerCase()}`, all, all.filter(u => !un[u.key]), u => unlockPill(u, pid), 'pills'); }).join('') : `<p class="small"><a href="#/titles">See the locked titles</a></p>`}</div>`;
+    <h2 class="coll-h">All of them</h2>
+    ${BADGE_GROUPS.map(([t, f]) => { const all = BADGES.filter(f); return section(t, all, b => !!e[b.key], b => badgeTile(b, pid)); }).join('')}
+    ${titles ? GROUPS.map(([g, t]) => { const all = UNLOCKS.filter(u => u.g === g); return section(`Titles: ${t.toLowerCase()}`, all, u => !!un[u.key], u => unlockPill(u, pid), 'pills'); }).join('') : `<p class="small"><a href="#/titles">See all the titles</a></p>`}</div>`;
 }
 // How to get one title, when this bowler got it, and who else has it
 function openUnlock(pid, key) {

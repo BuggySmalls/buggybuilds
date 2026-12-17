@@ -1619,6 +1619,7 @@
     }
   },
   "scoresheets": {
+    "fix": { "16": { "game": 1, "lane": 22 }, "17": { "game": 2, "lane": 22 } },
     "lanes": 24,
     "reject": [],
     "remove": [
@@ -1757,6 +1758,9 @@
     { "date": "2026-12-16", "pid": "timmy", "game": 1, "lane": 20, "score": 78, "frames": "11 54 -6 7/ 16 9/ 43 -6 7- 9-" },
     { "date": "2026-12-16", "pid": "deedra", "game": 1, "lane": 20, "score": 108, "frames": "9- X 7/ 9- 8- 71 S71 S81 9- 81" },
     { "date": "2026-12-16", "pid": "kate", "game": 1, "lane": 20, "score": 104, "frames": "9- 5/ X 9- 7- 7- 7- 71 63 36" },
-    { "date": "2026-12-16", "pid": "way-2-butch", "game": 1, "lane": 20, "score": 90, "frames": "-- -8 35 -/ 8/ 9- 6- 6- 8- 71" }
+    { "date": "2026-12-16", "pid": "way-2-butch", "game": 1, "lane": 20, "score": 90, "frames": "-- -8 35 -/ 8/ 9- 6- 6- 8- 71" },
+    { "date": "2026-12-16", "pid": "curran", "game": 2, "lane": 22, "score": 162, "frames": "8/ 8/ 72 8- 9/ X X 62 9/ S8/X" },
+    { "date": "2026-12-16", "pid": "liam", "game": 2, "lane": 22, "score": 122, "frames": "-8 7/ 8- 8- 7- 8/ X 8- 6/ 81" },
+    { "date": "2026-12-16", "pid": "queue", "game": 2, "lane": 22, "score": 109, "frames": "X 6- 43 S6- X X 6- 61 8/ 25" }
   ]
 }

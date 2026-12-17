@@ -265,6 +265,8 @@ export class Accounts extends DurableObject {
   rejectSheets(L) {
     // scoresheets.remove: gone for good — the row, photo and typed scores are deleted (Nick, Oct 28 2026)
     for (const id of L.scoresheets?.remove || []) this.sql.exec('DELETE FROM sheets WHERE id = ?', +id);
+    // scoresheets.fix: {"<id>": {game, lane}} moves a photo filed under the wrong game or lane (Dec 16 2026)
+    for (const [id, f] of Object.entries(L.scoresheets?.fix || {})) this.sql.exec('UPDATE sheets SET game = ?, lane = ? WHERE id = ? AND (game != ? OR lane != ?)', +f.game, +f.lane, +id, +f.game, +f.lane);
     for (const id of L.scoresheets?.reject || []) {
       if ((this.rejected ??= new Set()).has(+id)) continue;
       this.sql.exec("UPDATE sheets SET status = 'rejected', decided_at = ? WHERE id = ? AND status != 'rejected'", now(), +id);
@@ -751,6 +753,8 @@ export class Accounts extends DurableObject {
         if (act === 'approve') {
           // Confirm & post (Nick, Nov 4 2026): approving can carry the scores, so they go live the moment he confirms
           const body = await request.json().catch(() => ({}));
+          const wg = body.scores && [1, 2, 3].includes(+body.game) && this.wrongGame(L, sh.date, +body.game, Object.fromEntries(Object.entries(body.scores).filter(([, v]) => v !== '' && v != null)), sh.id);
+          if (wg) { const nm = Object.fromEntries(this.merged(L).map(p => [p.id, p.name])); return fail(409, `${wg.map(x => `${nm[x.pid] || x.pid} (${x.score})`).join(', ')} already ${wg.length > 1 ? 'have' : 'has'} a game ${body.game}. Is this game ${Math.min(3, +body.game + 1)}? Change the Game box, then approve again.`); }
           if (!body.scores || !Object.values(body.scores).some(v => v !== '' && v != null)) return fail(400, 'Pick the bowlers and scores first, then approve. Refresh the page if you don’t see them.');
           {
             const roster = new Set(this.merged(L).map(p => p.id));
@@ -1155,13 +1159,20 @@ export class Accounts extends DurableObject {
     if (rows[0].created_at > now() - 6 * 6e4) return rows[0].game;
     return Math.min(3, Math.max(...rows.map(r => r.game)) + 1);
   }
+  // Which of these bowlers already have a different live score for that game: the sign a photo is filed under the wrong game
+  // (Dec 16 2026: Curran's yellow game 2 was read as green and replaced game 1). Most of the lane differing = wrong game.
+  wrongGame(L, date, game, sc, skip) {
+    const live = liveRows(L.liveAdd, this.liveScores(L, date)).filter(x => x.date === date && +x.game === +game && x.sheet !== skip);
+    const ids = Object.keys(sc), off = ids.filter(p => live.some(x => x.pid === p && +x.score !== +sc[p]));
+    return off.length && off.length * 2 > ids.length ? off.map(p => ({ pid: p, score: live.find(x => x.pid === p).score })) : null;
+  }
   // Workers AI reads the screen (Nick, Nov 4 2026): names, totals and the header color (green 1, yellow 2, red 3).
   // Only a suggestion: it fills Nick's score boxes, and nothing goes live until he confirms.
   async readSheet(id, buf, L, date, guess) {
     if (!this.env.AI) return null;
     let bin = ''; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode(...buf.subarray(i, i + 8192));
     const image = 'data:image/jpeg;base64,' + btoa(bin);
-    const ask = 'This is a photo of one bowling scoring screen. Each row is one bowler: their name on the left, 10 frames with running totals, and their final score in big digits on the far right under "Total". The top bar is green, yellow or red. The bottom of the screen says "Team" and a number. Ignore any other screen cut off at the edge of the photo. Copy names exactly as shown. Reply with JSON only, exactly this shape: {"header":"green|yellow|red","team":12,"bowlers":[{"name":"NAME AS SHOWN","total":123}]}';
+    const ask = 'This is a photo of one bowling scoring screen. Each row is one bowler: their name on the left, 10 frames with running totals, and their final score in big digits on the far right under "Total". The top bar is green, yellow or red (lime or yellow-green counts as yellow; green is a pure grass green). The bottom of the screen says "Team" and a number. Ignore any other screen cut off at the edge of the photo. Copy names exactly as shown. Reply with JSON only, exactly this shape: {"header":"green|yellow|red","team":12,"bowlers":[{"name":"NAME AS SHOWN","total":123}]}';
     // Several readers, best first; the next one gets a turn when one is down or answers nonsense. Some answer with text, some with an object.
     const LLAMA = '@cf/meta/llama-3.2-11b-vision-instruct', parts = [{ type: 'text', text: ask }, { type: 'image_url', image_url: { url: image } }];
     const parse = out => { let v = out?.response ?? out?.result ?? out?.choices?.[0]?.message?.content ?? out; if (v && typeof v === 'object' && Array.isArray(v.bowlers)) return v; v = typeof v === 'string' ? v : JSON.stringify(v ?? ''); try { const o = JSON.parse(v.slice(v.indexOf('{'), v.lastIndexOf('}') + 1)); return Array.isArray(o.bowlers) ? o : null; } catch { return null; } };
@@ -1194,7 +1205,9 @@ export class Accounts extends DurableObject {
       let m = match(b.name); if (m && used.has(m.pid)) m = null; if (m) used.add(m.pid);
       return { name: String(b.name || '').slice(0, 24), total, pid: m?.pid || null, ...(m?.unsure && { unsure: true }) };
     });
-    const game = { green: 1, yellow: 2, red: 3 }[String(j?.header || '').toLowerCase().trim()] || null;
+    let game = { green: 1, yellow: 2, red: 3 }[String(j?.header || '').toLowerCase().trim()] || null;
+    const sc = Object.fromEntries(rows.filter(x => x.pid && x.total != null).map(x => [x.pid, x.total]));
+    while (game && game < 3 && this.wrongGame(L, date, game, sc, id)) game++; // these bowlers already have that game, so it's a later one
     const lane = Number.isInteger(+j?.team) && +j.team >= 1 && +j.team <= (L.scoresheets?.lanes || 24) ? +j.team : null; // "Team 21" at the bottom is the lane
     const rd = { game, lane, rows, at: now(), v: READ_V, by, ...(tried.length && { tried }), ...(j ? {} : { error: 'unreadable' }) };
     this.sql.exec('UPDATE sheets SET read = ? WHERE id = ?', JSON.stringify(rd), id);

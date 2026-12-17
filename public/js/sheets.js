@@ -296,10 +296,10 @@ function page() {
     if (ok.length) bossHTML += `<section class="panel"><div class="panel-head"><h2>Approved · ${C.esc(day(date))}</h2><span class="small muted">${ok.length}</span></div>
       <div class="sh-list">${ok.map(x => card(x, { actions: `<span class="sh-btns"><button type="button" class="btn small" data-sheet="${x.id}|reject">Reject</button><button type="button" class="btn small" data-sheet="${x.id}|restore">Back to queue</button></span>` })).join('')}</div></section>`;
   }
-  return `<div><h1 class="page-title">Upload scores</h1><p class="page-intro">Snap the lane screen after each game. Nick confirms it and the scores go live.</p></div>
+  return `<div><h1 class="page-title">Upload scores</h1></div>
+    ${form}
     ${S.data.events.some(e => e.date === date && e.status === 'completed') ? `<p class="sh-thanks">${esc(day(date))} is official. <a href="#/night/${date}">See the results</a></p>` : liveBoard(date)}
     ${bossHTML}
-    ${form}
     ${mine.length ? `<section class="panel"><div class="panel-head"><h2>Your uploads</h2></div><div class="sh-list">${mine.slice(0, 12).map(s => card(s, { actions: s.status === 'pending' ? `<button type="button" class="linkish small" data-sheet="${s.id}|delete">take it back</button>` : '' })).join('')}</div></section>` : ''}
     ${boss() ? '' : sheetThumbs(date, { title: `Approved · ${day(date)}`, link: false })}
     ${testHTML}`;

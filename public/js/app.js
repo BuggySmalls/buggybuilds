@@ -1398,7 +1398,7 @@ function route() {
   { const app = $('#app'), att = $('#attendBar'), ideas = $('#ideasBar');
     if (app && att && ideas && joinBar) {
       // Standings: the table comes first, so all three bars go under the page (Nick, Dec 16 2026)
-      if (key === 'standings') app.after(att, joinBar, ideas);
+      if (key === 'standings' || key === 'scores') app.after(att, joinBar, ideas);
       else if (key === 'home') { $('#sampleBar').before(att); app.after(joinBar, ideas); }
       else $('#sampleBar').before(ideas, att, joinBar);
     } }

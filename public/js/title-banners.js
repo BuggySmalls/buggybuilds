@@ -1,6 +1,7 @@
 // Illustrated title banners (Nick, Dec 17 2026: MW2 calling-card style, the cartoon artist's art, a font that matches each joke).
 // Only titles with real art from the artist get one; the rest keep the engraved metal nameplate. The border is the level's metal.
 // Banner art is a close-up crop (public/img/titles/) so it isn't the same picture as the emblem (Nick, Dec 17 2026).
+// tag = small word in the bottom right corner (Nick, Dec 18 2026: WINNER on Who Do You Think You Are I Am).
 // ink = cream paper banner with dark lettering (for the ink-drawn art). No handwriting fonts, no italics (Nick, Oct 21 2026).
 export default {
   turkeyDinner: { img: 'turkey', bg: ['#151827', '#3A4170'], font: '"Black Ops One"' },
@@ -14,5 +15,6 @@ export default {
   mercyRule: { img: 'reaper', bg: ['#0D0717', '#40215F'], font: '"Pirata One"', glow: '#B8FF6A' },
   readMeter: { img: 'meter', bg: ['#FF7A1A', '#FFD23F'], font: '"Press Start 2P"', small: true },
   rollerCoaster: { img: 'neckbrace', bg: ['#1F4FD6', '#8FD3FF'], font: '"Press Start 2P"', small: true },
+  byOnePin: { img: 'whoami', bg: ['#0B0D0C', '#0E6B45'], font: '"Bowlby One SC"', tag: 'WINNER' },
   levelUp: { img: 'ghostsocks', bg: ['#26203A', '#6E6890'], font: 'Rye' },
 };

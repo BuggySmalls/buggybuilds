@@ -1,6 +1,7 @@
 // Picture emblems (Nick approved them all Dec 17 2026). Each one unlocks with a feat (a badge or a title key) and takes that feat's level.
 // Picks are saved by key (letters and digits only), so never rename or reuse a key. Art lives in public/img/emblems/<img>.png.
 // Turkey goes with "Sir, they've hit the Second Turkey" and Parachute with "Even the Backup Parachute!?" (Nick: those two must match their titles).
+// The 1-pin-win photo goes with "Who Do You Think You Are I Am" the same way (Nick, Dec 18 2026).
 export const EMBLEMS = [
   { key: 'emTurkey', img: 'turkey', name: 'Secret Service Turkey', feat: 'turkeyDinner' },
   { key: 'emParachute', img: 'parachute', name: 'Ripped Parachute', feat: 'badBreakup' },
@@ -17,6 +18,7 @@ export const EMBLEMS = [
   { key: 'emNeckBrace', img: 'neckbrace', name: 'Neck Brace', feat: 'rollerCoaster' },
   { key: 'emGhostSocks', img: 'ghostsocks', name: 'Dead Man’s Shoes', feat: 'levelUp' },
   { key: 'emCake', img: 'cake', name: 'Wedding Cake', feat: 'bridesmaid' },
+  { key: 'emWhoAmI', img: 'whoami', name: 'Who Do You Think You Are I Am', feat: 'byOnePin' },
   { key: 'emCow', img: 'cow', name: 'The Cow', feat: 'cowLetIn' },
   // Lettered emblems (Nick's notes, Dec 17 2026): white bubble-letter 3/5, and live ones that show your running count
   { key: 'emThreeFifteen', text: '3/5', name: '3/5', feat: 'threeFifteen' },

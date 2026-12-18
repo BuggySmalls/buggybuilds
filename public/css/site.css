@@ -1787,6 +1787,7 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 .ttl.tban>img{flex:none;width:36px;height:36px;margin:-9px 0 -9px -6px;object-fit:contain;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.45))}
 .ttl.tban>span{font:400 13px/1.1 var(--bf),var(--display);color:#fff;letter-spacing:.01em;text-shadow:-1.5px -1.5px 0 #111,1.5px -1.5px 0 #111,-1.5px 1.5px 0 #111,1.5px 1.5px 0 #111,0 2px 0 #111;text-wrap:balance}
 .ttl.tban[style*="--glow"]>span{text-shadow:0 0 6px var(--glow),-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111,1px 1px 0 #111}
+.ttl.tban{position:relative} .ttl.tban>.ttag{position:absolute;right:5px;bottom:1px;font:400 7px/1 'Bowlby One SC',var(--display);letter-spacing:.12em;color:#F2C230;text-shadow:0 1px 0 #111} .ttl.tban:has(.ttag){padding-right:14px;padding-bottom:7px} .who-cell>.ttl.tban>.ttag{font-size:5.5px;right:4px;bottom:0} .profile-head .ttl.tban>.ttag,.tt-top .ttl.tban>.ttag,.tcard .ttl.tban>.ttag{font-size:9px;right:7px;bottom:2px} .ttl.tban.off>.ttag{color:#8A82A0}
 .ttl.tban.ink>span{color:#2A1D0E;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .ttl.tban.sm>span{font-size:8.5px;line-height:1.5}
 .ttl.tban.off{background:linear-gradient(100deg,#3A3150,#2A2340) padding-box,#4A4060 border-box} .ttl.tban.off>img{filter:grayscale(1) brightness(.75)} .ttl.tban.off>span{color:#B8AFCC}

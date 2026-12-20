@@ -1843,3 +1843,9 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 @media (max-width:560px) and (orientation:portrait){.stand-tbl tbody tr{height:91px}}
 
 .lg-home{margin:0 0 14px} .lg-home.on{font-size:14px;color:#CFC6E6} .lg-home .linkish{background:none;border:0;padding:0;color:#00E5E8;text-decoration:underline;font:inherit;cursor:pointer}
+
+/* Full-art title banners (Dec 19 2026): the art fills the banner; text sits on it with room left for the art's right end */
+.ttl.tban.full{background:var(--bimg) center/cover no-repeat padding-box,var(--lv,#4A4060) border-box;padding:2px 2.4em 2px 10px}
+.ttl.tban.full>span{letter-spacing:.04em;text-transform:uppercase}
+.ttl.tban.full.off{background:linear-gradient(rgba(42,35,64,.72),rgba(42,35,64,.72)) padding-box,var(--bimg) center/cover no-repeat padding-box,#4A4060 border-box}
+.who-cell>.ttl.tban.full{padding:1px 2.2em 1px 6px}

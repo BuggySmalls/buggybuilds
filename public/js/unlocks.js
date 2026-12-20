@@ -102,6 +102,10 @@ export const UNLOCKS = [
   { key: 'duckMoney', name: 'Owes Money to a Duck', g: 'bet', steps: HARD, desc: 'Lose a betcha by 10 pins or fewer', test: c => c.bets.filter(b => !b.won && b.m != null && b.m <= 10).map(b => ({ date: b.date, detail: `by ${b.m}` })) },
   { key: 'cowLetIn', name: 'The Cow Let Herself In', g: 'odd', steps: HARD, desc: 'Come back after missing 2 or more league nights in a row', test: c => c.nights.flatMap((x, i) => { if (!i) return []; const gap = c.all.filter(n => n.date > c.nights[i - 1].n.date && n.date < x.n.date).length; return gap >= 2 ? [{ date: x.n.date, detail: `Missed ${gap}` }] : []; }) },
   { key: 'ownWedding', name: 'Runner-Up at My Own Wedding', g: 'win', steps: HARD, desc: 'Finish 2nd by 5 pins or fewer', test: c => each(c, (r, n) => { const w = n.rows.find(q => q.place === 1); return r.place === 2 && w && w.series - r.series <= 5 && `${w.series - r.series} pins short`; }) },
+  // Dec 19 2026 (Nick greenlit #7 and #9 from the list of 50)
+  { key: 'firstResponder', name: 'First Responder', g: 'night', steps: HARD, desc: 'A strike in the first frame of all three games in one night', test: c => each(c, r => r.games.length === 3 && r.games.every(g => frs(g)[0]?.strike)) },
+  // Screens don't show which pin is left, so any single pin left on the first ball and picked up counts (a 9 then a spare)
+  { key: 'aisleTen', name: 'Cleanup on Aisle 10', g: 'career', steps: [10, 25, 50, 100, 200], unit: 'single pins picked up', desc: 'Leave one pin standing and pick it up, 10 times', test: c => total(c, [10, 25, 50, 100, 200], r => sum(r.games.map(g => frs(g).filter(f => !f.strike && f.balls[0]?.pins === 9 && f.balls[1]?.ch === '/').length))) },
 ];
 // → { n, level: 0-5, name, next: {name, at} | null } for one unlock entry from unlocks()
 export function titleLevel(u, got) {

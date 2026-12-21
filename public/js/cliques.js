@@ -69,7 +69,7 @@ function card(c, focus) {
 }
 
 // The form keeps what you've picked in `draft`, so a page refresh on a live night doesn't wipe it
-const blank = () => ({ id: null, name: '', icon: CLIQUE_ICONS[0], motto: '', door: 'invite', match: 'all', period: 'all', list: [{ k: 'badge', b: 'turkey', n: 1 }] });
+const blank = () => ({ id: null, name: '', icon: CLIQUE_ICONS[0], motto: '', door: 'invite', invites: [], match: 'all', period: 'all', list: [{ k: 'badge', b: 'turkey', n: 1 }] });
 let draft = blank(), openBoss = null;
 const draftRules = () => draft.door === 'rules' ? cleanRules(draft) : null;
 function ruleRow(x, i) {
@@ -86,7 +86,10 @@ function previewHTML() {
   return `<b>Right now that’s ${ids.length} of ${C.S.active.length}:</b> ${others.length ? C.esc(others.join(', ')) + (own ? ', and you' : '') : own ? 'just you' : 'nobody'}.${own ? '' : ' You don’t meet it, but you’re in anyway since you run it.'}`;
 }
 function rulesHTML() {
-  if (draft.door !== 'rules') return '<p class="small muted">You pick who gets asked. They’re in once they say yes.</p>';
+  // Freeform cliques (N8 via Nick, Dec 21 2026: "let me create the clique, make it invite only and name it"): pick who gets asked right here
+  if (draft.door !== 'rules') { if (draft.id) return '<p class="small muted">You pick who gets asked. Invite more from the clique’s card.</p>';
+    const me = C.S.me?.playerId, list = C.S.active.filter(p => p.claimed && p.id !== me).sort((a, b) => a.name.localeCompare(b.name));
+    return `<p class="small muted">Tap who to invite (you can add more later). They’re in once they say yes.</p><div class="cq-picks">${list.map(p => `<button type="button" data-cq-pick="${C.esc(p.id)}" aria-pressed="${draft.invites.includes(p.id)}">${C.avatar(p, 24)}<span>${C.esc(p.name)}</span></button>`).join('')}</div>`; }
   const seg = (k, list) => `<div class="cq-seg" role="group">${list.map(([v, t]) => `<button type="button" data-cq-set="${k}:${v}" aria-pressed="${draft[k] === v}">${t}</button>`).join('')}</div>`;
   return `${draft.list.length > 1 ? seg('match', [['all', 'Has to meet all'], ['any', 'Any one will do']]) : ''}
     ${draft.list.map(ruleRow).join('')}
@@ -114,7 +117,7 @@ const redrawRules = () => { const el = document.querySelector('[data-cq-rules]')
 function page(id) {
   const all = allCliques(), hit = id && all.find(c => String(c.id) === id);
   const list = [...all].sort((a, b) => (b === hit) - (a === hit) || !!b.invitedAt - !!a.invitedAt || b.mine - a.mine || a.members.length - b.members.length);
-  return `<div><h1 class="page-title">Cliques</h1><p class="page-intro">Small groups. You’re in or you’re not.</p></div>
+  return `<div><h1 class="page-title">Cliques</h1><p class="page-intro">Small groups. You’re in or you’re not.</p>${C.S.me && !C.S.apiDown ? '<a class="btn primary" href="#/cliques" data-cq-start>+ Start your own clique</a>' : ''}</div>
     ${list.length ? `<div class="grid g2 cq-grid">${list.map(c => card(c, c === hit)).join('')}</div>` : C.empty('No cliques yet')}
     ${newForm()}`;
 }
@@ -127,6 +130,8 @@ async function run(fn, btn) {
 export function installCliques(ctx) {
   C = ctx; C.pages.cliques = page;
   document.addEventListener('click', e => {
+    if (e.target.closest('[data-cq-start]')) { e.preventDefault(); document.getElementById('cq-new')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.querySelector('[data-cq-new] [name=name]')?.focus({ preventScroll: true }); return; }
+    const pk = e.target.closest('[data-cq-pick]'); if (pk) { const id = pk.dataset.cqPick; draft.invites = draft.invites.includes(id) ? draft.invites.filter(x => x !== id) : [...draft.invites, id]; pk.setAttribute('aria-pressed', draft.invites.includes(id)); return; }
     const b = e.target.closest('[data-cq]'); if (!b) return;
     const { cq, id, pid } = b.dataset;
     if (cq === 'edit') {
@@ -159,7 +164,7 @@ export function installCliques(ctx) {
     e.preventDefault(); const btn = f.querySelector('button[type=submit]'), v = k => f.elements.namedItem(k)?.value || '';
     if (f.matches('[data-cq-new]')) {
       const rules = draftRules(); if (draft.door === 'rules' && !rules) { btn.disabled = false; alert('Check the numbers in your rules.'); return; }
-      const sent = draft, body = { name: draft.name, icon: draft.icon, motto: draft.motto, rules };
+      const sent = draft, body = { name: draft.name, icon: draft.icon, motto: draft.motto, rules, ...(!rules && !draft.id && { invites: draft.invites }) };
       draft = blank();
       if (await run(() => api(sent.id ? `/clique/${sent.id}/edit` : '/clique', { method: 'POST', body }), btn)) scrollTo(0, 0); else draft = sent;
     }

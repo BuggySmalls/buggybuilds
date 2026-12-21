@@ -15,6 +15,15 @@ When an item ships, move it to **Done** with the date and keys. If fewer than 4 
 - Keys never get renamed or reused. Emblem keys start with `em`. Emblem PNGs 256px in `public/img/emblems/`, banner art in `public/img/titles/`. Keep Blender/drawing scripts in `art-src/<key>/` so later runs can match the look.
 - If a trigger can't be computed from results on the site, pick the closest one that can, and say so in the message to Nick.
 
+## The ranking system — the bar every piece has to clear (Nick's tier list, Dec 19 2026)
+Nick ranks every title and emblem. Aim for S/A only. If a piece looks like it belongs in C or F, it doesn't ship: redo it.
+- **S:** "Sir, they've hit the Second Turkey" (title); "Who Do You Think You Are I Am" (title + emblem).
+- **A:** Closed Casket (title); Ripped Parachute, The Cow, Secret Service Turkey (emblems); First Responder (full-art ambulance-livery banner).
+- **B:** the ambulance emblem "Toe Tag". **C:** the mop-bucket emblem "Wet Floor" (fine, but not the bar).
+- **F (never make anything like these):** Meter Reader, Banana Peel, The Brakes Were Fine This Morning, Just Here to Read the Meter, That Horse Was Supposed to Lose — pixel art, goofy cartoon faces, long titles crammed on small cropped art.
+- What the S/A pieces share: one bold idea you get in a glance, a real sense of craft (rendered or inked, not clip art), deadpan joke, and the title banner living in its own world.
+- Before shipping, grade each piece against this list honestly in your message to Nick ("I'd put this at A because…"). Anything below A gets reworked first.
+
 ## Up next (greenlit, in order)
 1. **#5 Wild Turkey, Neat** — title only (no emblem). Trigger: 3 strikes in the 10th frame. Banner: an old engraved whiskey label world. (Check it doesn't duplicate Tenth Frame Turkey's trigger; if it does, make it a harder version, e.g. three-strike 10th to win the night, and tell Nick.)
 2. **#15 The Gutter Is Also a Lane** — first gutter ball (a 0 on the first throw). Emblem: a Greek marble bust lying in the gutter, 3D marble render.

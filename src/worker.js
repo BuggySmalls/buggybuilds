@@ -924,6 +924,14 @@ export class Accounts extends DurableObject {
         else {
           if (this.sql.exec('SELECT COUNT(*) AS n FROM cliques WHERE ukey = ?', me.ukey).one().n >= CLIQUES_EACH) return fail(429, `You can run ${CLIQUES_EACH} cliques at a time. Shut one down first.`);
           this.sql.exec('INSERT INTO cliques (ukey, name, icon, motto, rules, at) VALUES (?,?,?,?,?,?)', me.ukey, name, b.icon, clean(b.motto, 80), r, now());
+          // Freeform cliques (Dec 21 2026): invite people right when it's made
+          if (!rules && Array.isArray(b.invites)) {
+            const cid = this.sql.exec('SELECT last_insert_rowid() AS id').one().id, hidden = this.admin(L).hidden;
+            for (const pid of [...new Set(b.invites)].slice(0, 40)) {
+              const them = this.all().find(a => a.player_id === pid && !hidden.has(a.ukey));
+              if (them && them.ukey !== me.ukey) this.sql.exec('INSERT OR IGNORE INTO clique_members (clique, ukey, status, at) VALUES (?,?,?,?)', cid, them.ukey, 'invited', now());
+            }
+          }
         }
         return json(this.games(L, me), id ? 200 : 201);
       }

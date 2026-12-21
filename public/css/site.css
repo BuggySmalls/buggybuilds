@@ -1883,3 +1883,5 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .ec2.locked{background:#151126;border-style:dashed} .ec2.locked .emb{filter:grayscale(1) brightness(.6);opacity:.7} .ec2.locked b{color:#A79DC0}
 @media (max-width:420px){.ec2-grid{grid-template-columns:repeat(3,minmax(0,1fr))} .tc2-list{grid-template-columns:minmax(0,1fr)}}
 .tt-how{display:block;margin-bottom:2px;font:400 11px var(--display);text-transform:uppercase;letter-spacing:.04em;color:var(--lime)} .tt-who-h{margin:14px 0 2px;font:400 11px var(--display);text-transform:uppercase;letter-spacing:.04em;color:var(--lime)}
+.cq-picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px} .cq-picks button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 10px 4px 4px;border:2px solid #4A4060;border-radius:999px;background:#1B1530;color:#D8CEF0;font:600 13px var(--body);cursor:pointer} .cq-picks button[aria-pressed=true]{background:var(--lime);color:#111;border-color:#111}
+[data-cq-start]{margin-top:10px}

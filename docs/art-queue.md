@@ -1,0 +1,36 @@
+# Titles & emblems art queue
+
+The daily art run (a scheduled task) works top to bottom: **at least 2 new titles and 2 new emblems every day**, built, checked and live on cerealbowlers.org. Nick greenlights every idea before it goes on this list (Dec 19 2026 list of 50); never build something that isn't here.
+
+When an item ships, move it to **Done** with the date and keys. If fewer than 4 items are left in **Up next**, the run also sends Nick ~10 fresh ideas (same format, numbered from 51 on) to greenlight. He tells Claude in any chat which ones he wants, and they get added here.
+
+## Artist notes (Nick, Dec 19 2026 — follow every one)
+- Title jokes in the voice of Norm Macdonald, Shane Gillis, Dave Chappelle or Mitch Hedberg: dry, edgy, a little sideways. Names below are approved; don't rename.
+- Each title banner is built fully in its joke's world, like First Responder's ambulance livery (`full:` art in title-banners.js). Not a small picture cropped onto a gradient, and not the emblem pasted on.
+- Bold, simple concepts that read at a glance (Closed Casket, Ripped Parachute, The Cow, Secret Service Turkey are the bar).
+- Emblems: 3D renders (Blender, `pip install bpy --break-system-packages`) or bold ink-style drawings. No pixel art, no goofy cartoon faces, no quick AI-clipart look. Each emblem a clearly different style from its neighbors, but the set should feel cohesive.
+- No long titles on small cropped art. Display fonts only, never handwriting or italics.
+- Levels (Silver → Diamond) are shown by the metal border only; art never says its level.
+- Nick ranked low: pixel art, goofy faces, long titles on small art (Meter Reader, Banana Peel, The Brakes Were Fine This Morning, Just Here to Read the Meter, That Horse Was Supposed to Lose = F tier).
+- Keys never get renamed or reused. Emblem keys start with `em`. Emblem PNGs 256px in `public/img/emblems/`, banner art in `public/img/titles/`. Keep Blender/drawing scripts in `art-src/<key>/` so later runs can match the look.
+- If a trigger can't be computed from results on the site, pick the closest one that can, and say so in the message to Nick.
+
+## Up next (greenlit, in order)
+1. **#5 Wild Turkey, Neat** — title only (no emblem). Trigger: 3 strikes in the 10th frame. Banner: an old engraved whiskey label world. (Check it doesn't duplicate Tenth Frame Turkey's trigger; if it does, make it a harder version, e.g. three-strike 10th to win the night, and tell Nick.)
+2. **#15 The Gutter Is Also a Lane** — first gutter ball (a 0 on the first throw). Emblem: a Greek marble bust lying in the gutter, 3D marble render.
+3. **#22 Two Hundred Dollar Haircut** — first 200 game. Emblem: a barber pole made of pins, enamel sign.
+4. **#25 Who Hurt You** — beat your average by 50+ in a game. Emblem: a fist punching through a cereal box, bold halftone comic ink.
+5. **#30 Nine Lives, Zero Strikes** — 9 on the first ball 5 times in one game. Emblem: a cat holding the 10 pin (Nick wants the cat), Japanese woodblock print.
+6. **#34 Last Place Has a Pool** — last place for the month. Emblem: a kiddie pool with one pin floating in it, watercolor.
+7. **#35 Sleeping on the Couch** — beat your partner (`teamPairs` couples) head-to-head on a night. Emblem: a pin asleep on a couch (no goofy face — the pin just lies there, blanket, TV glow).
+8. **#36 Golden Parachute** — fall 3+ spots in the standings in a week. Emblem: a gold version of the existing Ripped Parachute emblem.
+9. **#38 Carried Like Luggage** — lowest score on the winning team (team nights). Emblem: a rolling suitcase, 3D Blender render.
+10. **#43 Bet the Farm, Lost the Cow** — lose a $20+ betcha. Emblem: the existing cow walking off with a suitcase.
+11. **#45 Fashionably Felonious** — use "Shit, I'm Late" 3 times. Emblem: a melting clock with a pin, surrealist. (Late check-ins live on the account server; if the site can't see them in results, use the closest computable trigger and tell Nick.)
+12. **#46 Nowhere Else to Be** — perfect attendance for a season. Emblem: an empty calendar, Swiss modernist poster.
+13. **#49 Foreign Exchange Student** — a Charlotte bowler on top of the mixed (Both leagues) standings. Emblem: a passport stamp in rubber-stamp ink.
+
+## Done
+- 2026-12-18 · Who Do You Think You Are I Am (`byOnePin`, `emWhoAmI`)
+- 2026-12-19 · #7 First Responder (`firstResponder`, emblem `emAmbulance` "Toe Tag", full-art banner)
+- 2026-12-19 · #9 Cleanup on Aisle 10 (`aisleTen`, emblem `emMopBucket` "Wet Floor")

@@ -18,6 +18,8 @@ const gutters = (g, from = 0) => frs(g).slice(from).filter(f => f.balls[0].pins 
 const open = f => !f.strike && f.balls[1]?.ch !== '/';
 const inGames = (c, f) => c.nights.flatMap(x => x.r.games.flatMap((g, k) => { const v = g && f(g, x); return v ? [{ date: x.n.date, detail: `Game ${k + 1}${typeof v === 'string' ? ` · ${v}` : ''}` }] : []; }));
 const betRuns = (c, len, won) => { let run = 0; const out = []; for (const b of c.bets) { run = b.won === won ? run + 1 : 0; if (run === len) { out.push({ date: b.date }); run = 0; } } return out; };
+// Golf (Cereal Athletes, Nick Dec 21 2026): holes in one from league.json athletes.golf[pid].rounds — `aces: n` on a round, or a 1 on its card
+const golfAces = c => (c.golf?.rounds || []).flatMap(r => { const n = r.aces ?? (r.card || []).filter(h => h[1] === 1).length; return Array.from({ length: n }, () => ({ date: r.date, detail: `Hole in one${r.aceHole ? ' on hole ' + r.aceHole : ''}${r.course ? ' at ' + r.course : ''}` })); }).sort((a, b) => a.date.localeCompare(b.date));
 const spread = r => Math.max(...r.totals) - Math.min(...r.totals);
 const winMargin = (r, n) => r.place === 1 && n.rows.length > 1 && n.rows[1].place !== 1 ? r.series - n.rows[1].series : null;
 // runs: counts again every `len` in a row
@@ -25,7 +27,7 @@ const runs = (nights, len, f) => { let run = 0; const out = []; nights.forEach((
 // running totals: n = the total, log = the night each level was reached
 const total = (c, steps, f) => { let t = 0; const log = []; for (const x of c.nights) { const was = t; t += f(x.r, x); for (const s of steps) if (was < s && t >= s) log.push({ date: x.n.date }); } return { n: t, log }; };
 
-export const GROUPS = [['combo', 'Two or more in one night'], ['night', 'Big nights'], ['win', 'Winning'], ['odd', 'Weird scores'], ['career', 'The long haul'], ['bet', 'Betchas'], ['shame', 'Hall of Shame']];
+export const GROUPS = [['combo', 'Two or more in one night'], ['night', 'Big nights'], ['win', 'Winning'], ['odd', 'Weird scores'], ['career', 'The long haul'], ['bet', 'Betchas'], ['golf', 'On the course'], ['shame', 'Hall of Shame']];
 const NIGHTS = [10, 15, 20, 25, 50], VET = [25, 35, 50, 75, 100], PINS = [5000, 10000, 15000, 25000, 50000], GUT = [25, 50, 75, 125, 250];
 export const UNLOCKS = [
   // two or more in one night
@@ -82,6 +84,7 @@ export const UNLOCKS = [
   { key: 'drownedInMilk', name: 'The Pins Declined to Press Charges', g: 'shame', steps: EASY, desc: 'All three games under 100', test: c => each(c, r => r.n === 3 && r.totals.every(t => t < 100) && games(r)) },
   { key: 'wastedTurkey', name: 'Nice Eulogy, Wrong Funeral', g: 'shame', steps: HARD, desc: 'Bowl a Turkey and still finish that game under 125', test: c => (c.ach.turkey?.log || []).filter(x => c.nights.find(y => y.n.date === x.date)?.r.totals[x.game - 1] < 125).map(x => ({ date: x.date, detail: `Game ${x.game}` })) },
   { key: 'badBreakup', name: 'Even the Backup Parachute!?', g: 'shame', steps: HARD, desc: 'Lose two games by 1 pin in the same night', test: c => each(c, (r, n, x) => (x.badges.get('heartbreaker') || 0) >= 2) },
+  { key: 'holyOne', name: 'Holy One', g: 'golf', steps: HARD, desc: 'Hit a hole in one (golf, from 18Birdies)', test: golfAces },
   { key: 'golfScore', name: 'It\'s a Good Score in Golf', g: 'shame', steps: HARD, desc: 'Bowl a game under 72', test: c => c.nights.flatMap(x => x.r.totals.flatMap((t, i) => t != null && t < 72 ? [{ date: x.n.date, game: i + 1, detail: `Game ${i + 1}: ${t}` }] : [])) },
   { key: 'godSaw', name: 'God Saw That', g: 'shame', steps: EASY, desc: 'Throw a gutter ball in the 10th frame', test: c => inGames(c, g => gutters(g, 9) > 0) },
   { key: 'priest', name: 'The Priest Needed a Minute', g: 'shame', steps: HARD, desc: 'Throw 5 gutter balls in one night', test: c => each(c, r => { const k = sum(r.games.map(g => gutters(g))); return k >= 5 && `${k} gutter balls`; }) },
@@ -132,9 +135,11 @@ export function unlocks(data, nights, achievements, bets = []) {
       const r = n.byPid[p.id];
       return { n, r, badges: byNight[n.date] || new Map(), last: n.rows.length >= 4 && r.place === Math.max(...n.rows.map(q => q.place)) };
     });
-    const c = { bets: settled.filter(b => b.w === p.id || b.l === p.id).map(b => ({ date: b.date, won: b.w === p.id, m: b.m })), betWon: won[p.id] || 0, topEarner: most > 0 && won[p.id] === most, pid: p.id, nights: mine, all: nights, ach, keys: Object.keys(ach), lv: k => badgeLevel(k, ach[k]).level };
+    const c = { bets: settled.filter(b => b.w === p.id || b.l === p.id).map(b => ({ date: b.date, won: b.w === p.id, m: b.m })), betWon: won[p.id] || 0, topEarner: most > 0 && won[p.id] === most, pid: p.id, golf: data.athletes?.golf?.[p.id], nights: mine, all: nights, ach, keys: Object.keys(ach), lv: k => badgeLevel(k, ach[k]).level };
     out[p.id] = {};
-    if (mine.length) for (const u of UNLOCKS) {
+    // golfers with no bowling nights yet only get the golf titles (the rest assume at least one night)
+    if (mine.length || c.golf) for (const u of UNLOCKS) {
+      if (!mine.length && u.g !== 'golf') continue;
       const hit = u.test(c), log = hit.log || hit, n = hit.n ?? log.length;
       if (n && titleLevel(u, { n }).level) out[p.id][u.key] = { n, date: log[0]?.date || null, detail: log[0]?.detail || null, log };
     }

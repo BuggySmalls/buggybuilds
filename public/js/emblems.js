@@ -23,6 +23,7 @@ export const EMBLEMS = [
   // Dec 19 2026: 3D renders, unlocked with their titles at the same level
   { key: 'emAmbulance', img: 'ambulance', name: 'Toe Tag', feat: 'firstResponder' },
   { key: 'emMopBucket', img: 'mop', name: 'Wet Floor', feat: 'aisleTen' },
+  { key: 'emHolyOne', img: 'holyone', name: 'Stairway to the Cup', feat: 'holyOne' },  // Nick's picture, Dec 21 2026
   // Lettered emblems (Nick's notes, Dec 17 2026): white bubble-letter 3/5, and live ones that show your running count
   { key: 'emThreeFifteen', text: '3/5', name: '3/5', feat: 'threeFifteen' },
   { key: 'emLiveStrikes', live: 'firstStrike', sub: 'STRIKES', name: 'Strike Counter', feat: 'firstStrike' },

@@ -17,7 +17,7 @@ function page() {
     <h2 class="soon-name">Cereal Athletes</h2>
     <p class="soon-line">Every sport the crew plays, one ranking. You only get ranked in what you actually do, so skipping something never hurts you.</p>
     <div class="soon-sports">${SPORTS.map(([i, n]) => `<span><b aria-hidden="true">${i}</b>${C.esc(n)}</span>`).join('')}</div>
-    <p class="soon-line small muted">Golf is first. Not open yet.</p>
+    <button type="button" class="soon-pitch" data-feat-jump>💡 Pitch a feat</button>
   </section>
   ${rankBoard()}
   ${featBox()}`;
@@ -157,8 +157,21 @@ function athletePage(id) {
     ${golfPanel}${bowlPanel}`;
 }
 
+// Keep the address bar on /athletes while on Cereal Athletes pages, so a copied link shows the CEREAL ATHLETES preview (worker.js athletesPage)
+function syncPath() {
+  const h = location.hash, m = h.match(/^#\/athlete\/([^/?]+)/), on = /^#\/soon\b/.test(h) || m;
+  const want = on ? '/athletes' + (m ? '/' + m[1] : '') : '/';
+  if (location.pathname !== want && (on || location.pathname.startsWith('/athletes'))) history.replaceState(history.state, '', want + h);
+}
 export function installAthletes(ctx) {
   C = ctx; C.pages.soon = page; C.pages.athlete = athletePage;
+  window.addEventListener('hashchange', syncPath); syncPath();
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-feat-jump]')) return;
+    const box = document.getElementById('featBox'); if (!box) return;
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => box.querySelector('textarea')?.focus({ preventScroll: true }), 450);
+  });
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-feat-clear]'); if (!b) return;
     if (!confirm('Clear this pitch from the page?')) return;

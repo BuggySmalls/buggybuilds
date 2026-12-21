@@ -19,9 +19,33 @@ export default {
       const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('league'));
       return stub.fetch(request);
     }
+    // Shareable Cereal Athletes link (Nick, Dec 21 2026: "when I copy the link it will display a preview ... CEREAL ATHLETES"):
+    // /athletes and /athletes/<pid> serve the normal site with Cereal Athletes link-preview tags, then open #/soon or #/athlete/<pid>.
+    const am = url.pathname.match(/^\/athletes(?:\/([a-z0-9-]+))?\/?$/i);
+    if (am) return athletesPage(request, env, url, am[1]);
     return env.ASSETS.fetch(request);
   },
 };
+
+const ATH_DESC = 'Every sport the crew plays, one ranking. Golf, bowling, ping pong, pickleball and more.';
+async function athletesPage(request, env, url, pid) {
+  const res = await env.ASSETS.fetch(new Request(new URL('/', url), request));
+  const route = pid ? `#/athlete/${pid}` : '#/soon';
+  const shareUrl = `${url.origin}/athletes${pid ? '/' + pid : ''}`;
+  const tags = [
+    '<base href="/">',
+    `<meta property="og:title" content="CEREAL ATHLETES">`, `<meta property="og:description" content="${ATH_DESC}">`,
+    `<meta property="og:image" content="${url.origin}/img/og-athletes.jpg">`, '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+    `<meta property="og:url" content="${shareUrl}">`, '<meta property="og:type" content="website">', '<meta property="og:site_name" content="Cereal Bowlers">',
+    '<meta name="twitter:card" content="summary_large_image">', '<meta name="twitter:title" content="CEREAL ATHLETES">', `<meta name="twitter:image" content="${url.origin}/img/og-athletes.jpg">`,
+    `<script>if(!location.hash||location.hash==='#'||location.hash==='#/')history.replaceState(null,'',location.pathname+'${route}')</script>`,
+  ].join('');
+  return new HTMLRewriter()
+    .on('head', { element(e) { e.prepend(tags, { html: true }); } })
+    .on('title', { element(e) { e.setInnerContent('CEREAL ATHLETES'); } })
+    .on('meta[name="description"]', { element(e) { e.setAttribute('content', ATH_DESC); } })
+    .transform(new Response(res.body, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } }));
+}
 
 /* ------------------------------------------------------------------ */
 const COOKIE = 'cb_session';

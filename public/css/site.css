@@ -1891,7 +1891,7 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .ttl.tban.full.golf.off{background:linear-gradient(rgba(42,35,64,.6),rgba(42,35,64,.6)) padding-box,var(--gl),#4A4060 border-box}
 .who-cell>.ttl.tban.full.golf{padding:1px 2.1em .38em 1.3em}
 .sheet a.sheet-soon{background:linear-gradient(120deg,#7B2FF7,#FF3D9A);color:#fff}
-.soon{text-align:center;padding:28px 18px} .soon-kicker{margin:0;font:400 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
+.soon{position:relative;text-align:center;padding:44px 18px 28px} .soon-pitch{position:absolute;top:10px;right:10px;padding:7px 12px;border:0;border-radius:999px;background:linear-gradient(120deg,#7B2FF7,#FF3D9A);color:#fff;font:700 13px var(--body);cursor:pointer;box-shadow:0 2px 0 #111} .soon-kicker{margin:0;font:400 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
 .soon-name{margin:6px 0 10px;font:400 clamp(30px,9vw,52px)/1 var(--display);background:linear-gradient(120deg,#FFC857,#FF3D9A 55%,#3BE8FF);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
 .soon-line{max-width:520px;margin:0 auto 14px;font:500 15px/1.45 var(--body)} .soon-sports{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px auto 16px;max-width:560px}
 .feat-box{max-width:560px;margin-left:auto;margin-right:auto} .feat-h{margin:0 0 6px;font:400 18px var(--display)} .feat-sub{margin:0 0 12px;font:500 14px/1.45 var(--body);color:var(--muted,#bbb)}

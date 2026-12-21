@@ -113,6 +113,10 @@ export const UNLOCKS = [
   { key: 'firstResponder', name: 'First Responder', g: 'night', steps: HARD, desc: 'A strike in the first frame of all three games in one night', test: c => each(c, r => r.games.length === 3 && r.games.every(g => frs(g)[0]?.strike)) },
   // Screens don't show which pin is left, so any single pin left on the first ball and picked up counts (a 9 then a spare)
   { key: 'aisleTen', name: 'Cleanup on Aisle 10', g: 'career', steps: [10, 25, 50, 100, 200], unit: 'single pins picked up', desc: 'Leave one pin standing and pick it up, 10 times', test: c => total(c, [10, 25, 50, 100, 200], r => sum(r.games.map(g => frs(g).filter(f => !f.strike && f.balls[0]?.pins === 9 && f.balls[1]?.ch === '/').length))) },
+  // Dec 21 2026 (greenlit #5, #15, #22). #5 is a harder Tenth Frame Turkey (same strikes, but you also have to win the night)
+  { key: 'wildNeat', name: 'Wild Turkey, Neat', g: 'win', steps: HARD, desc: 'Three strikes in the 10th frame on a night you win', test: c => each(c, (r, n, x) => has(x, 'wildTurkey') && r.place === 1 && n.rows.length > 1 && `${r.series} series`) },
+  { key: 'gutterLane', name: 'The Gutter Is Also a Lane', g: 'shame', steps: EASY, desc: 'Throw a gutter ball. Counts once a night', test: c => each(c, r => { const k = sum(r.games.map(g => gutters(g))); return k > 0 && `${k} gutter ball${k > 1 ? 's' : ''}`; }) },
+  { key: 'haircut', name: 'Two Hundred Dollar Haircut', g: 'night', steps: HARD, desc: 'Bowl a 200 game', test: c => c.nights.flatMap(x => x.r.totals.flatMap((t, i) => t >= 200 ? [{ date: x.n.date, game: i + 1, detail: `Game ${i + 1}: ${t}` }] : [])) },
 ];
 // → { n, level: 0-5, name, next: {name, at} | null } for one unlock entry from unlocks()
 export function titleLevel(u, got) {

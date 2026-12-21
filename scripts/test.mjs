@@ -198,6 +198,12 @@ eq([E.frameStats(E.parseFrames('-9 5- -/ 1- F3 X 11 11 11 X-1')).gutters, E.fram
     ok(uz.amy.safeWord?.n === 1 && uz.amy.priest?.detail === '10 gutter balls' && uz.amy.godSaw?.n === 1, 'a dash on a full rack is a gutter ball; a missed second ball is not');
     ok(uz.ben.birthdayCard?.n === 20 && uz.ben.taxExempt?.n === 1 && uz.amy.fourStates?.n === 4 && uz.amy.paidMyDues?.n === 1 && !uz.amy.birthdayCard, 'betcha titles');
   }
+  { // Dec 21 2026: Wild Turkey, Neat needs the win; one gutter night counts once; 200 games count each
+    const z = base(); z.events.push({ date: '2026-10-21', status: 'completed', scores: { amy: [200, 230, 199], ben: [30, 100, 100], cal: [0, 10, 20] }, frames: { ben: ['-- -- -- -- -- -- -- -- -- XXX', null, null] } });
+    const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null));
+    ok(uz.amy.haircut?.n === 2 && !uz.ben.wildNeat && uz.ben.gutterLane?.n === 1 && !uz.amy.gutterLane, 'haircut, gutter lane, and no neat pour without the win');
+    z.events[0].scores.amy = [20, 20, 20]; const n2 = E.buildNights(z); ok(unlocks(z, n2, E.achievements(z, n2, null)).ben.wildNeat?.n === 1, 'neat pour with the win');
+  }
   eq(titleMoments(cc, { log: [{ date: 'a' }, { date: 'b' }, { date: 'c' }, { date: 'd' }] }).map(x => x.date + x.level), ['a1', 'b2', 'c3'], 'feed: unlock, then level-ups only');
 }
 

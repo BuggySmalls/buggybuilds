@@ -74,12 +74,28 @@ export function golfStats(g) {
     while (list.length >= 2) { const a = list.shift(), b = list.shift(); eq.push({ v: a.gross + b.gross, date: a.date, course: a.course, how: '9+9' }); }
     for (const r of list) eq.push({ v: r.gross * 2, date: r.date, course: r.course, how: '9×2' });
   }
+  // Hole-by-hole (Nick, Dec 21 2026: "track career birdies/eagles/bogeys/doubles/triples"): round.card = [[par, score, putts?, penalties?], ...] (one per hole played)
+  const sc = { holes: 0, rounds: 0, eagle: 0, birdie: 0, par: 0, bogey: 0, double: 0, triple: 0, byPar: { 3: [], 4: [], 5: [] }, threePutts: 0, puttHoles: 0, pens: 0, penHoles: 0, holeInOne: 0 };
+  for (const r of ok) {
+    const hs = Array.isArray(r.card) ? r.card : []; if (!hs.length) continue;
+    sc.rounds++;
+    for (const [par, score, putts, pen] of hs) {
+      if (!par || !score) continue;
+      sc.holes++; const d = score - par;
+      if (score === 1) sc.holeInOne++;
+      if (d <= -2) sc.eagle++; else if (d === -1) sc.birdie++; else if (d === 0) sc.par++; else if (d === 1) sc.bogey++; else if (d === 2) sc.double++; else sc.triple++;
+      sc.byPar[par]?.push(score);
+      if (putts != null) { sc.puttHoles++; if (putts >= 3) sc.threePutts++; }
+      if (pen != null) { sc.penHoles++; sc.pens += pen; }
+    }
+  }
   const putted = ok.filter(r => r.putts);
   const p18 = putted.map(r => r.putts * (r.holes === 9 ? 2 : 1));
   const best = eq.reduce((b, x) => !b || x.v < b.v ? x : b, null);
   return {
     n: eq.length, avg: eq.length ? eq.reduce((t, x) => t + x.v, 0) / eq.length : null, best,
     hcp: g?.hcp ?? null, putts18: p18.length ? p18.reduce((t, x) => t + x, 0) / p18.length : null, puttsN: p18.length,
+    scoring: sc.holes ? sc : null,
     scrambles: (g?.rounds || []).filter(r => r.status === 'scramble').length, partial: (g?.rounds || []).filter(r => r.status === 'partial').length,
   };
 }
@@ -106,9 +122,18 @@ function rankBoard() {
   return `<section class="panel ath-board"><h2 class="ath-h">Early rankings</h2>
     <p class="feat-sub">Everyone with golf and bowling so far. Golf = average 18-hole score this year, bowling = all-time league average. Overall adds the two ranks.</p>
     <div class="ath-rows">${B.field.map(id => `<a class="ath-row" href="#/athlete/${esc(id)}">
-      <b class="ath-ov">${B.overall[id]}</b><span class="ath-who who-cell">${C.avatar(C.P(id), 34)}<span style="min-width:0"><span class="nm">${esc(B.golf[id]?.name || C.P(id).name)}</span>${B.golf[id]?.name && B.golf[id].name !== C.P(id).name ? `<span class="nick">${esc(C.P(id).name)}</span>` : ''}</span></span>
+      <b class="ath-ov">${B.overall[id]}</b><span class="ath-who who-cell">${C.avatar(C.P(id), 34)}<span style="min-width:0"><span class="nm-row"><span class="nm">${esc(B.golf[id]?.name || C.P(id).name)}</span>${C.emblemHTML ? C.emblemHTML(C.P(id)) : ''}</span>${B.golf[id]?.name && B.golf[id].name !== C.P(id).name ? `<span class="nick">${esc(C.P(id).name)}</span>` : ''}${C.titleHTML ? C.titleHTML(C.P(id)) : ''}</span></span>
       <span class="ath-sp"><span title="Golf">⛳ #${B.gr[id]}</span><span title="Bowling">🎳 #${B.br[id]}</span></span></a>`).join('')}</div>
   </section>`;
+}
+function scoringHTML(sc) {
+  if (!sc) return '<p class="small muted">Career birdies, pars, bogeys and the rest show up once scorecards are pulled hole by hole.</p>';
+  const st = (v, l) => `<div class="ath-st"><b>${v}</b><span>${l}</span></div>`;
+  const avg = a => a.length ? f1(a.reduce((t, x) => t + x, 0) / a.length) : '–';
+  return `<h3 class="ath-sub">Career scoring</h3>
+    <div class="ath-stats">${sc.holeInOne ? st(sc.holeInOne, 'Hole in one') : ''}${st(sc.eagle, 'Eagles+')}${st(sc.birdie, 'Birdies')}${st(sc.par, 'Pars')}${st(sc.bogey, 'Bogeys')}${st(sc.double, 'Doubles')}${st(sc.triple, 'Triples+')}</div>
+    <div class="ath-stats">${st(avg(sc.byPar[3]), 'Par 3 avg')}${st(avg(sc.byPar[4]), 'Par 4 avg')}${st(avg(sc.byPar[5]), 'Par 5 avg')}${sc.puttHoles ? st(sc.threePutts, '3-putts') : ''}${sc.penHoles ? st(sc.pens, 'Penalties') : ''}</div>
+    <p class="small muted">From ${sc.holes} holes in ${sc.rounds} round${sc.rounds === 1 ? '' : 's'} with hole-by-hole scores${sc.puttHoles && sc.puttHoles < sc.holes ? ` (putts tracked on ${sc.puttHoles})` : ''}.</p>`;
 }
 function athletePage(id) {
   const { esc, S } = C, B = board();
@@ -121,13 +146,13 @@ function athletePage(id) {
       <div class="ath-stats">${stat(f1(g.avg), 'Avg score (18)')}${stat(g.hcp ?? '–', 'Handicap')}${stat(g.best ? g.best.v : '–', 'Best 18')}${stat(g.n, 'Rounds')}${stat(g.putts18 ? f1(g.putts18) : '–', g.putts18 ? `Putts/18 (${g.puttsN} rds)` : 'Putts/18')}</div>
       <p class="small muted">From 18Birdies, 2026. 9-hole rounds count double. Left out: ${g.scrambles} scramble${g.scrambles === 1 ? '' : 's'}, ${g.partial} unfinished. Handicap as of ${fmtD(gd.hcpAt)}.</p>
       <details class="ath-log"><summary>Every round (${gd.rounds.length})</summary>${gd.rounds.map(r => `<div class="ath-rd${r.status ? ' out' : ''}"><span>${fmtD(r.date)}</span><span class="grow">${esc(r.course || 'Course not noted')} · ${r.holes} holes${r.putts ? ` · ${r.putts} putts` : ''}${r.status ? ` <span class="tag">${r.status === 'scramble' ? 'Scramble' : 'Unfinished'}</span>` : ''}</span><b>${r.gross}</b></div>`).join('')}</details>
-      <p class="small muted">Coming: par 3/4/5 averages, 3-putts and penalties from each scorecard.</p>
+      ${scoringHTML(g.scoring)}
     </section>` : '';
   const bowlPanel = b?.games ? `<section class="panel ath-sport"><h2 class="ath-h">🎳 Bowling ${ranked ? rk(B.br[id], B.n) : ''}</h2>
       <div class="ath-stats">${stat(b.avg, 'Average (all-time)')}${stat(b.hg?.v ?? '–', 'High game')}${stat(b.hs?.v ?? '–', 'High series')}${stat(b.games, 'Games')}${b.strikePct != null ? stat(Math.round(b.strikePct * 100) + '%', 'Strikes') : ''}${b.sparePct != null ? stat(Math.round(b.sparePct * 100) + '%', 'Spares') : ''}</div>
       <p class="small muted"><a href="#/player/${esc(id)}">Full bowling profile →</a></p>
     </section>` : '';
-  return back + `<section class="panel ath-hero">${C.avatar(p, 72)}<div><h1 class="ath-name">${esc(gd?.name || p.name)}</h1>
+  return back + `<section class="panel ath-hero">${C.avatar(p, 72)}<div><div class="nm-row"><h1 class="ath-name">${esc(gd?.name || p.name)}</h1>${C.emblemHTML ? C.emblemHTML(p, true) : ''}</div>${C.titleHTML ? C.titleHTML(p) : ''}
       ${ranked ? `<p class="ath-overall">Overall <b>#${B.overall[id]}</b> of ${B.n}</p><p class="ath-chips"><span>⛳ #${B.gr[id]}</span><span>🎳 #${B.br[id]}</span></p>` : '<p class="muted">Needs golf and bowling to get an overall rank.</p>'}</div></section>
     ${golfPanel}${bowlPanel}`;
 }

@@ -17,6 +17,7 @@ export default {
   readMeter: { img: 'meter', bg: ['#FF7A1A', '#FFD23F'], font: '"Press Start 2P"', small: true },
   rollerCoaster: { img: 'neckbrace', bg: ['#1F4FD6', '#8FD3FF'], font: '"Press Start 2P"', small: true },
   byOnePin: { img: 'whoami', bg: ['#0B0D0C', '#0E6B45'], font: '"Bowlby One SC"', tag: 'WINNER' },
+  golfScore: { full: 'golfscore-bg.jpg', bg: ['#0B4D28', '#06301A'], font: '"Abril Fatface"', cls: 'golf' },
   firstResponder: { full: 'firstresponder.jpg', bg: ['#C8101A', '#8E0008'], font: 'Anton' },
   levelUp: { img: 'ghostsocks', bg: ['#26203A', '#6E6890'], font: 'Rye' },
 };

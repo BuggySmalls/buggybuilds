@@ -43,6 +43,7 @@ Nick ranks every title and emblem. Aim for S/A only. If a piece looks like it be
 _(none yet)_
 
 ## Done
+- 2026-12-21 · Nick's own idea: It's a Good Score in Golf (`golfScore`, any game under 72, Hall of Shame, rare steps). Full-art banner in 3 layers (golfer pinned left, ball pinned right, fairway + underline stretch) so it fits any banner height; cream Abril Fatface, title case (`cls: 'golf'`). Nick + Claude graded it A-. No emblem yet. Scripts: art-src/golfScore/
 - 2026-12-18 · Who Do You Think You Are I Am (`byOnePin`, `emWhoAmI`)
 - 2026-12-19 · #7 First Responder (`firstResponder`, emblem `emAmbulance` "Toe Tag", full-art banner)
 - 2026-12-19 · #9 Cleanup on Aisle 10 (`aisleTen`, emblem `emMopBucket` "Wet Floor")

@@ -1887,6 +1887,6 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 [data-cq-start]{margin-top:10px}
 .ttl.tban.full.golf>span{text-transform:none;letter-spacing:.015em;color:#F4EBD0;line-height:1.02;text-shadow:0 1.5px 0 #04230F,0 0 8px rgba(0,20,8,.85)} .ttl.tban.full.golf.off>span{color:#B8AFCC}
 /* It's a Good Score in Golf (Dec 21 2026): layered art so it fits any banner height: golfer pinned left, ball pinned right, fairway + underline stretch */
-.ttl.tban.full.golf{--gl:url(/img/titles/golfscore-l.png) left 3px center/auto 100% no-repeat padding-box,url(/img/titles/golfscore-r.png) right center/auto 100% no-repeat padding-box,url(/img/titles/golfscore-bg.jpg) center/100% 100% no-repeat padding-box;background:var(--gl),var(--lv,#4A4060) border-box;padding:.2em 2.4em .72em 2.3em;justify-content:center;text-align:center}
+.ttl.tban.full.golf{--gl:url(/img/titles/golfscore-l.png) left 3px center/auto 100% no-repeat padding-box,url(/img/titles/golfscore-r.png) right center/auto 100% no-repeat padding-box,url(/img/titles/golfscore-bg.jpg) center/100% 100% no-repeat padding-box;background:var(--gl),var(--lv,#4A4060) border-box;padding:3px 2.3em .42em 1.5em;justify-content:center;text-align:center}
 .ttl.tban.full.golf.off{background:linear-gradient(rgba(42,35,64,.6),rgba(42,35,64,.6)) padding-box,var(--gl),#4A4060 border-box}
-.who-cell>.ttl.tban.full.golf{padding:2px 2.2em .62em 2.1em}
+.who-cell>.ttl.tban.full.golf{padding:1px 2.1em .38em 1.3em}

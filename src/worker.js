@@ -72,6 +72,7 @@ const HANDS = ['Right', 'Left', 'Two-handed'];
 // Cliques (N8's ask via Nick, Dec 16 2026); same icon list as public/js/cliques.js
 const CLIQUE_ICONS = ['🎳', '🦃', '🔟', '👑', '🔥', '💎', '💀', '🐍', '🥣', '🥛', '🍺', '🤫'];
 const CLIQUES_EACH = 3;
+const FEAT_PREFIX = 'Cereal Athletes feat: ';
 const IDEA_STATUS = ['Got it', 'On the list', 'Working on it', 'Live on the site', 'Not right now'];
 const READ_V = 2; // bump to have tonight's unread photos read again
 // Stored lane draw: {rev, lanes} (older rows are a bare array)
@@ -451,6 +452,20 @@ export class Accounts extends DurableObject {
         this.sql.exec('UPDATE ideas SET status = ?, reply = ? WHERE id = ?', st, rp, row.id);
         if (notify && row.ukey) this.sql.exec('UPDATE ideas SET upd_at = ? WHERE id = ?', now(), row.id);
         return json(this.ideaList());
+      }
+      // Cereal Athletes feat pitches (Nick, Dec 21 2026: "display each pitched idea on site before I review, I can clear them").
+      // Public list of ideas sent from #/soon's "Pitch a feat" box (prefix FEAT_PREFIX), minus ones Nick cleared
+      // (status 'Cleared', via the ✕ on the page) or listed in league.json athletes.hiddenFeats.
+      if (method === 'GET' && path === '/feats') {
+        const L = await this.league(url.origin), hidden = new Set((L.athletes?.hiddenFeats || []).map(Number));
+        const rows = this.sql.exec("SELECT id, name, msg, at, status, reply FROM ideas WHERE msg LIKE ? AND status != 'Cleared' ORDER BY at DESC LIMIT 200", FEAT_PREFIX + '%').toArray();
+        return json(rows.filter(r => !hidden.has(r.id)).map(r => ({ ...r, msg: r.msg.slice(FEAT_PREFIX.length) })));
+      }
+      if (method === 'POST' && /^\/feat\/\d+\/clear$/.test(path)) {
+        const me = await this.me(request), L = await this.league(url.origin);
+        if (!me || me.player_id !== L.league?.commissioner) return fail(403, 'Only the commissioner can clear feats.');
+        this.sql.exec("UPDATE ideas SET status = 'Cleared' WHERE id = ? AND msg LIKE ?", +path.split('/')[2], FEAT_PREFIX + '%');
+        return json({ ok: true });
       }
       // Arcade high score (Nick, Nov 4 2026): one all-time top score + name for the bowling minigame (#/arcade).
       // Anyone can post (no account needed). The frames have to add up to the score. Hide a bad one with

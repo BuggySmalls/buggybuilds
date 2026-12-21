@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { UNLOCKS, GROUPS, unlocks, titleLevel, titleMoments } from '../public/js/unlocks.js';
 import { HOOKS, TITLE_HOOKS, EMBLEM_HOOKS, pickHook, hookLabel } from '../public/js/nudge-hooks.js';
-import { sortAthletes } from '../public/js/athletes.js';
+import { sortAthletes, withPractice } from '../public/js/athletes.js';
 import * as E from '../public/js/engine.js';
 
 let pass = 0, fail = 0;
@@ -20,6 +20,10 @@ const base = () => ({
 { const r = { a: 2, b: 1, c: null, d: 3 }, by = id => r[id];
   eq(sortAthletes(['a', 'b', 'c', 'd'], by, 1), ['b', 'a', 'd', 'c'], 'athletes best first, unranked last');
   eq(sortAthletes(['a', 'b', 'c', 'd'], by, -1), ['d', 'a', 'b', 'c'], 'athletes worst first, unranked still last'); }
+
+// --- practice games count in Cereal Athletes only
+{ const b = { games: 2, pins: 200, avg: 100, hg: { v: 110 }, strikes: 0, strikeOpp: 20, spares: 0, spareOpp: 20 }, o = withPractice(b, [{ date: '2026-11-25', games: [{ score: 190, frames: 'X X X 27 X X S8- 51 7/ XXX' }, { score: 110 }] }]);
+  eq([o.games, o.avg, o.hg.v, o.strikes, b.games], [4, 125, 190, 8, 2], 'practice joins the average without touching league numbers'); }
 
 // --- add-your-photo lines
 eq(new Set([0, 1, 2, 3, 4, 5].map(i => pickHook(i, { avg: 104, teamNight: true }).key)).size, HOOKS.length, 'every photo line gets a turn');

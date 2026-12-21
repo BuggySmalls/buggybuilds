@@ -1799,6 +1799,13 @@
   "athletes": {
     "note": "Cereal Athletes (Nick, Dec 21 2026). Golf pulled from 18Birdies; 9-hole rounds double, two same-day nines on one course add up; status scramble/partial rounds don't count.",
     "hiddenFeats": [],
+    "bowling": {
+      "buggy": { "practice": [
+        {"date": "2026-11-30", "note": "Solo practice", "games": [{"score": 140, "frames": "61 7/ 8- 6/ X 63 7/ 6/ 7- X81"}, {"score": 122, "frames": "17 71 7- 7/ 9- X 8/ 81 9/ 54"}, {"score": 114, "frames": "-7 7/ 9- 35 9- 9/ 81 52 X 72"}, {"score": 99, "frames": "9/ S8- 7- 63 -9 9- 45 51 7- 1/7"}, {"score": 141, "frames": "5/ 6/ 9/ 63 7/ X 36 61 X 71"}, {"score": 93, "frames": "9- -9 26 9- X 9- 6/ 43 3- 6-"}, {"score": 150, "frames": "81 S8/ 63 X X 54 6/ 7/ 8- X6/"}, {"score": 123, "frames": "S72 8- 36 X 9/ 72 8/ S81 45 S8/5"}, {"score": 173, "frames": "6/ X X 9- 7/ 9/ 5/ X X -6"}, {"score": 147, "frames": "X S8- S72 8- 9/ X 72 9/ 7/ X72"}]},
+        {"date": "2026-11-25", "note": "Extra game after league, first with the thumb in", "games": [{"score": 190, "frames": "X X X 27 X X S8- 51 7/ XXX"}]},
+        {"date": "2026-10-31", "note": "Solo practice", "games": [{"score": 111}, {"score": 130}, {"score": 106}, {"score": 124}, {"score": 148}, {"score": 141}, {"score": 123}, {"score": 102}, {"score": 102}]}
+      ] }
+    },
     "golf": {
       "poopbird": { "name": "Ryan Lombardi", "hcp": 17.7, "hcpAt": "2026-12-21", "rounds": [
         {"date": "2026-10-25", "course": "Foster CC", "holes": 18, "gross": 70, "status": "scramble", "note": "-1, identical to Nate's -1 in same group; avg 93 (confirmed by Nick)"},

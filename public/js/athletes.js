@@ -99,11 +99,26 @@ export function golfStats(g) {
     scrambles: (g?.rounds || []).filter(r => r.status === 'scramble').length, partial: (g?.rounds || []).filter(r => r.status === 'partial').length,
   };
 }
+// Games bowled outside league night (Nick, Dec 21 2026: "those can all be included in Cereal Athletes since that wasn't league").
+// league.json athletes.bowling[pid].practice [{date, note, games: [{score, frames?}]}]. Cereal Athletes counts league + practice together;
+// league standings, points, badges, titles and records never see them. High series stays league only.
+export function withPractice(b, sessions) {
+  const games = (sessions || []).flatMap(s => s.games.map(g => ({ ...g, date: s.date }))); if (!b || !games.length) return b;
+  const o = { ...b, league: { games: b.games, avg: b.avg }, practice: { games: games.length, avg: Math.trunc(games.reduce((t, g) => t + g.score, 0) / games.length) } };
+  for (const g of games) {
+    o.games++; o.pins += g.score; if (!o.hg || g.score > o.hg.v) o.hg = { v: g.score, date: g.date };
+    const f = g.frames && E.frameStats(E.parseFrames(g.frames)); if (f) for (const k of ['strikes', 'strikeOpp', 'spares', 'spareOpp']) o[k] += f[k];
+  }
+  o.avgExact = o.pins / o.games; o.avg = Math.trunc(o.avgExact);
+  o.strikePct = o.strikeOpp ? o.strikes / o.strikeOpp : null; o.sparePct = o.spareOpp ? o.spares / o.spareOpp : null;
+  return o;
+}
 const rankBy = (list, val, asc) => { const s = [...list].sort((a, b) => asc ? val(a) - val(b) : val(b) - val(a)); const out = {}; s.forEach((x, i) => { out[x] = i && val(x) === val(s[i - 1]) ? out[s[i - 1]] : i + 1; }); return out; };
 function board() {
   const { S } = C;
   if (S.cache?.athletes) return S.cache.athletes;
-  const golf = S.data.athletes?.golf || {}, bowl = E.aggregate(S.data, S.nights); // all-time league average (Nick, Dec 21 2026)
+  const golf = S.data.athletes?.golf || {}, bowl = E.aggregate(S.data, S.nights), extra = S.data.athletes?.bowling || {}; // all-time (Nick, Dec 21 2026), plus practice games
+  for (const id of Object.keys(extra)) bowl[id] = withPractice(bowl[id], extra[id].practice);
   const g = Object.fromEntries(Object.keys(golf).map(id => [id, golfStats(golf[id])]));
   const field = Object.keys(golf).filter(id => g[id].n && bowl[id]?.games);
   const gr = rankBy(field, id => g[id].avg, true), br = rankBy(field, id => bowl[id].avgExact, false);
@@ -138,7 +153,7 @@ function rankBoard() {
   return `<section class="panel ath-board" id="athBoard"><h2 class="ath-h">Standings</h2>
     <p class="feat-sub" role="status">Sorted by ${col.name.toLowerCase()}, ${sort.dir > 0 ? 'best' : 'worst'} first. Tap a heading to sort, tap again to flip it.</p>
     <div class="ath-scroll"><table class="ath-tbl"><thead><tr><th scope="col">Athlete</th>${COLS.map(th).join('')}</tr></thead><tbody>${ids.map(row).join('')}</tbody></table></div>
-    <p class="small muted">Big number = rank. Golf is average 18-hole score this year, bowling is all-time league average, overall adds the ranks. Everyone with both sports so far.</p>
+    <p class="small muted">Big number = rank. Golf is average 18-hole score this year, bowling is all-time average (league plus practice games), overall adds the ranks. Everyone with both sports so far.</p>
   </section>`;
 }
 function scoringHTML(sc) {
@@ -149,6 +164,11 @@ function scoringHTML(sc) {
     <div class="ath-stats">${sc.holeInOne ? st(sc.holeInOne, 'Hole in one') : ''}${st(sc.eagle, 'Eagles+')}${st(sc.birdie, 'Birdies')}${st(sc.par, 'Pars')}${st(sc.bogey, 'Bogeys')}${st(sc.double, 'Doubles')}${st(sc.triple, 'Triples+')}</div>
     <div class="ath-stats">${st(avg(sc.byPar[3]), 'Par 3 avg')}${st(avg(sc.byPar[4]), 'Par 4 avg')}${st(avg(sc.byPar[5]), 'Par 5 avg')}${sc.puttHoles ? st(sc.threePutts, '3-putts') : ''}${sc.penHoles ? st(sc.pens, 'Penalties') : ''}</div>
     <p class="small muted">From ${sc.holes} holes in ${sc.rounds} round${sc.rounds === 1 ? '' : 's'} with hole-by-hole scores${sc.puttHoles && sc.puttHoles < sc.holes ? ` (putts tracked on ${sc.puttHoles})` : ''}.</p>`;
+}
+function practiceHTML(b, sessions) {
+  const { esc } = C, n = b.practice.games;
+  return `<p class="small muted">League: ${b.league.avg} over ${b.league.games} games. Practice: ${b.practice.avg} over ${n}. Practice only counts here, never in the league. High series is league only.</p>
+    <details class="ath-log"><summary>Practice games (${n})</summary>${[...sessions].sort((x, y) => y.date.localeCompare(x.date)).map(s => `<h3 class="ath-sub">${fmtD(s.date)} · ${esc(s.note || 'Practice')}</h3>${s.games.map((g, i) => `<div class="ath-rd"><span>${s.games.length > 1 ? 'Game ' + (i + 1) : 'Game'}</span><span class="grow ath-fr">${g.frames ? esc(g.frames.replace(/S/g, '')) : ''}</span><b>${g.score}</b></div>`).join('')}`).join('')}</details>`;
 }
 function athletePage(id) {
   const { esc, S } = C, B = board();
@@ -165,6 +185,7 @@ function athletePage(id) {
     </section>` : '';
   const bowlPanel = b?.games ? `<section class="panel ath-sport"><h2 class="ath-h">🎳 Bowling ${ranked ? rk(B.br[id], B.n) : ''}</h2>
       <div class="ath-stats">${stat(b.avg, 'Average (all-time)')}${stat(b.hg?.v ?? '–', 'High game')}${stat(b.hs?.v ?? '–', 'High series')}${stat(b.games, 'Games')}${b.strikePct != null ? stat(Math.round(b.strikePct * 100) + '%', 'Strikes') : ''}${b.sparePct != null ? stat(Math.round(b.sparePct * 100) + '%', 'Spares') : ''}</div>
+      ${b.practice ? practiceHTML(b, S.data.athletes.bowling[id].practice) : ''}
       <p class="small muted"><a href="#/player/${esc(id)}">Full bowling profile →</a></p>
     </section>` : '';
   return back + `<section class="panel ath-hero">${C.avatar(p, 72)}<div><div class="nm-row"><h1 class="ath-name">${esc(gd?.name || p.name)}</h1>${C.emblemHTML ? C.emblemHTML(p, true) : ''}</div>${C.titleHTML ? C.titleHTML(p) : ''}

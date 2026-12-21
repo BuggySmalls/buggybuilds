@@ -1915,7 +1915,7 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .ath-chips{display:flex;gap:8px;margin:0} .ath-chips span{padding:4px 10px;border:2px solid #4A4060;border-radius:999px;font:600 13px var(--body)} .ath-back{font:600 14px var(--body)}
 .ath-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0} .ath-st{padding:8px;border-radius:10px;background:#1B1530;text-align:center} .ath-st b{display:block;font:400 22px var(--display)} .ath-st span{font:500 11px var(--body);opacity:.75}
 .ath-sub{margin:14px 0 2px;font:400 14px var(--display);letter-spacing:.04em;color:var(--lime)} .ath-hero .ttl{margin-top:4px}
-.ath-log summary{cursor:pointer;font:600 14px var(--body);margin:6px 0} .ath-rd{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #2E2645;font:500 13px var(--body)} .ath-rd .grow{flex:1} .ath-rd.out{opacity:.55} .ath-rd .tag{font-size:11px;padding:1px 6px;border-radius:6px;background:#3A2F55}
+.ath-fr{color:var(--muted);letter-spacing:.02em} .ath-log summary{cursor:pointer;font:600 14px var(--body);margin:6px 0} .ath-rd{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #2E2645;font:500 13px var(--body)} .ath-rd .grow{flex:1} .ath-rd.out{opacity:.55} .ath-rd .tag{font-size:11px;padding:1px 6px;border-radius:6px;background:#3A2F55}
 .soon-sports span{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:2px solid #4A4060;border-radius:999px;background:#1B1530;font:600 13px var(--body)} .soon-sports b{font-weight:400}
 
 /* Holy One (Nick, Dec 21 2026): heavenly white/gold on the clouds behind the gates */

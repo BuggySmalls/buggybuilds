@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { UNLOCKS, GROUPS, unlocks, titleLevel, titleMoments } from '../public/js/unlocks.js';
-import { HOOKS, pickHook, hookLabel } from '../public/js/nudge-hooks.js';
+import { HOOKS, TITLE_HOOKS, EMBLEM_HOOKS, pickHook, hookLabel } from '../public/js/nudge-hooks.js';
 import { sortAthletes } from '../public/js/athletes.js';
 import * as E from '../public/js/engine.js';
 
@@ -25,6 +25,8 @@ const base = () => ({
 eq(new Set([0, 1, 2, 3, 4, 5].map(i => pickHook(i, { avg: 104, teamNight: true }).key)).size, HOOKS.length, 'every photo line gets a turn');
 ok([0, 1, 2, 3, 4, 5].every(i => !['average', 'draw'].includes(pickHook(i, {}).key)), 'photo lines that don’t apply are skipped');
 eq([hookLabel('cops'), hookLabel('constructor'), hookLabel(null)], ['hiding from the cops', '', ''], 'photo line labels');
+
+ok([...TITLE_HOOKS, ...EMBLEM_HOOKS].every(h => h.text({ n: 1 }) && !/1 (titles|emblems)/.test(h.text({ n: 1 }))), 'title and emblem lines read right with one unlocked');
 
 // --- frames
 eq(E.parseFrames('X X X X X X X X X XXX').score, 300, 'perfect game');

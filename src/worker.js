@@ -1029,6 +1029,9 @@ export class Accounts extends DurableObject {
         const body = await request.json(), set = {};
         for (const k of ['emblem', 'titleBadge']) if (typeof body?.[k] === 'string') set[k] = body[k];
         this.sql.exec('UPDATE accounts SET profile = ? WHERE ukey = ?', JSON.stringify(cleanProfile({ ...JSON.parse(me.profile), ...set })), me.ukey);
+        // Which home page card line got them to put on a title or emblem (Nick, Dec 21 2026)
+        const hook = hookLabel(body?.hook), slot = Object.keys(set)[0];
+        if (hook && slot && set[slot] !== 'none') this.ctx.waitUntil(this.league(url.origin).then(L => this.push(L, `${JSON.parse(me.profile).name || me.username} put on ${slot === 'emblem' ? 'an emblem' : 'a title'}`, `The line that worked: ${hook}.`, 'label')).catch(() => { }));
         return json(this.publicMe(this.account(me.ukey)));
       }
       if (method === 'POST' && path === '/photo') {

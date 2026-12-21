@@ -1939,4 +1939,6 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .nudge h2{margin:0;font:400 clamp(20px,6vw,28px)/1.1 var(--display);text-transform:uppercase;color:#fff;text-shadow:3px 3px 0 #111;overflow-wrap:anywhere}
 .nudge p{margin:6px 0 0;font:700 16px/1.35 var(--body);color:#111}
 .nudge-go{display:flex;flex-wrap:wrap;gap:10px} .nudge-go .btn{flex:1 1 150px;justify-content:center;min-height:46px;text-align:center}
+/* .nudge-wear: their best titles or emblems, tap to wear */
+.nudge-wear{display:flex;flex-wrap:wrap;gap:10px} .nudge-wear button{display:flex;align-items:center;justify-content:center;max-width:100%;min-height:52px;min-width:72px;padding:6px 10px;border:3px solid #111;border-radius:12px;background:#1B1530;color:#fff;box-shadow:var(--pop);cursor:pointer} .nudge-wear button:has(.ttl){flex:1 1 100%} .nudge-wear .ttl{margin:0;max-width:100%;font-size:14px} .nudge-wear button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .nudge .nudge-msg{margin:0;font-size:14px}

@@ -43,6 +43,23 @@ export function plate({ key, level, text }) {
 // Edit profile: pick what to wear (Nick, Dec 17 2026: pickers moved here from the Titles page). Saves on tap, without touching the rest of the form.
 const opts = () => { const { S } = C, id = S.me.playerId, e = S.achievements[id] || {};
   return [...EMBLEMS, ...BADGES.filter(b => e[b.key]), ...UNLOCKS].map(k => [k.key, flair(id, k.key)]).filter(x => x[1]).sort((a, b) => b[1].level - a[1].level); };
+// What a bowler could wear but isn't (home page card, nudge.js): title first, then emblem. null = nothing missing.
+// "none" picked on purpose isn't missing. Suggestions: no Hall of Shame unless that's all they have, Nick's tier list, illustrated titles first, then highest level.
+// Nick's tier list (Dec 19 2026): S and A go first, F goes last
+const TIER = { turkeyDinner: 3, byOnePin: 3, emWhoAmI: 3, mercyRule: 2, firstResponder: 2, emTurkey: 2, emParachute: 2, emCow: 2, readMeter: -1, emMeter: -1, emBanana: -1, rollerCoaster: -1, underdog: -1 };
+export function wearGap(p) {
+  const prof = C.S.me.profile || {}, list = opts(), shame = k => (badge(k)?.tone || badge(emblem(k)?.feat)?.tone) === 'shame' || (unlock(k) || unlock(emblem(k)?.feat))?.g === 'shame';
+  const top = (l, art) => [...l].sort((a, b) => shame(a[0]) - shame(b[0]) || (TIER[b[0]] || 0) - (TIER[a[0]] || 0) || art(b) - art(a) || b[1].level - a[1].level).slice(0, 3);
+  if (prof.titleBadge !== 'none' && !titleOf(p)) {
+    const l = list.filter(x => !x[1].img && !x[1].txt);
+    if (l.length) return { slot: 'titleBadge', n: l.length, best: top(l, x => BANNERS[x[0]] ? 2 : x[1].icon ? 0 : 1).map(([key, f]) => ({ key, text: f.text, html: plate(f) })) };
+  }
+  if (prof.emblem !== 'none' && !emblemOf(p)) {
+    const l = list.filter(x => x[1].img || x[1].txt || x[1].icon);
+    if (l.length) return { slot: 'emblem', n: l.length, best: top(l, x => x[1].img ? 1 : 0).map(([key, f]) => ({ key, text: f.text, html: hex(f, true) })) };
+  }
+  return null;
+}
 export function wearHTML() {
   const { S, esc, avatar, P } = C, p = P(S.me.playerId), list = opts(), em = emblemOf(p), ti = titleOf(p);
   const cur = S.me.profile || {}, on = (slot, k) => slot === 'emblem' ? (em && k === (cur.emblem || cur.showcase?.[0])) : (ti && k === cur.titleBadge);
@@ -136,9 +153,10 @@ export function installTitles(ctx) {
     const b = e.target.closest('[data-wear]'); if (!b || !C.S.me) return;
     const [slot, key] = b.dataset.wear.split(':'), box = b.closest('#wearBox'); b.disabled = true;
     try {
-      const r = await api('/wear', { method: 'POST', body: { [slot]: key } }), p = C.S.players[r.user.playerId];
+      const r = await api('/wear', { method: 'POST', body: { [slot]: key, ...(b.dataset.hook && { hook: b.dataset.hook }) } }), p = C.S.players[r.user.playerId];
       C.S.me = r.user; if (p) p[slot] = r.user.profile[slot];
       if (box) { const at = [...box.querySelectorAll('.wear-row')].map(x => x.scrollLeft); box.innerHTML = wearHTML(); box.querySelectorAll('.wear-row').forEach((x, i) => x.scrollLeft = at[i]); box.querySelector(`[data-wear="${slot}:${key}"]`)?.focus({ preventScroll: true }); document.getElementById('wearMsg').textContent = 'Saved.'; }
+      else { const y = scrollY; C.route(); scrollTo(0, y); } // picked from the home page card
     } catch (err) { b.disabled = false; alert(err.message); }
   });
 }

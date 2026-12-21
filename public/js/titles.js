@@ -79,35 +79,24 @@ function emblemItems(pid) {
       art: on => `<span class="emb big ${on ? lvCls(b, got) : b.tone === 'shame' ? 'shame lv1' : 'lv1'}"><i>${C.esc(b.icon || '')}</i></span>` }; });
   return [...pics, ...bs];
 }
-const EMB_GROUPS = () => [...BADGE_GROUPS.map(([t]) => t), ...GROUPS.filter(([g]) => g !== 'shame').map(([, t]) => t), 'More'];
 export function collectionHTML(pid) {
-  const { S, esc } = C, mine = pid && pid === S.me?.playerId, tab = S.armTab === 'emblems' ? 'emblems' : 'titles', show = pid ? (S.armShow || 'got') : 'all';
-  const un = (pid && S.unlocks[pid]) || {};
-  const tItems = UNLOCKS.map(u => { const lv = tl(u, pid); return { u, lv, level: lv.level, grp: u.g }; });
+  const { S, esc } = C, mine = pid && pid === S.me?.playerId, tab = S.armTab === 'emblems' ? 'emblems' : 'titles';
+  const tItems = UNLOCKS.map(u => { const lv = tl(u, pid); return { u, lv, level: lv.level }; });
   const eItems = emblemItems(pid);
   const tGot = tItems.filter(x => x.level).length, eGot = eItems.filter(x => x.level).length;
-  const groups = tab === 'titles' ? GROUPS.map(([g, t]) => [g, t]) : EMB_GROUPS().map(t => [t, t]);
-  const items = tab === 'titles' ? tItems : eItems.map(x => ({ ...x, grp: x.bucket }));
-  const grp = groups.some(([g]) => g === S.armGrp) ? S.armGrp : 'all';
-  const keep = x => (show === 'all' || (show === 'got' ? x.level : !x.level)) && (grp === 'all' || x.grp === grp);
-  const sort = list => [...list].sort((a, b) => b.level - a.level || (b.lv.n / (b.lv.next?.at || 1)) - (a.lv.n / (a.lv.next?.at || 1)));
-  const count = g => { const l = items.filter(x => x.grp === g); return pid ? `${l.filter(x => x.level).length}/${l.length}` : l.length; };
-  const chip = (attr, label, on, n = '') => `<button type="button" data-arm="${attr}" aria-pressed="${on}">${esc(label)}${n !== '' ? ` <b>${n}</b>` : ''}</button>`;
+  // No groups (Nick, Dec 21 2026): one page of titles, one page of emblems. Unlocked in color first, then locked.
+  const sort = list => [...list].sort((a, b) => (!!b.level - !!a.level) || b.level - a.level || b.lv.n - a.lv.n);
   const tCard = ({ u, lv, level }) => `<button type="button" class="tc2${pid && !level ? ' locked' : ''}" data-unlock="${esc(pid || '')}:${u.key}">
       <span class="tc2-ban">${plate({ key: u.key, level: pid ? level : 1, text: u.name })}${pid && !level ? LOCK : ''}</span>
       <span class="tc2-row"><span class="tc2-desc">${esc(u.desc)}</span>${pid && level && !u.once ? pips(level) : ''}</span>
       ${pid && level && !u.once ? `<span class="tc2-prog">${bar(lv, true)}</span>` : ''}</button>`;
   const eCard = x => `<button type="button" class="ec2${pid && !x.level ? ' locked' : ''}" ${x.attr}><span class="ec2-art">${x.art(pid ? !!x.level : true)}${pid && !x.level ? LOCK : ''}</span>
-      <b>${esc(x.name)}</b>${pid ? (x.level ? pips(x.level) + (x.lv.n > 1 ? `<em>×${x.lv.n.toLocaleString()}</em>` : '') : `<small>${x.lv.n ? `${x.lv.n} / ${x.lv.next.at}` : 'Locked'}</small>`) : ''}</button>`;
-  const draw = tab === 'titles' ? tCard : eCard, wrap = tab === 'titles' ? 'tc2-list' : 'ec2-grid';
-  const body = (grp === 'all' ? groups : groups.filter(([g]) => g === grp)).map(([g, t]) => { const l = sort(items.filter(x => x.grp === g && keep(x))); if (!l.length) return '';
-    return `<div class="arm-sec">${grp === 'all' ? `<h3>${esc(t)} <span>${count(g)}</span></h3>` : ''}<div class="${wrap}">${l.map(draw).join('')}</div></div>`; }).join('');
+      <b>${esc(x.name)}</b>${pid && x.level ? pips(x.level) + (x.lv.n > 1 ? `<em>×${x.lv.n.toLocaleString()}</em>` : '') : ''}</button>`;
+  const body = tab === 'titles' ? `<div class="tc2-list">${sort(tItems).map(tCard).join('')}</div>` : `<div class="ec2-grid">${sort(eItems).map(eCard).join('')}</div>`;
   const me = mine ? (() => { const p = C.P(pid); return `<div class="arm-me"><span class="who-cell">${C.avatar(p, 40)}<span style="min-width:0"><span class="nm-row"><span class="nm">${esc(p.name)}</span>${emblemHTML(p)}</span>${titleHTML(p) || '<span class="small muted">No title on</span>'}</span></span><a class="btn primary" href="#/me">Change</a></div>`; })() : '';
   return `<div class="arm">${me}
     <div class="arm-seg" role="tablist">${[['titles', 'Titles', tGot, UNLOCKS.length], ['emblems', 'Emblems', eGot, eItems.length]].map(([k, t, n, of]) => `<button type="button" role="tab" data-arm="tab:${k}" aria-selected="${tab === k}"><span>${t}</span>${pid ? `<b>${n}<i>/${of}</i></b><span class="seg-bar"><span style="width:${Math.round(n / of * 100)}%"></span></span>` : `<b>${of}</b>`}</button>`).join('')}</div>
-    ${pid ? `<div class="arm-show">${[['all', 'All'], ['got', 'Unlocked'], ['locked', 'Locked']].map(([k, t]) => chip('show:' + k, t, show === k)).join('')}</div>` : ''}
-    <div class="arm-grp">${chip('grp:all', 'All', grp === 'all')}${groups.filter(([g]) => items.some(x => x.grp === g)).map(([g, t]) => chip('grp:' + g, t, grp === g, count(g))).join('')}</div>
-    ${body || `<p class="muted arm-none">${show === 'got' ? 'Nothing unlocked here yet. Tap Locked to see what’s left.' : 'All unlocked here. Nice.'}</p>`}</div>`;
+    ${body}</div>`;
 }
 // How to get one title, when this bowler got it, and who else has it
 function openUnlock(pid, key) {
@@ -117,11 +106,11 @@ function openUnlock(pid, key) {
   if (!d) { d = document.createElement('dialog'); d.id = 'unlockDlg'; d.className = 'badge-dlg'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x],a,.plink')) d.close(); }); }
   const l = titleLevel(u, got), num = v => v.toLocaleString(), best = have.map(p => ({ p, l: titleLevel(u, S.unlocks[p.id][key]) })).sort((a, b) => b.l.level - a.l.level || b.l.n - a.l.n);
   d.innerHTML = `<div class="bd-card"><button type="button" class="bd-close" data-x aria-label="Close">×</button>
-    <div class="tt-top">${plate({ key, level: pid ? l.level : 1, text: u.name })}<p>${esc(u.desc)}</p></div>
+    <div class="tt-top">${plate({ key, level: pid ? l.level : 1, text: u.name })}<p><b class="tt-how">${got ? (mine ? 'How you unlocked it' : 'How it was unlocked') : 'How to unlock'}</b>${esc(u.desc)}</p></div>
     <p class="bd-tier">${u.once ? 'Once only' : u.unit || u.key === 'basementDweller' ? 'Running total' : u.steps[0] > 1 ? 'Common' : u.steps[4] === 10 ? 'Rare' : 'Regular'}</p>
     ${u.once ? '' : `<div class="lv-row">${u.steps.map((s, i) => `<span class="lv-chip lv${i + 1}${l.level > i ? '' : ' off'}">${LEVELS[i]} <b>${num(s)}</b></span>`).join('')}</div>`}
-    ${pid ? `<p class="bd-sub">${mine ? 'You' : esc(P(pid).name)} · ${got ? (u.unit ? `${num(got.n)} ${u.unit}` : u.once ? 'unlocked' : `${got.n} time${got.n === 1 ? '' : 's'}`) : 'not unlocked yet'}${got?.date ? ` · first ${fmtDate(got.date, { month: 'short', day: 'numeric' })}` : ''}${got?.detail ? ` · ${esc(got.detail)}` : ''}</p>` : ''}
-    <p class="small">${best.length ? `${best.length} bowler${best.length === 1 ? ' has' : 's have'} it: ${best.map(x => pl(x.p.id) + (u.once || u.unit || x.l.n < 2 ? '' : ` ×${x.l.n}`)).join(', ')}` : 'Nobody has it yet'}</p>
+    ${pid ? `<p class="bd-sub">${mine ? 'You' : esc(P(pid).name)} · ${got ? (u.unit ? `${num(got.n)} ${u.unit}` : u.once ? 'unlocked' : `got it ${got.n} time${got.n === 1 ? '' : 's'}`) : 'not unlocked yet'}${got?.date ? ` · first ${fmtDate(got.date, { month: 'short', day: 'numeric' })}` : ''}${got?.detail ? ` · ${esc(got.detail)}` : ''}</p>` : ''}
+    <p class="tt-who-h">Who has it</p><p class="small">${best.length ? best.map(x => pl(x.p.id) + (u.once ? '' : ` ×${x.l.n.toLocaleString()}`)).join(', ') : 'Nobody has it yet'}</p>
     ${mine && got ? '<a class="btn primary" href="#/me">Wear it</a>' : ''}</div>`;
   if (!d.open) d.showModal();
 }
@@ -140,7 +129,7 @@ export function installTitles(ctx) {
   document.addEventListener('click', seeHow, true); document.addEventListener('keydown', seeHow, true);
   document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) location.hash = g.dataset.go; const u = e.target.closest('[data-unlock]'); if (u) openUnlock(...u.dataset.unlock.split(':'));
     const ar = e.target.closest('[data-arm]'); if (ar) { const [k, v] = ar.dataset.arm.split(':'); const S = C.S;
-      if (k === 'tab') { if (S.armTab !== v) S.armGrp = 'all'; S.armTab = v; } else if (k === 'show') S.armShow = v; else S.armGrp = v;
+      if (k === 'tab') S.armTab = v;
       const arm = ar.closest('.arm'), top = arm?.getBoundingClientRect().top, y = scrollY; C.route();
       const a2 = document.querySelector('.arm'); scrollTo(0, a2 && top < 0 ? y + a2.getBoundingClientRect().top - top : y); } });
   document.addEventListener('click', async e => {

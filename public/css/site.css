@@ -1882,3 +1882,4 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .ec2 b{font:600 12px/1.2 var(--body);text-wrap:balance} .ec2 em{font:400 14px/1 var(--pixel);font-style:normal;color:var(--lime)} .ec2 small{font:600 11px var(--body);color:#8A82A0}
 .ec2.locked{background:#151126;border-style:dashed} .ec2.locked .emb{filter:grayscale(1) brightness(.6);opacity:.7} .ec2.locked b{color:#A79DC0}
 @media (max-width:420px){.ec2-grid{grid-template-columns:repeat(3,minmax(0,1fr))} .tc2-list{grid-template-columns:minmax(0,1fr)}}
+.tt-how{display:block;margin-bottom:2px;font:400 11px var(--display);text-transform:uppercase;letter-spacing:.04em;color:var(--lime)} .tt-who-h{margin:14px 0 2px;font:400 11px var(--display);text-transform:uppercase;letter-spacing:.04em;color:var(--lime)}

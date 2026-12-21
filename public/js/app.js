@@ -820,7 +820,7 @@ function miniBadges(id, max = 7, clickable = false) {
 /* ---------------- Badge detail popup ---------------- */
 function badgeWhen(d) { return !d ? '' : E.isPeriodKey(d) ? E.monthName(d) : fmtDate(d, { weekday: 'short', month: 'short', day: 'numeric' }); }
 function openBadge(pid, key) {
-  const b = E.BADGES.find(x => x.key === key), p = S.players[pid]; if (!b || !p) return;
+  const b = E.BADGES.find(x => x.key === key), p = S.players[pid]; if (!b) return;
   const got = (S.achievements[pid] || {})[key];
   const cls = lvCls(b, got), L = lv(b, got);
   const log = [...(got?.log || [])].sort((x, y) => (y.date || '').localeCompare(x.date || '') || (y.game || 0) - (x.game || 0));
@@ -845,10 +845,10 @@ function openBadge(pid, key) {
       const who = pool.filter(x => (S.achievements[x.id] || {})[key]).map(x => ({ p: x, n: lv(b, S.achievements[x.id][key]).n || 1 })).sort((a, c) => c.n - a.n || a.p.name.localeCompare(c.p.name));
       const head = `<div class="bd-pct"><b>${pct}%</b> of bowlers have this badge <span class="faint">(${have} of ${pool.length})</span>${have ? '<span class="bd-who-hint">See who ›</span>' : ''}</div><div class="bd-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
       if (!have) return `<div class="bd-rarity">${head}</div>`;
-      return `<details class="bd-rarity bd-who"><summary>${head}</summary><div class="bd-who-list">${who.map(w => `<button type="button" class="bd-who-row${w.p.id === pid ? ' me' : ''}" data-badge="${esc(w.p.id)}:${esc(key)}">${avatar(w.p, 26)}<span class="bd-who-name">${esc(w.p.name)}</span><span class="bd-x">×${w.n}</span></button>`).join('')}</div></details>`; })()}
+      return `<details class="bd-rarity bd-who" open><summary>${head}</summary><div class="bd-who-list">${who.map(w => `<button type="button" class="bd-who-row${w.p.id === pid ? ' me' : ''}" data-badge="${esc(w.p.id)}:${esc(key)}">${avatar(w.p, 26)}<span class="bd-who-name">${esc(w.p.name)}</span><span class="bd-x">×${w.n}</span></button>`).join('')}</div></details>`; })()}
     ${badgeCliques(key)}
-    <div class="bd-sub">${pl(p.id)} · ${got ? `${b.unit ? `${L.n} ${b.unit} in ${got.count} game${got.count === 1 ? '' : 's'}` : `earned ${got.count} time${got.count === 1 ? '' : 's'}`}` : 'not earned yet'}</div>
-    ${rows ? `<div class="bd-list">${rows}</div>` : `<p class="small muted">${b.manual ? 'Handed out by Nick.' : 'Nothing yet — keep bowling.'}</p>`}
+    ${p ? `<div class="bd-sub">${pl(p.id)} · ${got ? `${b.unit ? `${L.n} ${b.unit} in ${got.count} game${got.count === 1 ? '' : 's'}` : `earned ${got.count} time${got.count === 1 ? '' : 's'}`}` : 'not earned yet'}</div>
+    ${rows ? `<div class="bd-list">${rows}</div>` : `<p class="small muted">${b.manual ? 'Handed out by Nick.' : 'Nothing yet — keep bowling.'}</p>`}` : ''}
   </div>`;
   if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
 }

@@ -87,7 +87,7 @@ const rankBy = (list, val, asc) => { const s = [...list].sort((a, b) => asc ? va
 function board() {
   const { S } = C;
   if (S.cache?.athletes) return S.cache.athletes;
-  const golf = S.data.athletes?.golf || {}, bowl = E.aggregate(S.data, S.seasonNights || S.nights); // this season, like the standings (Nick, Dec 21 2026)
+  const golf = S.data.athletes?.golf || {}, bowl = E.aggregate(S.data, S.nights); // all-time league average (Nick, Dec 21 2026)
   const g = Object.fromEntries(Object.keys(golf).map(id => [id, golfStats(golf[id])]));
   const field = Object.keys(golf).filter(id => g[id].n && bowl[id]?.games);
   const gr = rankBy(field, id => g[id].avg, true), br = rankBy(field, id => bowl[id].avgExact, false);
@@ -104,7 +104,7 @@ function rankBoard() {
   const { esc } = C, B = board();
   if (!B.n) return '';
   return `<section class="panel ath-board"><h2 class="ath-h">Early rankings</h2>
-    <p class="feat-sub">Everyone with golf and bowling so far. Golf = average 18-hole score this year, bowling = this season’s league average. Overall adds the two ranks.</p>
+    <p class="feat-sub">Everyone with golf and bowling so far. Golf = average 18-hole score this year, bowling = all-time league average. Overall adds the two ranks.</p>
     <div class="ath-rows">${B.field.map(id => `<a class="ath-row" href="#/athlete/${esc(id)}">
       <b class="ath-ov">${B.overall[id]}</b><span class="ath-who who-cell">${C.avatar(C.P(id), 34)}<span style="min-width:0"><span class="nm">${esc(B.golf[id]?.name || C.P(id).name)}</span>${B.golf[id]?.name && B.golf[id].name !== C.P(id).name ? `<span class="nick">${esc(C.P(id).name)}</span>` : ''}</span></span>
       <span class="ath-sp"><span title="Golf">⛳ #${B.gr[id]}</span><span title="Bowling">🎳 #${B.br[id]}</span></span></a>`).join('')}</div>
@@ -124,7 +124,7 @@ function athletePage(id) {
       <p class="small muted">Coming: par 3/4/5 averages, 3-putts and penalties from each scorecard.</p>
     </section>` : '';
   const bowlPanel = b?.games ? `<section class="panel ath-sport"><h2 class="ath-h">🎳 Bowling ${ranked ? rk(B.br[id], B.n) : ''}</h2>
-      <div class="ath-stats">${stat(b.avg, 'Season avg')}${stat(b.hg?.v ?? '–', 'High game')}${stat(b.hs?.v ?? '–', 'High series')}${stat(b.games, 'Games')}${b.strikePct != null ? stat(Math.round(b.strikePct * 100) + '%', 'Strikes') : ''}${b.sparePct != null ? stat(Math.round(b.sparePct * 100) + '%', 'Spares') : ''}</div>
+      <div class="ath-stats">${stat(b.avg, 'Average (all-time)')}${stat(b.hg?.v ?? '–', 'High game')}${stat(b.hs?.v ?? '–', 'High series')}${stat(b.games, 'Games')}${b.strikePct != null ? stat(Math.round(b.strikePct * 100) + '%', 'Strikes') : ''}${b.sparePct != null ? stat(Math.round(b.sparePct * 100) + '%', 'Spares') : ''}</div>
       <p class="small muted"><a href="#/player/${esc(id)}">Full bowling profile →</a></p>
     </section>` : '';
   return back + `<section class="panel ath-hero">${C.avatar(p, 72)}<div><h1 class="ath-name">${esc(gd?.name || p.name)}</h1>

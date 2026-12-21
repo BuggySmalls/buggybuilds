@@ -2,7 +2,7 @@
 
 The daily art run (a scheduled task) works top to bottom: **at least 2 new titles and 2 new emblems every day**, built, checked and live on cerealbowlers.org. Nick greenlights every idea before it goes on this list (Dec 19 2026 list of 50); never build something that isn't here.
 
-When an item ships, move it to **Done** with the date and keys. If fewer than 4 items are left in **Up next**, the run also sends Nick ~10 fresh ideas (same format, numbered from 51 on) to greenlight. He tells Claude in any chat which ones he wants, and they get added here.
+When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #51), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
 
 ## Artist notes (Nick, Dec 19 2026 — follow every one)
 - Title jokes in the voice of Norm Macdonald, Shane Gillis, Dave Chappelle or Mitch Hedberg: dry, edgy, a little sideways. Names below are approved; don't rename.
@@ -38,6 +38,9 @@ Nick ranks every title and emblem. Aim for S/A only. If a piece looks like it be
 11. **#45 Fashionably Felonious** — use "Shit, I'm Late" 3 times. Emblem: a melting clock with a pin, surrealist. (Late check-ins live on the account server; if the site can't see them in results, use the closest computable trigger and tell Nick.)
 12. **#46 Nowhere Else to Be** — perfect attendance for a season. Emblem: an empty calendar, Swiss modernist poster.
 13. **#49 Foreign Exchange Student** — a Charlotte bowler on top of the mixed (Both leagues) standings. Emblem: a passport stamp in rubber-stamp ink.
+
+## Pitched (waiting on Nick)
+_(none yet)_
 
 ## Done
 - 2026-12-18 · Who Do You Think You Are I Am (`byOnePin`, `emWhoAmI`)

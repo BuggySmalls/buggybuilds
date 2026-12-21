@@ -17,6 +17,7 @@ import { unlocks, UNLOCKS } from './unlocks.js';
 import { installTitles, lvCls, emblemHTML, titleHTML, collectionHTML } from './titles.js';
 import { installLeagues } from './leagues.js';
 import { installArcade, arcadeButton } from './arcade.js';
+import { installAthletes } from './athletes.js';
 import { installSheets, homeSheets, sheetThumbs, liveNow, liveDate, liveCalc, liveDone } from './sheets.js';
 
 /* ================================================================== *
@@ -1462,6 +1463,7 @@ installAttend({ S, E, esc, avatar, who, pl, linkNames, fmtDate, fmtTime, P, rout
 installPoll({ S, pages, esc, empty, linkNames, route });
 installIdeas({ S, esc, pages, empty });
 installArcade({ S, esc, pages, P });
+installAthletes({ S, esc, pages });
 installSheets({ S, E, pages, esc, empty, who, pl, avatar, fmtDate, P, route, load });
 installReact({ S, esc, pl, P, linkNames, route });
 installRecap({ S, E, pages, esc, avatar, pl, P, empty, fmtDate, weekNo, awardsFor });

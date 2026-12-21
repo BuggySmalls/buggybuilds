@@ -392,7 +392,7 @@ body{background:
 h2{font:800 27px/1.05 var(--display);letter-spacing:.02em;text-transform:uppercase}
 h3{font-weight:800;letter-spacing:.02em}
 .page-title{font:900 clamp(44px,8vw,78px)/.9 var(--display);text-transform:uppercase;letter-spacing:.01em;
-  background:linear-gradient(90deg,#fff 30%,#D9CCFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+  background:linear-gradient(90deg,#fff 30%,#D9CCFF);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
 .panel-head a{color:var(--cyan)}
 
 /* featured surfaces get a neon edge */
@@ -1890,3 +1890,8 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .ttl.tban.full.golf{--gl:url(/img/titles/golfscore-l.png) left 3px center/auto 100% no-repeat padding-box,url(/img/titles/golfscore-r.png) right center/auto 100% no-repeat padding-box,url(/img/titles/golfscore-bg.jpg) center/100% 100% no-repeat padding-box;background:var(--gl),var(--lv,#4A4060) border-box;padding:3px 2.3em .42em 1.5em;justify-content:center;text-align:center}
 .ttl.tban.full.golf.off{background:linear-gradient(rgba(42,35,64,.6),rgba(42,35,64,.6)) padding-box,var(--gl),#4A4060 border-box}
 .who-cell>.ttl.tban.full.golf{padding:1px 2.1em .38em 1.3em}
+.sheet a.sheet-soon{background:linear-gradient(120deg,#7B2FF7,#FF3D9A);color:#fff}
+.soon{text-align:center;padding:28px 18px} .soon-kicker{margin:0;font:400 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
+.soon-name{margin:6px 0 10px;font:400 clamp(30px,9vw,52px)/1 var(--display);background:linear-gradient(120deg,#FFC857,#FF3D9A 55%,#3BE8FF);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.soon-line{max-width:520px;margin:0 auto 14px;font:500 15px/1.45 var(--body)} .soon-sports{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px auto 16px;max-width:560px}
+.soon-sports span{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:2px solid #4A4060;border-radius:999px;background:#1B1530;font:600 13px var(--body)} .soon-sports b{font-weight:400}

@@ -368,7 +368,7 @@ function afterMe() {
 }
 
 // Crop to a centered square and shrink, so photos stay small.
-function squareJpeg(file, size) {
+export function squareJpeg(file, size) {
   return new Promise((resolve, reject) => {
     const img = new Image(); const url = URL.createObjectURL(file);
     img.onload = () => {

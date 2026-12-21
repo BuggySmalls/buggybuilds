@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { UNLOCKS, GROUPS, unlocks, titleLevel, titleMoments } from '../public/js/unlocks.js';
+import { HOOKS, pickHook, hookLabel } from '../public/js/nudge-hooks.js';
 import * as E from '../public/js/engine.js';
 
 let pass = 0, fail = 0;
@@ -13,6 +14,11 @@ const base = () => ({
   players: ['amy', 'ben', 'cal', 'dee'].map(id => ({ id, name: id, active: true })),
   events: [],
 });
+
+// --- add-your-photo lines
+eq(new Set([0, 1, 2, 3, 4, 5].map(i => pickHook(i, { avg: 104, teamNight: true }).key)).size, HOOKS.length, 'every photo line gets a turn');
+ok([0, 1, 2, 3, 4, 5].every(i => !['average', 'draw'].includes(pickHook(i, {}).key)), 'photo lines that don’t apply are skipped');
+eq([hookLabel('cops'), hookLabel('constructor'), hookLabel(null)], ['hiding from the cops', '', ''], 'photo line labels');
 
 // --- frames
 eq(E.parseFrames('X X X X X X X X X XXX').score, 300, 'perfect game');

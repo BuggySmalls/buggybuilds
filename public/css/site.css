@@ -114,7 +114,7 @@ a.kpi:hover{border-color:var(--line)}
 .avatar{flex:none;border-radius:50%;display:grid;place-items:center;font:800 var(--av-fs,15px) var(--display);color:#fff;overflow:hidden;
   width:var(--av,36px);height:var(--av,36px);background:var(--av-bg,#334)}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.avatar.ph{background:var(--av-bg,#334) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='15' r='7.5' fill='%23fff' fill-opacity='.42'/%3E%3Cpath d='M5 40c0-9 6.7-15 15-15s15 6 15 15z' fill='%23fff' fill-opacity='.42'/%3E%3C/svg%3E") center/100% no-repeat}
+.avatar.ph{background:var(--av-bg,#334) url(../img/paper-bag.svg) center/100% no-repeat}
 .avatar.ph i{font-style:normal;font-size:calc(var(--av-fs,15px) * .62);align-self:end;margin-bottom:9%;padding:1px 6px;border-radius:8px;background:rgba(0,0,0,.45);letter-spacing:.04em}
 .who-cell{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none}
 .who-cell .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1925,3 +1925,10 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .ttl.tban.full.greek{padding:.62em 2.7em .62em 1em} .ttl.tban.full.greek>span{font-weight:900;letter-spacing:.03em;color:#190D08;text-shadow:0 1px 0 rgba(255,190,130,.55)}
 .ttl.tban.full.barber{padding:.5em 3.3em} .ttl.tban.full.barber>span{text-transform:none;letter-spacing:.02em;color:#FFD968;text-shadow:0 1.5px 0 #4A2C00,0 0 6px rgba(0,8,30,.8)}
 .ttl.tban.full.off:is(.whiskey,.greek,.barber)>span{color:#D9D2E8;text-shadow:0 1px 2px #000}
+/* "Hey <name>!" add-your-photo card (Nick, Dec 21 2026) */
+.nudge{display:flex;flex-direction:column;gap:14px;padding:16px;border:4px solid #111;border-radius:22px;box-shadow:var(--pop-lg);background:var(--red);color:#111}
+.nudge-top{display:flex;align-items:center;gap:14px} .nudge-top>div{min-width:0}
+.nudge h2{margin:0;font:400 clamp(20px,6vw,28px)/1.1 var(--display);text-transform:uppercase;color:#fff;text-shadow:3px 3px 0 #111;overflow-wrap:anywhere}
+.nudge p{margin:6px 0 0;font:700 16px/1.35 var(--body);color:#111}
+.nudge-go{display:flex;flex-wrap:wrap;gap:10px} .nudge-go .btn{flex:1 1 150px;justify-content:center;min-height:46px;text-align:center}
+.nudge .nudge-msg{margin:0;font-size:14px}

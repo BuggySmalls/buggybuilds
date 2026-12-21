@@ -6,6 +6,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { handleMcp } from './mcp.js';
 import { parseFrames, nightDone, nightFromRows, liveRows } from '../public/js/engine.js';
+import { hookLabel } from '../public/js/nudge-hooks.js';
 import { cleanRules } from '../public/js/clique-rules.js';
 // Nights from this date on turn official by themselves (earlier ones are all in league.json events)
 const AUTO_FROM = '2026-12-16';
@@ -1034,7 +1035,10 @@ export class Accounts extends DurableObject {
         const buf = new Uint8Array(await request.arrayBuffer());
         if (!buf.length || buf.length > PHOTO_MAX) return fail(413, 'That photo is too big.');
         if (!(buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff)) return fail(415, 'Photos have to be JPEGs.');
+        const first = !me.photo_v, hook = hookLabel(url.searchParams.get('hook'));
         this.sql.exec('UPDATE accounts SET photo = ?, photo_v = ? WHERE ukey = ?', buf, now(), me.ukey);
+        // Which "Hey <name>!" line got them to add a photo (Nick, Dec 21 2026)
+        if (first && hook) this.ctx.waitUntil(this.league(url.origin).then(L => this.push(L, `${JSON.parse(me.profile || '{}').name || me.username} added a photo`, `The line that worked: ${hook}.`, 'camera')).catch(() => { }));
         return json(this.publicMe(this.account(me.ukey)));
       }
       if (method === 'DELETE' && path === '/photo') {

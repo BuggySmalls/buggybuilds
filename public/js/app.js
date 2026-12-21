@@ -11,6 +11,7 @@ import { installIdeas, renderIdeas } from './ideas.js';
 import { installReact } from './react.js';
 import { installShowtime } from './showtime.js';
 import { installTeamDraw } from './teamdraw.js';
+import { installNudge, photoNudge } from './nudge.js';
 import { installRecap, homeRecap, recapLink } from './recap.js';
 import { installCliques, profileCliques, badgeCliques, allCliques } from './cliques.js';
 import { unlocks, UNLOCKS } from './unlocks.js';
@@ -92,9 +93,9 @@ function avatar(p, size = 36) {
 }
 function avatarPlain(p, size = 36) {
   const st = `--av:${size}px;--av-fs:${Math.round(size * .42)}px;--av-bg:${colorOf(p)}`;
-  // no photo yet: bowler silhouette placeholder, with initials once there's room to read them
+  // no photo yet: paper bag over the head (Nick, Dec 21 2026)
   return p.photo ? `<span class="avatar" style="${st}"><img src="${esc(p.photo)}" alt=""></span>`
-    : `<span class="avatar ph" style="${st}" title="Photo coming soon">${size >= 44 ? `<i>${esc(initials(p.name))}</i>` : ''}</span>`;
+    : `<span class="avatar ph" style="${st}" title="No photo yet"></span>`;
 }
 // flair: the bowler's emblem and title (titles.js), for the standings
 function who(id, { size = 32, link = true, nick = true, flair = false } = {}) {
@@ -498,6 +499,7 @@ pages.home = () => {
     ${homeBox('#/cliques', 'lock', 'Cliques', inCliques ? `You’re in ${inCliques}` : 'Are you in?', '#FF9D5C')}</nav>`;
   const motw = (() => { const ld = liveDate(), Lv = ld && liveFor(ld); return (Lv && motwBox(ld)) || (last ? motwBox(last.date) : ''); })();
   return `
+  ${photoNudge({ avg: table.find(r => r.id === me && r.games)?.avg, teamNight: !!next && E.isTeamNight(S.data, next.date) && S.active.some(p => p.id === me) })}
   <div class="home-top">${meCard(table)}${strip}</div>
   ${homeRecap()}
   ${pollStrip}
@@ -1457,6 +1459,7 @@ document.addEventListener('pointermove', e => { if (!tip.hidden) { tip.style.lef
  * ================================================================== */
 async function reload() { await load(); route(); }
 const ACCT = installAccount({ S, pages, esc, avatar, empty, reload, colorOf });
+installNudge({ S, esc, avatar, P, reload });
 installGames({ S, E, pages, esc, avatar, who, pl, linkNames, empty, fmtDate, fmtTime, P, matches, route });
 installTalk({ S, E, pages, esc, avatar, who, pl, linkNames, empty, fmtDate, P, route, load });
 installAttend({ S, E, esc, avatar, who, pl, linkNames, fmtDate, fmtTime, P, route });

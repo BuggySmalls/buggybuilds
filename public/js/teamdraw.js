@@ -171,7 +171,7 @@ export function installTeamDraw({ S, P, colorOf, initials, fetchGames, route }) 
   async function play(teams, date, rehearsal, night = date) {
     const d = { teams: teams.map((t, i) => ({ ...t, color: teamColor(t, i) })), line: lineFor(teams, date), people: {}, me: S.me?.playerId, rehearsal, sub: S.data.league.name };
     d.line.forEach((l, i) => { const p = P(l.pid); d.people[l.pid] = { name: p.name, initials: initials(p.name), color: colorOf(p), img: null, phase: i * 1.7 }; });
-    const ready = Promise.all(d.line.map(async l => { const src = P(l.pid).photo; if (src) d.people[l.pid].img = await load(src); }));
+    const ready = Promise.all(d.line.map(async l => { d.people[l.pid].img = await load(P(l.pid).photo || 'img/paper-bag.svg'); }));
     const key3 = S.data.teamNights?.[night]?.scene; // a 3D scene from teamdraw3d.js (ufo, bomb, bowl); the gym class is the default, and the backup on phones without 3D
     if (key3 && key3 !== 'gym' && d.teams.length === 2) try {
       const m = await import('./teamdraw3d.js'), T = m.SCENES[key3].timing(d.line.length), tryout = document.createElement('canvas'); tryout.width = 60; tryout.height = 100;

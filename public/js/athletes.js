@@ -143,7 +143,7 @@ function athletePage(id) {
   const p = C.P(id), ranked = B.overall[id] != null;
   const stat = (v, l) => `<div class="ath-st"><b>${v}</b><span>${l}</span></div>`;
   const golfPanel = g?.n ? `<section class="panel ath-sport"><h2 class="ath-h">⛳ Golf ${ranked ? rk(B.gr[id], B.n) : ''}</h2>
-      <div class="ath-stats">${stat(f1(g.avg), 'Avg score (18)')}${stat(g.hcp ?? '–', 'Handicap')}${stat(g.best ? g.best.v : '–', 'Best 18')}${stat(g.n, 'Rounds')}${stat(g.putts18 ? f1(g.putts18) : '–', g.putts18 ? `Putts/18 (${g.puttsN} rds)` : 'Putts/18')}</div>
+      <div class="ath-stats">${stat(f1(g.avg), 'Avg score (18)')}${stat(g.hcp ?? '–', 'Handicap')}${stat(g.best ? g.best.v : '–', 'Best 18')}${stat(g.n, 'Rounds')}${gd.aces?.length ? stat(gd.aces.length, gd.aces.length === 1 ? 'Hole in one' : 'Holes in one') : ''}${stat(g.putts18 ? f1(g.putts18) : '–', g.putts18 ? `Putts/18 (${g.puttsN} rds)` : 'Putts/18')}</div>
       <p class="small muted">From 18Birdies, 2026. 9-hole rounds count double. Left out: ${g.scrambles} scramble${g.scrambles === 1 ? '' : 's'}, ${g.partial} unfinished. Handicap as of ${fmtD(gd.hcpAt)}.</p>
       <details class="ath-log"><summary>Every round (${gd.rounds.length})</summary>${gd.rounds.map(r => `<div class="ath-rd${r.status ? ' out' : ''}"><span>${fmtD(r.date)}</span><span class="grow">${esc(r.course || 'Course not noted')} · ${r.holes} holes${r.putts ? ` · ${r.putts} putts` : ''}${r.status ? ` <span class="tag">${r.status === 'scramble' ? 'Scramble' : 'Unfinished'}</span>` : ''}</span><b>${r.gross}</b></div>`).join('')}</details>
       ${scoringHTML(g.scoring)}

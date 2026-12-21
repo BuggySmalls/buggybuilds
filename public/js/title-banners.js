@@ -19,5 +19,6 @@ export default {
   byOnePin: { img: 'whoami', bg: ['#0B0D0C', '#0E6B45'], font: '"Bowlby One SC"', tag: 'WINNER' },
   golfScore: { full: 'golfscore-bg.jpg', bg: ['#0B4D28', '#06301A'], font: '"Abril Fatface"', cls: 'golf' },
   firstResponder: { full: 'firstresponder.jpg', bg: ['#C8101A', '#8E0008'], font: 'Anton' },
+  holyOne: { full: 'holyone.jpg', bg: ['#FFF4D6', '#E9C46A'], font: 'Cinzel', cls: 'holy' },  // Nick, Dec 21 2026: heavenly, white/gold, clouds
   levelUp: { img: 'ghostsocks', bg: ['#26203A', '#6E6890'], font: 'Rye' },
 };

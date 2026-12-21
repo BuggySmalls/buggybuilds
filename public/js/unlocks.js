@@ -18,8 +18,11 @@ const gutters = (g, from = 0) => frs(g).slice(from).filter(f => f.balls[0].pins 
 const open = f => !f.strike && f.balls[1]?.ch !== '/';
 const inGames = (c, f) => c.nights.flatMap(x => x.r.games.flatMap((g, k) => { const v = g && f(g, x); return v ? [{ date: x.n.date, detail: `Game ${k + 1}${typeof v === 'string' ? ` · ${v}` : ''}` }] : []; }));
 const betRuns = (c, len, won) => { let run = 0; const out = []; for (const b of c.bets) { run = b.won === won ? run + 1 : 0; if (run === len) { out.push({ date: b.date }); run = 0; } } return out; };
-// Golf (Cereal Athletes, Nick Dec 21 2026): holes in one from league.json athletes.golf[pid].rounds — `aces: n` on a round, or a 1 on its card
-const golfAces = c => (c.golf?.rounds || []).flatMap(r => { const n = r.aces ?? (r.card || []).filter(h => h[1] === 1).length; return Array.from({ length: n }, () => ({ date: r.date, detail: `Hole in one${r.aceHole ? ' on hole ' + r.aceHole : ''}${r.course ? ' at ' + r.course : ''}` })); }).sort((a, b) => a.date.localeCompare(b.date));
+// Golf (Cereal Athletes, Nick Dec 21 2026): holes in one from league.json athletes.golf[pid].aces [{date, course, hole, par}] plus any 1 on a round's card
+const golfAces = c => [
+  ...(c.golf?.aces || []).map(a => ({ date: a.date, detail: `Hole in one${a.hole ? ` on hole ${a.hole}` : ''}${a.par ? ` (par ${a.par})` : ''}${a.course ? ' at ' + a.course : ''}` })),
+  ...(c.golf?.rounds || []).flatMap(r => (r.card || []).filter(h => h[1] === 1).map(() => ({ date: r.date, detail: `Hole in one${r.course ? ' at ' + r.course : ''}` }))),
+].sort((a, b) => a.date.localeCompare(b.date));
 const spread = r => Math.max(...r.totals) - Math.min(...r.totals);
 const winMargin = (r, n) => r.place === 1 && n.rows.length > 1 && n.rows[1].place !== 1 ? r.series - n.rows[1].series : null;
 // runs: counts again every `len` in a row

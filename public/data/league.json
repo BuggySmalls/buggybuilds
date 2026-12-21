@@ -1811,8 +1811,8 @@
         {"date": "2026-04-08", "course": "Kings Crossing", "holes": 9, "gross": 47},
         {"date": "2026-04-06", "course": "Kings Crossing", "holes": 9, "gross": 49, "note": "red tees"}
       ] },
-      "n8": { "name": "Nate Mathews", "hcp": 12.6, "hcpAt": "2026-12-21", "rounds": [
-        {"date": "2026-12-13", "course": "Kings Crossing", "holes": 16, "gross": 73, "status": "partial", "note": "thru 16; hole in one on hole 8 (par 3)", "aces": 1, "aceHole": 8},
+      "n8": { "name": "Nate Mathews", "hcp": 12.6, "hcpAt": "2026-12-21", "aces": [{ "date": "2025-03-31", "course": "Kings Crossing", "hole": 8, "par": 3 }], "rounds": [
+        {"date": "2026-12-13", "course": "Kings Crossing", "holes": 16, "gross": 73, "status": "partial", "note": "thru 16"},
         {"date": "2026-11-14", "course": "Kings Crossing", "holes": 9, "gross": 46, "note": "The 180 R1"},
         {"date": "2026-11-08", "course": "Kings Crossing", "holes": 17, "gross": 91, "status": "partial", "note": "thru 17"},
         {"date": "2026-10-25", "course": "Foster CC", "holes": 18, "gross": 70, "status": "scramble", "note": "-1, identical to Ryan; avg 90 (confirmed by Nick)"},

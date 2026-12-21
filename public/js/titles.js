@@ -51,48 +51,63 @@ export function wearHTML() {
     ${list.length ? pick('titleBadge', 'Title', 'No title', plate, [...list.filter(x => !x[1].icon && !x[1].img && !x[1].txt), ...list.filter(x => x[1].icon)]) + pick('emblem', 'Emblem', 'No emblem', f => hex(f, true), [...list.filter(x => x[1].img || x[1].txt), ...list.filter(x => x[1].icon)]) : '<p class="small muted">Earn a badge and you can wear it here.</p>'}
     <p class="small"><a href="#/titles">See everything you can unlock</a> <span id="wearMsg" role="status"></span></p>`;
 }
-// Compact tiles (Nick, Dec 17 2026: what's unlocked on top, then each section with only the locked ones, small and gray). Tap any tile for the details.
 const ORIG = ['completeBreakfast', 'bowlOfWeek', 'milkRun'];
 const BADGE_GROUPS = [['Skill badges', b => b.tone !== 'shame' && !ORIG.includes(b.key)], ['Cereal Bowlers originals', b => ORIG.includes(b.key)], ['Hall of Shame', b => b.tone === 'shame']];
-const tile = (attr, cls, icon, name, { n = '', locked = false } = {}) => `<button type="button" class="tile${locked ? ' locked' : ''}" ${attr}${locked ? ` aria-label="${C.esc(name)}, locked"` : ''}><span class="emb ${cls}"><i>${C.esc(icon || '')}</i></span><b>${C.esc(name)}</b>${n ? `<em>${n}</em>` : ''}</button>`;
-const badgeTile = (b, pid) => { const got = C.S.achievements[pid]?.[b.key], l = badgeLevel(b.key, got);
-  return tile(`data-badge="${C.esc(pid)}:${b.key}"`, got ? lvCls(b, got) : b.tone === 'shame' ? 'shame lv1' : 'lv1', b.icon, b.name, { locked: !got, n: got ? `×${l.n}` : '' }); };
-// Emblem tiles open the feat that unlocks them
-const embTile = (em, pid) => { const f = pid && flair(pid, em.key), b = badge(em.feat), attr = b ? `data-badge="${C.esc(pid || '')}:${b.key}"` : `data-unlock="${C.esc(pid || '')}:${em.feat}"`;
-  const nm = featName(em);
-  return `<button type="button" class="tile${f ? '' : ' locked'}" ${attr}${f ? '' : ` aria-label="${C.esc(nm)}, locked"`}>${em.img ? imgEmb(em.img, f ? f.cls : 'lv1', false) : txtEmb(f ? f.txt : (em.text || '#'), em.sub, f ? f.cls : 'lv1', false)}<b>${C.esc(em.text || em.live ? em.name : nm)}</b></button>`; };
 // An emblem is called by the achievement that unlocks it (Nick, Dec 17 2026: Divorced = Marriage Counselor, Unlicensed)
 const featName = em => (badge(em.feat) || unlock(em.feat))?.name || em.name;
 // Which bucket an emblem goes in: its badge's group, or its title's group (Hall of Shame shared)
 const embBucket = em => { const b = badge(em.feat); if (b) return BADGE_GROUPS.find(([, f]) => f(b))[0]; const u = unlock(em.feat); return u?.g === 'shame' ? 'Hall of Shame' : (GROUPS.find(([g]) => g === u?.g)?.[1] || 'More'); };
 const tl = (u, pid) => titleLevel(u, pid && C.S.unlocks[pid]?.[u.key]);
-const unlockPill = (u, pid) => { const l = tl(u, pid).level; return `<button type="button" data-unlock="${C.esc(pid || '')}:${u.key}"${pid && !l ? ` aria-label="${C.esc(u.name)}, locked"` : ''}>${plate({ key: u.key, level: pid ? l : 1, text: u.name })}</button>`; };
-export function collectionHTML(pid, { titles = true } = {}) {
-  const { S, esc } = C, e = S.achievements[pid] || {}, un = S.unlocks[pid] || {}, lv = b => badgeLevel(b.key, e[b.key]);
-  const got = BADGES.filter(b => e[b.key]).sort((a, b) => lv(b).level - lv(a).level || lv(b).n - lv(a).n), myEm = EMBLEMS.filter(em => flair(pid, em.key)), mine = UNLOCKS.filter(u => un[u.key]).sort((a, b) => tl(b, pid).level - tl(a, pid).level);
-  const shelf = (t, n, of, body, none) => `<div class="shelf"><h3>${t} <span>${n} of ${of}</span></h3>${n ? body : `<p class="small muted">${none}</p>`}</div>`;
-  // every section lists all of it: unlocked in color next to the gray locked ones (Nick, Dec 17 2026)
-  const section = (t, all, have, draw, cls = 'tiles') => `<div class="shelf"><h3>${t} <span>${all.filter(have).length} of ${all.length}</span></h3><div class="${cls}">${[...all.filter(have), ...all.filter(x => !have(x))].map(draw).join('')}</div></div>`;
-  return `<div class="coll">${shelf('Unlocked emblems', got.length + myEm.length, BADGES.length + EMBLEMS.length, `<div class="tiles">${myEm.map(em => embTile(em, pid)).join('')}${got.map(b => badgeTile(b, pid)).join('')}</div>`, 'No emblems yet')}
-    ${shelf('Unlocked titles', mine.length, UNLOCKS.length, `<div class="pills">${mine.map(u => unlockPill(u, pid)).join('')}</div>`, 'No titles yet')}
-    ${pid === S.me?.playerId ? '<div><a class="btn primary" href="#/me">Change what you’re wearing</a></div>' : ''}
-    <h2 class="coll-h">Emblems</h2>
-    ${[...BADGE_GROUPS.map(([t, f]) => [t, BADGES.filter(f)]), ...GROUPS.filter(([g]) => g !== 'shame').map(([, t]) => [t, []])].map(([t, bs]) => {
-      const ems = EMBLEMS.filter(em => embBucket(em) === t), n = bs.filter(b => e[b.key]).length + ems.filter(em => flair(pid, em.key)).length, all = bs.length + ems.length;
-      if (!all) return '';
-      const tiles = [...ems.filter(em => flair(pid, em.key)).map(em => embTile(em, pid)), ...bs.filter(b => e[b.key]).map(b => badgeTile(b, pid)), ...ems.filter(em => !flair(pid, em.key)).map(em => embTile(em, pid)), ...bs.filter(b => !e[b.key]).map(b => badgeTile(b, pid))];
-      return `<div class="shelf"><h3>${t} <span>${n} of ${all}</span></h3><div class="tiles">${tiles.join('')}</div></div>`; }).join('')}
-    ${titles ? `<h2 class="coll-h">Titles</h2>${titleBoard(pid)}` : `<p class="small"><a href="#/titles">See all the titles</a></p>`}</div>`;
+// Collection, rebuilt Dec 21 2026 (Nick: "the unlocked and locked titles page looks shotty and not great to maneuver").
+// One component for #/titles and profiles: a Titles | Emblems switch, then All / Unlocked / Locked and a category row,
+// so nothing is listed twice. Titles are wide cards (banner, what it takes, level pips, progress bar); emblems a 3-across grid.
+// Unlocked come first in each category, highest level first; locked ones keep their art, grayed, with a lock.
+const LOCK = '<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+const pips = l => `<span class="pips" aria-label="${l ? LEVELS[l - 1] : 'Locked'}">${LEVELS.map((n, i) => `<i class="${i < l ? 'lv' + (i + 1) : ''}"></i>`).join('')}</span>`;
+const bar = (lv, show) => { if (!show) return ''; const nx = lv.next, pct = nx ? Math.min(100, Math.round(lv.n / nx.at * 100)) : 100;
+  return `<span class="pbar"><span style="width:${pct}%"></span></span><span class="ptxt">${nx ? `${lv.n.toLocaleString()} / ${nx.at.toLocaleString()} <em>to ${nx.name}</em>` : '<em>Maxed out</em>'}</span>`; };
+// Every emblem a bowler could wear: picture/lettered emblems, then badge emblems
+function emblemItems(pid) {
+  const { S } = C, e = (pid && S.achievements[pid]) || {};
+  const pics = EMBLEMS.map(em => { const f = pid && flair(pid, em.key), b = badge(em.feat), u = !b && unlock(em.feat);
+    const lv = b ? badgeLevel(b.key, e[b.key]) : tl(u, pid);
+    return { key: em.key, bucket: embBucket(em), name: em.text || em.live ? em.name : featName(em), level: f ? f.level : 0, lv,
+      attr: b ? `data-badge="${C.esc(pid || '')}:${b.key}"` : `data-unlock="${C.esc(pid || '')}:${em.feat}"`,
+      art: on => em.img ? imgEmb(em.img, on ? f.cls : 'lv1', true) : txtEmb(on ? f.txt : (em.text || '#'), em.sub, on ? f.cls : 'lv1', true) }; });
+  const bs = BADGES.map(b => { const got = e[b.key], lv = badgeLevel(b.key, got);
+    return { key: b.key, bucket: BADGE_GROUPS.find(([, f]) => f(b))[0], name: b.name, level: got ? lv.level : 0, lv, attr: `data-badge="${C.esc(pid || '')}:${b.key}"`,
+      art: on => `<span class="emb big ${on ? lvCls(b, got) : b.tone === 'shame' ? 'shame lv1' : 'lv1'}"><i>${C.esc(b.icon || '')}</i></span>` }; });
+  return [...pics, ...bs];
 }
-// Titles board (Nick, Dec 17 2026: "titles need a new way to be displayed", MW2-style): a tab per group, then each title as a wide
-// banner with what it takes and how far along you are. Unlocked first.
-function titleBoard(pid) {
-  const { S, esc } = C, un = pid ? S.unlocks[pid] || {} : {}, tab = GROUPS.some(([g]) => g === S.ttab) ? S.ttab : GROUPS[0][0];
-  const card = u => { const l = tl(u, pid), got = un[u.key], nx = l.next;
-    return `<button type="button" class="tcard${pid && !l.level ? ' locked' : ''}" data-unlock="${esc(pid || '')}:${u.key}">${plate({ key: u.key, level: pid ? l.level : 1, text: u.name })}<span class="tc-desc">${esc(u.desc)}</span>${pid ? `<span class="tc-prog">${got ? (nx ? `${LEVELS[l.level - 1]} · ${got.n} of ${nx.at} to ${nx.name}` : `${LEVELS[l.level - 1]} · maxed`) : 'Locked'}</span>` : ''}</button>`; };
-  return `<div class="ttabs" role="tablist">${GROUPS.map(([g, t]) => { const all = UNLOCKS.filter(u => u.g === g), n = all.filter(u => un[u.key]).length;
-      return `<button type="button" role="tab" data-ttab="${g}" aria-selected="${g === tab}">${esc(t)}${pid ? ` <b>${n}/${all.length}</b>` : ''}</button>`; }).join('')}</div>
-    <div class="tboard">${[...UNLOCKS.filter(u => u.g === tab && un[u.key]).sort((a, b) => tl(b, pid).level - tl(a, pid).level), ...UNLOCKS.filter(u => u.g === tab && !un[u.key])].map(card).join('')}</div>`;
+const EMB_GROUPS = () => [...BADGE_GROUPS.map(([t]) => t), ...GROUPS.filter(([g]) => g !== 'shame').map(([, t]) => t), 'More'];
+export function collectionHTML(pid) {
+  const { S, esc } = C, mine = pid && pid === S.me?.playerId, tab = S.armTab === 'emblems' ? 'emblems' : 'titles', show = pid ? (S.armShow || 'got') : 'all';
+  const un = (pid && S.unlocks[pid]) || {};
+  const tItems = UNLOCKS.map(u => { const lv = tl(u, pid); return { u, lv, level: lv.level, grp: u.g }; });
+  const eItems = emblemItems(pid);
+  const tGot = tItems.filter(x => x.level).length, eGot = eItems.filter(x => x.level).length;
+  const groups = tab === 'titles' ? GROUPS.map(([g, t]) => [g, t]) : EMB_GROUPS().map(t => [t, t]);
+  const items = tab === 'titles' ? tItems : eItems.map(x => ({ ...x, grp: x.bucket }));
+  const grp = groups.some(([g]) => g === S.armGrp) ? S.armGrp : 'all';
+  const keep = x => (show === 'all' || (show === 'got' ? x.level : !x.level)) && (grp === 'all' || x.grp === grp);
+  const sort = list => [...list].sort((a, b) => b.level - a.level || (b.lv.n / (b.lv.next?.at || 1)) - (a.lv.n / (a.lv.next?.at || 1)));
+  const count = g => { const l = items.filter(x => x.grp === g); return pid ? `${l.filter(x => x.level).length}/${l.length}` : l.length; };
+  const chip = (attr, label, on, n = '') => `<button type="button" data-arm="${attr}" aria-pressed="${on}">${esc(label)}${n !== '' ? ` <b>${n}</b>` : ''}</button>`;
+  const tCard = ({ u, lv, level }) => `<button type="button" class="tc2${pid && !level ? ' locked' : ''}" data-unlock="${esc(pid || '')}:${u.key}">
+      <span class="tc2-ban">${plate({ key: u.key, level: pid ? level : 1, text: u.name })}${pid && !level ? LOCK : ''}</span>
+      <span class="tc2-row"><span class="tc2-desc">${esc(u.desc)}</span>${pid && level && !u.once ? pips(level) : ''}</span>
+      ${pid && level && !u.once ? `<span class="tc2-prog">${bar(lv, true)}</span>` : ''}</button>`;
+  const eCard = x => `<button type="button" class="ec2${pid && !x.level ? ' locked' : ''}" ${x.attr}><span class="ec2-art">${x.art(pid ? !!x.level : true)}${pid && !x.level ? LOCK : ''}</span>
+      <b>${esc(x.name)}</b>${pid ? (x.level ? pips(x.level) + (x.lv.n > 1 ? `<em>×${x.lv.n.toLocaleString()}</em>` : '') : `<small>${x.lv.n ? `${x.lv.n} / ${x.lv.next.at}` : 'Locked'}</small>`) : ''}</button>`;
+  const draw = tab === 'titles' ? tCard : eCard, wrap = tab === 'titles' ? 'tc2-list' : 'ec2-grid';
+  const body = (grp === 'all' ? groups : groups.filter(([g]) => g === grp)).map(([g, t]) => { const l = sort(items.filter(x => x.grp === g && keep(x))); if (!l.length) return '';
+    return `<div class="arm-sec">${grp === 'all' ? `<h3>${esc(t)} <span>${count(g)}</span></h3>` : ''}<div class="${wrap}">${l.map(draw).join('')}</div></div>`; }).join('');
+  const me = mine ? (() => { const p = C.P(pid); return `<div class="arm-me"><span class="who-cell">${C.avatar(p, 40)}<span style="min-width:0"><span class="nm-row"><span class="nm">${esc(p.name)}</span>${emblemHTML(p)}</span>${titleHTML(p) || '<span class="small muted">No title on</span>'}</span></span><a class="btn primary" href="#/me">Change</a></div>`; })() : '';
+  return `<div class="arm">${me}
+    <div class="arm-seg" role="tablist">${[['titles', 'Titles', tGot, UNLOCKS.length], ['emblems', 'Emblems', eGot, eItems.length]].map(([k, t, n, of]) => `<button type="button" role="tab" data-arm="tab:${k}" aria-selected="${tab === k}"><span>${t}</span>${pid ? `<b>${n}<i>/${of}</i></b><span class="seg-bar"><span style="width:${Math.round(n / of * 100)}%"></span></span>` : `<b>${of}</b>`}</button>`).join('')}</div>
+    ${pid ? `<div class="arm-show">${[['all', 'All'], ['got', 'Unlocked'], ['locked', 'Locked']].map(([k, t]) => chip('show:' + k, t, show === k)).join('')}</div>` : ''}
+    <div class="arm-grp">${chip('grp:all', 'All', grp === 'all')}${groups.filter(([g]) => items.some(x => x.grp === g)).map(([g, t]) => chip('grp:' + g, t, grp === g, count(g))).join('')}</div>
+    ${body || `<p class="muted arm-none">${show === 'got' ? 'Nothing unlocked here yet. Tap Locked to see what’s left.' : 'All unlocked here. Nice.'}</p>`}</div>`;
 }
 // How to get one title, when this bowler got it, and who else has it
 function openUnlock(pid, key) {
@@ -114,8 +129,8 @@ function page() {
   const { S } = C, id = S.me?.playerId;
   const ladder = k => badgeSteps(k).map((n, i) => `<span class="lv-chip lv${i + 1}">${LEVELS[i]} <b>${n}</b></span>`).join('');
   const levels = `<details class="lv-how"><summary>How levels work</summary><p class="small muted">Badges and titles both level up the more you earn them. The name stays the same; the metal changes. Regular:</p><div class="lv-row">${ladder('turkey')}</div><p class="small muted">Rare:</p><div class="lv-row">${ladder('hambone')}</div><p class="small muted">Legendary badges, like Perfect Game, go straight to Diamond.</p><p class="small muted">Strike! counts every strike, so it climbs higher:</p><div class="lv-row">${ladder('firstStrike')}</div><p class="small muted">Titles: tap one to see its own levels. The harder the feat, the fewer times you need it.</p></details>`;
-  return `<div><h1 class="page-title">Titles &amp; Badges</h1><p class="page-intro">Tap any of them to see how to get it and who has it.</p></div>
-  <section class="panel">${id ? `${collectionHTML(id)}` : `${S.apiDown ? '' : '<p class="muted"><a href="#/login">Sign in</a> to see what you’ve unlocked.</p>'}<div class="coll">${titleBoard(null)}</div>`}
+  return `<div><h1 class="page-title">Titles &amp; Emblems</h1><p class="page-intro">Tap any one to see how to get it and who has it.</p></div>
+  <section class="panel">${!id && !S.apiDown ? '<p class="muted"><a href="#/login">Sign in</a> to see what you’ve unlocked.</p>' : ''}${collectionHTML(id || null)}
   ${levels}</section>`;
 }
 export function installTitles(ctx) {
@@ -124,7 +139,10 @@ export function installTitles(ctx) {
     const [pid, key] = w.dataset.wearing.split(':'), em = emblem(key), k = em ? em.feat : key; if (badge(k)) C.openBadge(pid, k); else openUnlock(pid, k); };
   document.addEventListener('click', seeHow, true); document.addEventListener('keydown', seeHow, true);
   document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) location.hash = g.dataset.go; const u = e.target.closest('[data-unlock]'); if (u) openUnlock(...u.dataset.unlock.split(':'));
-    const tb = e.target.closest('[data-ttab]'); if (tb) { C.S.ttab = tb.dataset.ttab; const y = scrollY; C.route(); scrollTo(0, y); } });
+    const ar = e.target.closest('[data-arm]'); if (ar) { const [k, v] = ar.dataset.arm.split(':'); const S = C.S;
+      if (k === 'tab') { if (S.armTab !== v) S.armGrp = 'all'; S.armTab = v; } else if (k === 'show') S.armShow = v; else S.armGrp = v;
+      const arm = ar.closest('.arm'), top = arm?.getBoundingClientRect().top, y = scrollY; C.route();
+      const a2 = document.querySelector('.arm'); scrollTo(0, a2 && top < 0 ? y + a2.getBoundingClientRect().top - top : y); } });
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-wear]'); if (!b || !C.S.me) return;
     const [slot, key] = b.dataset.wear.split(':'), box = b.closest('#wearBox'); b.disabled = true;

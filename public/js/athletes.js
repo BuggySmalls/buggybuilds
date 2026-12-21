@@ -1,6 +1,7 @@
 // Cereal Athletes (Nick, Dec 21 2026): everything for it is built behind "Coming Soon" in the More sheet (#/soon) until it launches.
 // The plan lives in Nick's notes: one profile per person, a board per event, an overall rank; golf first, pulled from 18Birdies.
 import { api } from './account.js';
+import * as E from './engine.js';
 let C;
 // Feat suggestion box (Nick, Dec 21 2026): "leave a suggestion box for feats to track on the player cards".
 // Goes through the same /api/idea pipeline (ntfy push + Nick's "See all ideas" list), tagged FEAT_TAG.
@@ -18,6 +19,7 @@ function page() {
     <div class="soon-sports">${SPORTS.map(([i, n]) => `<span><b aria-hidden="true">${i}</b>${C.esc(n)}</span>`).join('')}</div>
     <p class="soon-line small muted">Golf is first. Not open yet.</p>
   </section>
+  ${rankBoard()}
   ${featBox()}`;
 }
 function featBox() {
@@ -54,8 +56,84 @@ async function loadFeats() {
   loading = false;
   const el = document.getElementById('featList'); if (el) el.innerHTML = featListHTML();
 }
+/* ------------------------------------------------------------------ *
+ * Athlete profiles + rankings (Nick, Dec 21 2026: "build out the player profiles for each person who has stats for
+ * both Golf and Bowling ... each player gets a rank 1-x for each sport and an overall rank").
+ * Golf rounds live in league.json athletes.golf[pid] {name, hcp, hcpAt, rounds[{date, course, holes, gross, putts?, status?, note?}]}.
+ * status 'scramble' / 'partial' rounds don't count. Every round counts as an 18-hole equivalent: a 9 is doubled,
+ * two nines the same day on the same course add up (Nick's rule). Bowling comes from the league's own results.
+ * ------------------------------------------------------------------ */
+export function golfStats(g) {
+  const ok = (g?.rounds || []).filter(r => !r.status && (r.holes === 18 || r.holes === 9));
+  const eq = [], nines = new Map();
+  ok.forEach((r, i) => {
+    if (r.holes === 18) eq.push({ v: r.gross, date: r.date, course: r.course, how: '18' });
+    else { const k = r.course ? r.date + '|' + r.course : r.date + '|#' + i; (nines.get(k) || nines.set(k, []).get(k)).push(r); }
+  });
+  for (const list of nines.values()) {
+    while (list.length >= 2) { const a = list.shift(), b = list.shift(); eq.push({ v: a.gross + b.gross, date: a.date, course: a.course, how: '9+9' }); }
+    for (const r of list) eq.push({ v: r.gross * 2, date: r.date, course: r.course, how: '9×2' });
+  }
+  const putted = ok.filter(r => r.putts);
+  const p18 = putted.map(r => r.putts * (r.holes === 9 ? 2 : 1));
+  const best = eq.reduce((b, x) => !b || x.v < b.v ? x : b, null);
+  return {
+    n: eq.length, avg: eq.length ? eq.reduce((t, x) => t + x.v, 0) / eq.length : null, best,
+    hcp: g?.hcp ?? null, putts18: p18.length ? p18.reduce((t, x) => t + x, 0) / p18.length : null, puttsN: p18.length,
+    scrambles: (g?.rounds || []).filter(r => r.status === 'scramble').length, partial: (g?.rounds || []).filter(r => r.status === 'partial').length,
+  };
+}
+const rankBy = (list, val, asc) => { const s = [...list].sort((a, b) => asc ? val(a) - val(b) : val(b) - val(a)); const out = {}; s.forEach((x, i) => { out[x] = i && val(x) === val(s[i - 1]) ? out[s[i - 1]] : i + 1; }); return out; };
+function board() {
+  const { S } = C;
+  if (S.cache?.athletes) return S.cache.athletes;
+  const golf = S.data.athletes?.golf || {}, bowl = E.aggregate(S.data, S.nights);
+  const g = Object.fromEntries(Object.keys(golf).map(id => [id, golfStats(golf[id])]));
+  const field = Object.keys(golf).filter(id => g[id].n && bowl[id]?.games);
+  const gr = rankBy(field, id => g[id].avg, true), br = rankBy(field, id => bowl[id].avgExact, false);
+  const order = [...field].sort((a, b) => (gr[a] + br[a]) - (gr[b] + br[b]) || Math.min(gr[a], br[a]) - Math.min(gr[b], br[b]) || bowl[b].avgExact - bowl[a].avgExact);
+  const overall = {}; order.forEach((id, i) => { const p = order[i - 1]; overall[id] = i && gr[id] + br[id] === gr[p] + br[p] && Math.min(gr[id], br[id]) === Math.min(gr[p], br[p]) ? overall[p] : i + 1; });
+  const out = { golf, g, bowl, field: order, gr, br, overall, n: order.length };
+  if (S.cache) S.cache.athletes = out;
+  return out;
+}
+const f1 = x => x == null ? '–' : (Math.round(x * 10) / 10).toFixed(1);
+const fmtD = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const rk = (r, n) => `<b class="ath-rk">#${r}</b><span class="muted small"> of ${n}</span>`;
+function rankBoard() {
+  const { esc } = C, B = board();
+  if (!B.n) return '';
+  return `<section class="panel ath-board"><h2 class="ath-h">Early rankings</h2>
+    <p class="feat-sub">Everyone with golf and bowling so far. Golf = average 18-hole score this year, bowling = league average. Overall adds the two ranks.</p>
+    <div class="ath-rows">${B.field.map(id => `<a class="ath-row" href="#/athlete/${esc(id)}">
+      <b class="ath-ov">${B.overall[id]}</b><span class="ath-who who-cell">${C.avatar(C.P(id), 34)}<span style="min-width:0"><span class="nm">${esc(B.golf[id]?.name || C.P(id).name)}</span>${B.golf[id]?.name && B.golf[id].name !== C.P(id).name ? `<span class="nick">${esc(C.P(id).name)}</span>` : ''}</span></span>
+      <span class="ath-sp"><span title="Golf">⛳ #${B.gr[id]}</span><span title="Bowling">🎳 #${B.br[id]}</span></span></a>`).join('')}</div>
+  </section>`;
+}
+function athletePage(id) {
+  const { esc, S } = C, B = board();
+  const back = '<p><a class="ath-back" href="#/soon">← Cereal Athletes</a></p>';
+  const gd = B.golf[id], g = B.g[id], b = B.bowl[id];
+  if (!gd && !b?.games) return back + C.empty('No athlete here yet', 'Only people with stats show up.');
+  const p = C.P(id), ranked = B.overall[id] != null;
+  const stat = (v, l) => `<div class="ath-st"><b>${v}</b><span>${l}</span></div>`;
+  const golfPanel = g?.n ? `<section class="panel ath-sport"><h2 class="ath-h">⛳ Golf ${ranked ? rk(B.gr[id], B.n) : ''}</h2>
+      <div class="ath-stats">${stat(f1(g.avg), 'Avg score (18)')}${stat(g.hcp ?? '–', 'Handicap')}${stat(g.best ? g.best.v : '–', 'Best 18')}${stat(g.n, 'Rounds')}${stat(g.putts18 ? f1(g.putts18) : '–', g.putts18 ? `Putts/18 (${g.puttsN} rds)` : 'Putts/18')}</div>
+      <p class="small muted">From 18Birdies, 2026. 9-hole rounds count double. Left out: ${g.scrambles} scramble${g.scrambles === 1 ? '' : 's'}, ${g.partial} unfinished. Handicap as of ${fmtD(gd.hcpAt)}.</p>
+      <details class="ath-log"><summary>Every round (${gd.rounds.length})</summary>${gd.rounds.map(r => `<div class="ath-rd${r.status ? ' out' : ''}"><span>${fmtD(r.date)}</span><span class="grow">${esc(r.course || 'Course not noted')} · ${r.holes} holes${r.putts ? ` · ${r.putts} putts` : ''}${r.status ? ` <span class="tag">${r.status === 'scramble' ? 'Scramble' : 'Unfinished'}</span>` : ''}</span><b>${r.gross}</b></div>`).join('')}</details>
+      <p class="small muted">Coming: par 3/4/5 averages, 3-putts and penalties from each scorecard.</p>
+    </section>` : '';
+  const bowlPanel = b?.games ? `<section class="panel ath-sport"><h2 class="ath-h">🎳 Bowling ${ranked ? rk(B.br[id], B.n) : ''}</h2>
+      <div class="ath-stats">${stat(b.avg, 'Average')}${stat(b.hg?.v ?? '–', 'High game')}${stat(b.hs?.v ?? '–', 'High series')}${stat(b.games, 'Games')}${b.strikePct != null ? stat(Math.round(b.strikePct * 100) + '%', 'Strikes') : ''}${b.sparePct != null ? stat(Math.round(b.sparePct * 100) + '%', 'Spares') : ''}</div>
+      <p class="small muted"><a href="#/player/${esc(id)}">Full bowling profile →</a></p>
+    </section>` : '';
+  return back + `<section class="panel ath-hero">${C.avatar(p, 72)}<div><h1 class="ath-name">${esc(gd?.name || p.name)}</h1>
+      ${ranked ? `<p class="ath-overall">Overall <b>#${B.overall[id]}</b> of ${B.n}</p><p class="ath-chips"><span>⛳ #${B.gr[id]}</span><span>🎳 #${B.br[id]}</span></p>` : '<p class="muted">Needs golf and bowling to get an overall rank.</p>'}</div></section>
+    ${golfPanel}${bowlPanel}`;
+}
+
 export function installAthletes(ctx) {
-  C = ctx; C.pages.soon = page;
+  C = ctx; C.pages.soon = page; C.pages.athlete = athletePage;
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-feat-clear]'); if (!b) return;
     if (!confirm('Clear this pitch from the page?')) return;

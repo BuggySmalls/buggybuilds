@@ -116,14 +116,29 @@ function board() {
 const f1 = x => x == null ? '–' : (Math.round(x * 10) / 10).toFixed(1);
 const fmtD = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const rk = (r, n) => `<b class="ath-rk">#${r}</b><span class="muted small"> of ${n}</span>`;
+// Standings table (Nick, Dec 21 2026): overall (trophy), golf and bowling columns, tap a heading to sort, tap again to flip it.
+// New sport: add one line here. rank(B, id) = place in that sport, val(B, id) = the number under it; '' or null shows a dash and sorts last.
+const COLS = [
+  { key: 'overall', icon: '🏆', name: 'Overall', rank: (B, id) => B.overall[id] },
+  { key: 'golf', icon: '⛳', name: 'Golf', rank: (B, id) => B.gr[id], val: (B, id) => f1(B.g[id]?.avg) },
+  { key: 'bowling', icon: '🎳', name: 'Bowling', rank: (B, id) => B.br[id], val: (B, id) => B.bowl[id]?.avg },
+];
+let sort = { key: 'overall', dir: 1 }; // dir 1 = best first
+// rank: id → place (1 = best). Anyone without a place stays at the bottom both ways; ties keep the overall order.
+export function sortAthletes(ids, rank, dir) {
+  return [...ids].sort((a, b) => { const x = rank(a), y = rank(b); return x == null || y == null ? (x == null) - (y == null) : (x - y) * dir; });
+}
 function rankBoard() {
-  const { esc } = C, B = board();
+  const { esc, S } = C, B = board();
   if (!B.n) return '';
-  return `<section class="panel ath-board"><h2 class="ath-h">Early rankings</h2>
-    <p class="feat-sub">Everyone with golf and bowling so far. Golf = average 18-hole score this year, bowling = all-time league average. Overall adds the two ranks.</p>
-    <div class="ath-rows">${B.field.map(id => `<a class="ath-row" href="#/athlete/${esc(id)}">
-      <b class="ath-ov">${B.overall[id]}</b><span class="ath-who who-cell">${C.avatar(C.P(id), 34)}<span style="min-width:0"><span class="nm-row"><span class="nm">${esc(B.golf[id]?.name || C.P(id).name)}</span>${C.emblemHTML ? C.emblemHTML(C.P(id)) : ''}</span>${B.golf[id]?.name && B.golf[id].name !== C.P(id).name ? `<span class="nick">${esc(C.P(id).name)}</span>` : ''}${C.titleHTML ? C.titleHTML(C.P(id)) : ''}</span></span>
-      <span class="ath-sp"><span title="Golf">⛳ #${B.gr[id]}</span><span title="Bowling">🎳 #${B.br[id]}</span></span></a>`).join('')}</div>
+  const col = COLS.find(c => c.key === sort.key) || COLS[0], ids = sortAthletes(B.field, id => col.rank(B, id), sort.dir);
+  const th = c => { const on = c === col; return `<th scope="col" class="${on ? 'on' : ''}" aria-sort="${on ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-ath-sort="${c.key}" aria-label="Sort by ${c.name}"><i aria-hidden="true">${c.icon}</i><span>${c.name}<em aria-hidden="true">${on ? (sort.dir > 0 ? '▲' : '▼') : '↕'}</em></span></button></th>`; };
+  const td = (c, id) => { const r = c.rank(B, id), v = r == null ? '' : c.val?.(B, id) ?? ''; return `<td class="${c === col ? 'on' : ''}${r === 1 ? ' first' : ''}"><b>${r ?? '–'}</b>${v !== '' ? `<small>${v}</small>` : ''}</td>`; };
+  const row = id => { const p = C.P(id), full = B.golf[id]?.name; return `<tr data-ath-row="${esc(id)}"${S.me?.playerId === id ? ' class="me"' : ''}><th scope="row"><a class="who-cell" href="#/athlete/${esc(id)}">${C.avatar(p, 34)}<span class="ath-nm"><span class="nm-row"><span class="nm">${esc(full || p.name)}</span>${C.emblemHTML ? C.emblemHTML(p) : ''}</span>${full && full !== p.name ? `<span class="nick">${esc(p.name)}</span>` : ''}${C.titleHTML ? C.titleHTML(p) : ''}</span></a></th>${COLS.map(c => td(c, id)).join('')}</tr>`; };
+  return `<section class="panel ath-board" id="athBoard"><h2 class="ath-h">Standings</h2>
+    <p class="feat-sub" role="status">Sorted by ${col.name.toLowerCase()}, ${sort.dir > 0 ? 'best' : 'worst'} first. Tap a heading to sort, tap again to flip it.</p>
+    <div class="ath-scroll"><table class="ath-tbl"><thead><tr><th scope="col">Athlete</th>${COLS.map(th).join('')}</tr></thead><tbody>${ids.map(row).join('')}</tbody></table></div>
+    <p class="small muted">Big number = rank. Golf is average 18-hole score this year, bowling is all-time league average, overall adds the ranks. Everyone with both sports so far.</p>
   </section>`;
 }
 function scoringHTML(sc) {
@@ -166,6 +181,17 @@ function syncPath() {
 export function installAthletes(ctx) {
   C = ctx; C.pages.soon = page; C.pages.athlete = athletePage;
   window.addEventListener('hashchange', syncPath); syncPath();
+  document.addEventListener('click', e => {
+    const h = e.target.closest('[data-ath-sort]');
+    if (h) {
+      const key = h.dataset.athSort, left = document.querySelector('.ath-scroll')?.scrollLeft || 0;
+      sort = { key, dir: sort.key === key ? -sort.dir : 1 };
+      document.getElementById('athBoard').outerHTML = rankBoard();
+      document.querySelector('.ath-scroll').scrollLeft = left; document.querySelector(`[data-ath-sort="${key}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    const r = e.target.closest('[data-ath-row]'); if (r && !e.target.closest('a,button,[data-wearing],.plink')) location.hash = '#/athlete/' + encodeURIComponent(r.dataset.athRow);
+  });
   document.addEventListener('click', e => {
     if (!e.target.closest('[data-feat-jump]')) return;
     const box = document.getElementById('featBox'); if (!box) return;

@@ -257,6 +257,7 @@ function mePage() {
         <div class="photo-btns">
           <label class="btn">${S.me.photo ? 'Change photo' : 'Add a photo'}<input type="file" accept="image/*" id="photoIn" hidden></label>
           <button type="button" class="btn" id="toonBtn" aria-expanded="false">🎳 Make a cartoon</button>
+          <button type="button" class="btn" id="bagBtn">Wear a paper bag</button>
           ${S.me.photo ? '<button type="button" class="linkish" id="photoDel">Remove photo</button>' : ''}
         </div>
       </div>
@@ -335,6 +336,11 @@ function afterMe() {
       catch (err) { msg(err.message || 'That didn’t work. Try again.'); useBtn.disabled = false; }
     });
   };
+  document.getElementById('bagBtn').onclick = async e => {
+    const btn = e.currentTarget; btn.disabled = true; msg('Putting the bag on…', 'ok');
+    try { const r = await api('/photo', { method: 'POST', body: await bagJpeg(C.colorOf({ ...C.S.players[S.me.playerId], id: S.me.playerId })), raw: true }); S.me = r.user; await C.reload(); }
+    catch (err) { btn.disabled = false; msg(err.message || 'That didn’t save. Try again.'); }
+  };
   document.getElementById('photoDel')?.addEventListener('click', async () => { try { const r = await api('/photo', { method: 'DELETE' }); S.me = r.user; await C.reload(); } catch (err) { msg(err.message); } });
   document.getElementById('logoutBtn').onclick = async () => { await api('/logout', { method: 'POST' }).catch(() => { }); S.me = null; await C.reload(); location.hash = '#/'; };
   document.getElementById('changeBtn').onclick = () => {
@@ -365,6 +371,20 @@ function afterMe() {
       catch (err) { msg(err.message); }
     };
   }).catch(() => { });
+}
+
+// The paper bag as a profile picture, on the bowler's own color (Nick, Dec 21 2026: an option, not the default)
+export function bagJpeg(color, size = 360) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d');
+      x.fillStyle = '#334'; x.fillStyle = color; x.fillRect(0, 0, size, size); x.drawImage(img, 0, 0, size, size);
+      c.toBlob(b => b ? resolve(b) : reject(new Error('That didn’t save. Try again.')), 'image/jpeg', .9);
+    };
+    img.onerror = () => reject(new Error('The paper bag didn’t load. Try again.'));
+    img.src = 'img/paper-bag.svg';
+  });
 }
 
 // Crop to a centered square and shrink, so photos stay small.

@@ -93,9 +93,9 @@ function avatar(p, size = 36) {
 }
 function avatarPlain(p, size = 36) {
   const st = `--av:${size}px;--av-fs:${Math.round(size * .42)}px;--av-bg:${colorOf(p)}`;
-  // no photo yet: paper bag over the head (Nick, Dec 21 2026)
+  // no photo yet: plain silhouette on purpose, so people want to change it; the paper bag is a pick (Nick, Dec 21 2026)
   return p.photo ? `<span class="avatar" style="${st}"><img src="${esc(p.photo)}" alt=""></span>`
-    : `<span class="avatar ph" style="${st}" title="No photo yet"></span>`;
+    : `<span class="avatar ph" style="${st}" title="No photo yet">${size >= 44 ? `<i>${esc(initials(p.name))}</i>` : ''}</span>`;
 }
 // flair: the bowler's emblem and title (titles.js), for the standings
 function who(id, { size = 32, link = true, nick = true, flair = false } = {}) {
@@ -1459,7 +1459,7 @@ document.addEventListener('pointermove', e => { if (!tip.hidden) { tip.style.lef
  * ================================================================== */
 async function reload() { await load(); route(); }
 const ACCT = installAccount({ S, pages, esc, avatar, empty, reload, colorOf });
-installNudge({ S, esc, avatar, P, reload });
+installNudge({ S, esc, avatar, P, reload, colorOf });
 installGames({ S, E, pages, esc, avatar, who, pl, linkNames, empty, fmtDate, fmtTime, P, matches, route });
 installTalk({ S, E, pages, esc, avatar, who, pl, linkNames, empty, fmtDate, P, route, load });
 installAttend({ S, E, esc, avatar, who, pl, linkNames, fmtDate, fmtTime, P, route });

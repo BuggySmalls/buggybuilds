@@ -1,7 +1,7 @@
 // "HEY <NAME>!" card at the top of the home page for any signed-in bowler with no photo, title or emblem (Nick, Dec 21 2026).
 // One thing at a time: photo, then title, then emblem. Titles and emblems only come up once they've unlocked one.
 // One tap opens the photo picker; the card is gone once they have a picture.
-import { api, squareJpeg } from './account.js';
+import { api, squareJpeg, bagJpeg } from './account.js';
 import { pickHook, TITLE_HOOKS, EMBLEM_HOOKS } from './nudge-hooks.js';
 import { wearGap } from './titles.js';
 
@@ -19,7 +19,7 @@ export function photoNudge(ctx) {
   const p = P(S.me.playerId); if (S.me.photo || p.photo) return wearNudge(p);
   hook = hookFor(ctx);
   return `<section class="nudge" aria-label="Add your photo"><div class="nudge-top">${avatar(p, 76)}<div><h2>Hey ${esc(p.name)}!</h2><p>${esc(hook.text)}</p></div></div>
-    <div class="nudge-go"><button type="button" class="btn primary" data-nudge-photo>Add your photo</button><a class="btn" href="#/me">Customize your profile</a></div>
+    <div class="nudge-go"><button type="button" class="btn primary" data-nudge-photo>Add your photo</button><button type="button" class="btn" data-nudge-bag>Wear a paper bag</button><a class="btn" href="#/me">Customize your profile</a></div>
     <p class="nudge-msg" id="nudgeMsg" role="status"${state ? '' : ' hidden'}>${esc(state)}</p></section>`;
 }
 // Their best few, one tap to wear. "No thanks" saves none, the same as picking No title in Edit profile, so the card stays gone.
@@ -37,7 +37,13 @@ export function installNudge(ctx) {
   // The picker lives outside the page so the 45s refresh can't throw it away while someone is choosing a photo
   picker = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', hidden: true, id: 'nudgePick' });
   document.body.append(picker);
-  document.addEventListener('click', e => { if (e.target.closest('[data-nudge-photo]')) picker.click(); });
+  document.addEventListener('click', async e => {
+    if (e.target.closest('[data-nudge-photo]')) return picker.click();
+    const bag = e.target.closest('[data-nudge-bag]'); if (!bag || bag.disabled) return;
+    bag.disabled = true; say('Putting the bag on…');
+    try { const r = await api('/photo', { method: 'POST', body: await bagJpeg(C.colorOf(C.P(C.S.me.playerId))), raw: true }); state = ''; C.S.me = r.user; await C.reload(); }
+    catch (err) { bag.disabled = false; say(err.message || 'That didn’t save. Try again.'); }
+  });
   picker.onchange = async () => {
     const file = picker.files[0]; picker.value = ''; if (!file) return;
     say('Uploading…');

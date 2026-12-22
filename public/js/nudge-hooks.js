@@ -4,8 +4,8 @@ export const HOOKS = [
   { key: 'hallway', label: 'picture in the hallway', text: () => 'They can’t hang your picture in the hallway if you don’t have one.' },
   { key: 'cops', label: 'hiding from the cops', text: () => 'No profile picture? What are you, hiding from the cops or something?' },
   { key: 'bag', label: 'paper bag option', text: () => 'We have a paper bag option if you’re camera shy.' },
-  { key: 'average', label: 'the paper bag’s average', text: x => x.avg ? `Right now you’re a paper bag. The paper bag is averaging ${x.avg}.` : '' },
-  { key: 'draw', label: 'team draw', text: x => x.teamNight ? 'The team draw is coming up. You’ll be played by a paper bag.' : '' },
+  { key: 'average', label: 'the silhouette’s average', text: x => x.avg ? `Right now you’re a blank silhouette. The silhouette is averaging ${x.avg}.` : '' },
+  { key: 'draw', label: 'team draw', text: x => x.teamNight ? 'The team draw is coming up. You’ll be played by your initials.' : '' },
   { key: 'mom', label: 'your mom checked the site', text: () => 'Your mom checked the site. She couldn’t find you.' },
 ];
 // Same card for a bowler with a photo but no title, then no emblem (Nick, Dec 21 2026). x = { n } = how many they've unlocked.

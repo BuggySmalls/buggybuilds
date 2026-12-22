@@ -41,7 +41,9 @@ async function athletesPage(request, env, url, pid) {
     '<meta name="twitter:card" content="summary_large_image">', '<meta name="twitter:title" content="CEREAL ATHLETES">', `<meta name="twitter:image" content="${url.origin}/img/og-athletes.jpg">`,
     `<script>if(!location.hash||location.hash==='#'||location.hash==='#/')history.replaceState(null,'',location.pathname+'${route}')</script>`,
   ].join('');
+  const drop = { element(e) { e.remove(); } }; // the league's own preview tags (index.html) give way to these
   return new HTMLRewriter()
+    .on('meta[property^="og:"]', drop).on('meta[name^="twitter:"]', drop)
     .on('head', { element(e) { e.prepend(tags, { html: true }); } })
     .on('title', { element(e) { e.setInnerContent('CEREAL ATHLETES'); } })
     .on('meta[name="description"]', { element(e) { e.setAttribute('content', ATH_DESC); } })

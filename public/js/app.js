@@ -121,7 +121,8 @@ function linkNames(text, { ci = false } = {}) {
 const pct = (x, d = 1) => x == null ? '—' : `${(x * 100).toFixed(d)}%`;
 const n0 = x => x == null ? '—' : Math.round(x).toLocaleString();
 const n1 = x => x == null ? '—' : (Math.round(x * 10) / 10).toFixed(1);
-function fmtDate(iso, o = { month: 'short', day: 'numeric' }) { return iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { ...o, timeZone: 'UTC' }) : ''; }
+// Month-long badges and titles are dated by title race ("2026-10/11"), not by day: those show the month name.
+function fmtDate(iso, o = { month: 'short', day: 'numeric' }) { return E.isPeriodKey(iso) ? E.monthName(iso, o.month === 'short') : iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { ...o, timeZone: 'UTC' }) : ''; }
 const dayName = iso => fmtDate(iso, { weekday: 'long', month: 'long', day: 'numeric' });
 function fmtTime(hm) { const [h, m] = hm.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; }
 const weekNo = n => n.idx + 1;
@@ -1072,7 +1073,7 @@ pages.faq = () => {
     qa('How does Pick’em work?', `<p>Before first ball, signed-in bowlers pick who bowls the <b>top series</b> (3 points), the <b>lowest series</b> (2 points), whether anyone bowls a <b>200 game</b> (1 point), and the winner of each match to watch (1 point each, by series). Picks lock at ${fmtTime(L.startTime)}, and then everyone’s picks are visible. Ties count as right for everyone tied. Most points over the season wins. <a href="#/pickem">Make your picks</a>.</p>`),
     qa('What’s a call-out?', `<p>Open another bowler’s profile and call them out for the next night, with an optional line of trash talk. Whoever bowls the higher series that night wins. If either of you doesn’t bowl, it’s no contest. Up to three call-outs a night, and you can take one back until first ball. Your call-out record shows on your profile.</p>`),
     qa('What’s Chit Chat?', `<p>The league’s message board (the Chat tab). Post whatever you want (up to 1,000 characters), with a picture or GIF if you like, to everyone or aimed at one bowler. Attach a photo or GIF from your phone, paste one in, or paste a Giphy or Tenor link. Badges show up in the chat the night they’re earned, and betcha results land there too. Three buttons at the top jump to the chat, the achievement feed and betchas. The newest chit chat and betchas sit on the home page, just under the big league banner. You can delete your own posts.</p>`),
-    qa('How do notifications work?', `<p>The bell at the top lights up when someone posts or calls someone out. For betchas, you only get notified about your own: when someone bets you, when they take or chicken out of yours, and when you owe or are owed after the night. Everyone else’s betchas are in Chit Chat. Stuff aimed at you is marked “for you.” New things also pop up at the top of the screen while the site is open. Sign in so the site knows what’s aimed at you.</p>`),
+    qa('How do notifications work?', `<p>The bell at the top lights up when someone posts or calls someone out. For betchas, you only get notified about your own: when someone bets you, when they take or chicken out of yours, and when you owe or are owed after the night. Everyone else’s betchas are in Chit Chat. Stuff aimed at you is marked “for you.” New things also pop up at the top of the screen while the site is open. You need to be signed in to see the bell.</p>`),
     qa('What’s a Betcha?', `<p>Tap Betcha on someone’s profile or on the Players page, say what’s on the line (loser buys a round, wears the cereal box hat, whatever), and send it. They have until first ball to take the bet or chicken out, and everyone sees which. Higher series that night wins. If either of you doesn’t bowl, it’s no contest, and a tie is a push. Put a dollar amount in what’s on the line (“$5”, “5 bucks”, “ten dollars”, “$2.50”, up to $100; cents are fine) and the winner gets it added to their Purse winnings once they confirm they got paid. The purse rounds each betcha up to the next whole dollar, so a $2.50 bet adds $3. Made it a text bet (like “loser buys a round”) and want money on it after all? Either of you can tap “+ add $” on the betcha before it’s settled. Amount wrong, or need to change it? Tap “adjust $” on any betcha to fix the dollars (that beats whatever was typed in the stakes; 0 takes the money off). Nick can adjust any betcha, even after it’s settled. Every open Betcha shows on the home page, under the big league banner.</p>`),
     qa('How do I settle a Betcha?', `<p>Once the scores go up, the bell tells the loser to pay up and the winner to watch for it. Only the winner has to do anything: tap “Got paid” once the money (or the round) shows up, and it’s settled. The loser can tap “I paid” as a heads-up, but doesn’t have to. Both buttons are in Settle up in Chit Chat. If there’s a dollar amount on it, it goes on the winner’s Purse winnings as soon as they tap “Got paid.” Until then it sits under “Betchas waiting to settle” on the Purse page.</p>`),
     qa('I bowled before I made an account. Do my scores carry over?', `<p>Yes. Nick logs scores under the name on the lane screen. When you sign up, pick that name from the list (or later on your profile page) and those games become yours. If the wrong person grabs your name, tell Nick.</p>`),
@@ -1261,7 +1262,7 @@ pages.power = () => {
   const now = powerAt(idx), prev = idx > 0 ? Object.fromEntries(powerAt(idx - 1).map(r => [r.id, r.rank])) : {};
   const comments = S.data.powerRankings?.[n.id]?.comments || {};
   return `
-  <div><h1 class="page-title">Power rankings</h1><p class="page-intro">Who's actually bowling well right now. Recent form counts most: last three nights 35%, season average 25%, game wins against the field 20%, consistency 10%, trend 10%.</p></div>
+  <div><h1 class="page-title">Power rankings</h1><p class="page-intro">Who's actually bowling well right now. Recent form counts most: last three nights 35%, season average 25%, game wins against the field 20%, consistency 10%, trend 10%. Miss three nights in a row and you drop off until you’re back.</p></div>
   <div class="controls"><label class="field">Week<select data-qsel="wk">${S.nights.map((x, i) => `<option value="${i + 1}" ${i === idx ? 'selected' : ''}>Week ${i + 1} · ${fmtDate(x.date)}</option>`).join('')}</select></label></div>
   <section class="panel"><div class="list">
   ${now.map(r => { const was = prev[r.id]; const mv = was ? was - r.rank : 0; const recent = S.nights.slice(Math.max(0, idx - 2), idx + 1).map(x => x.byPid[r.id]?.series ?? null);
@@ -1407,6 +1408,7 @@ function route() {
     const k = a.getAttribute('href').slice(2) || 'home';
     if (k === navKey) { a.setAttribute('aria-current', 'page'); if (a.closest('.nav') && innerWidth > 720) a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else a.removeAttribute('aria-current');
   });
+  { const nm = $('#navMore'); if (nm) { nm.open = false; nm.toggleAttribute('data-active', !!nm.querySelector('[aria-current]')); } }
   const more = document.querySelector('.tabbar [data-more]');
   if (more) more.toggleAttribute('data-active', !['home', 'standings', 'scores', 'talk'].includes(navKey));
   document.body.classList.remove('sheet-open');
@@ -1419,6 +1421,8 @@ function route() {
       // Standings: the table comes first, so all three bars go under the page (Nick, Dec 16 2026)
       if (key === 'standings' || key === 'scores') app.after(att, joinBar, ideas);
       else if (key === 'home') { $('#sampleBar').before(att); app.after(joinBar, ideas); }
+      // Signed out: one slim sign-in line up top, the rest under the page (Nick, Dec 22 2026)
+      else if (!joinBar.hidden) { $('#sampleBar').before(joinBar); app.after(att, ideas); }
       else $('#sampleBar').before(ideas, att, joinBar);
     } }
   try { renderBell(); renderAttendBar(); renderIdeas(); if (key === 'home') popNewest(); } catch (e) { console.error(e); }

@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cereal Bowlers · Kingstown Bowl</title>
 <meta name="description" content="Standings, stats, monthly championships, power rankings and rivalries for our Wednesday bowling league at Kingstown Bowl.">
+<meta property="og:title" content="Cereal Bowlers">
+<meta property="og:description" content="Standings, stats, monthly championships, power rankings and rivalries for our Wednesday bowling league at Kingstown Bowl.">
+<meta property="og:image" content="https://cerealbowlers.org/img/og-league.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://cerealbowlers.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cereal Bowlers">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cerealbowlers.org/img/og-league.jpg">
 <meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -40,14 +50,16 @@
       <a href="#/stats">Statistics</a>
       <a href="#/schedule">Schedule</a>
       <a href="#/championships">Monthly Championships</a>
-      <a href="#/power">Power Rankings</a>
-      <a href="#/leaderboards">Leaderboards</a>
-      <a href="#/purse">Purse</a>
-      <a href="#/records">League Records</a>
-      <a href="#/rivalries">Rivalries</a>
-      <a href="#/cliques">Cliques</a>
-      <a href="#/leagues">Leagues</a>
-      <a href="#/arcade">Arcade</a>
+      <details class="nav-more" id="navMore"><summary>More</summary><div class="nav-drop">
+        <a href="#/power">Power Rankings</a>
+        <a href="#/leaderboards">Leaderboards</a>
+        <a href="#/purse">Purse</a>
+        <a href="#/records">League Records</a>
+        <a href="#/rivalries">Rivalries</a>
+        <a href="#/cliques">Cliques</a>
+        <a href="#/leagues">Leagues</a>
+        <a href="#/arcade">Arcade</a>
+      </div></details>
     </nav>
   </div>
   
@@ -55,7 +67,7 @@
 <div class="ticker" id="ticker" aria-label="Latest scores"></div>
 <div class="ideas-bar" id="ideasBar" role="region" aria-label="Site suggestions" hidden></div>
 <div class="attend-bar" id="attendBar" role="region" aria-label="Confirm your attendance" hidden></div>
-<a class="join-bar" id="joinBar" href="#/join" hidden><span class="wrap"><b>Bowlers:</b> make your profile. Photo, nickname, favorite cereal. No email needed. <u>Join</u></span></a>
+<a class="join-bar" id="joinBar" href="#/login" hidden><span class="wrap"><b>Bowling with us?</b> Sign in or join. <u>Go</u></span></a>
 <div class="sample-bar" id="sampleBar" hidden><div class="wrap"><b>Preview mode.</b> These are our real bowlers, but every score is made up so you can see how the site works. Real stats start after opening night.</div></div>
 <main class="wrap" id="app" tabindex="-1">
   <div class="empty"><strong>Loading the scoresheet…</strong></div>
@@ -87,7 +99,8 @@ document.addEventListener('click', e => {
   if (m) { const open = document.body.classList.toggle('sheet-open'); m.setAttribute('aria-expanded', open); }
   else if (c) { document.body.classList.remove('sheet-open'); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('sheet-open'); });
+document.addEventListener('click', e => { const n = document.getElementById('navMore'); if (n.open && (!n.contains(e.target) || e.target.closest('.nav-drop a'))) n.open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.body.classList.remove('sheet-open'); document.getElementById('navMore').open = false; } });
 </script>
 <script type="module" src="js/app.js"></script>
 </body>

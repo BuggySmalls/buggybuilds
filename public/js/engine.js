@@ -439,7 +439,8 @@ export function powerRankings(data, nights, uptoIdx = nights.length - 1) {
   if (!slice.length) return [];
   const agg = aggregate(data, slice);
   const recent = aggregate(data, slice.slice(-3));
-  const ids = data.players.filter(p => p.active !== false && agg[p.id].games).map(p => p.id);
+  // Only bowlers with a game in the last three nights (Nick, Dec 22 2026)
+  const ids = data.players.filter(p => p.active !== false && recent[p.id].games).map(p => p.id);
   if (!ids.length) return [];
   const rec = ids.map(id => recent[id].avgExact ?? agg[id].avgExact);
   const sea = ids.map(id => agg[id].avgExact);

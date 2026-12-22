@@ -127,7 +127,8 @@ function ago(ms) {
  * ------------------------------------------------------------------ */
 export function renderBell() {
   const bell = document.getElementById('bell'); if (!bell) return;
-  bell.hidden = !C.S.games;
+  bell.hidden = !C.S.games || (!C.S.me && !meUnknown); // signed out: nothing here is for you (Nick, Dec 22 2026)
+  if (bell.hidden) closePanel();
   const n = unread().length;
   bell.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 002.4-2h-4.8A2.5 2.5 0 0012 22zm7-6V11a7 7 0 00-5.5-6.8V3.5a1.5 1.5 0 00-3 0v.7A7 7 0 005 11v5l-2 2v1h18v-1z"/></svg>${n ? `<b>${n > 9 ? '9+' : n}</b>` : ''}`;
   bell.setAttribute('aria-label', n ? `Notifications, ${n} new` : 'Notifications');
@@ -170,6 +171,7 @@ function hideToast() { const t = document.getElementById('toast'); if (!t) retur
 
 // Pop up the newest thing you haven't seen (once per item), e.g. when the home page opens
 export function popNewest() {
+  if (!C.S.me) return;
   const x = unread()[0];
   if (x && store.get(TOAST_KEY) !== x.id) showToast(x);
 }
@@ -240,6 +242,10 @@ function betForm() {
  * Badges in the shit talk section (Nick, Oct 28 2026): every badge as it's earned, newest first.
  * Logged nights come from S.achievements; tonight's come from the live lane scores (marked Live, unchecked).
  * ------------------------------------------------------------------ */
+// Adds the year to a date from another year, so N8's 2025 hole in one doesn't read like this year's
+const dayFmt = (d, o) => C.fmtDate(d, String(d).slice(0, 4) === String(new Date().getFullYear()) ? o : { ...o, year: 'numeric' });
+// Month-long badges carry the title race ("2026-10/11"); in the feed they land on the last night of that race
+const feedDay = d => C.E.isPeriodKey(d) ? C.S.nights.filter(n => C.E.periodKey(C.S.data, n.date) === d).at(-1)?.date : d;
 function badgeItems() {
   const out = [], add = (ach, live, onlyDate) => {
     for (const [pid, keys] of Object.entries(ach || {})) for (const [key, e] of Object.entries(keys)) for (const x of e.log || []) {
@@ -255,14 +261,15 @@ function badgeItems() {
     const d = liveDate(), L = d && liveCalc(d);
     if (L) add(E.achievements(L.data, L.nights, C.S.champs), true, d);
   } catch (e) { console.error(e); }
-  return out.sort((a, b) => b.date.localeCompare(a.date) || (b.game || 0) - (a.game || 0));
+  for (const x of out) x.date = feedDay(x.date);
+  return out.filter(x => x.date).sort((a, b) => b.date.localeCompare(a.date) || (b.game || 0) - (a.game || 0));
 }
 const bfCls = b => b.tone === 'shame' ? 'shame' : b.manual ? 'pick' : b.gold ? 'gold' : b.silver ? 'silver' : 'skill';
 function badgeRow(x) {
-  const { esc, avatar, P, fmtDate } = C, cls = bfCls;
+  const { esc, avatar, P } = C, cls = bfCls;
   return `<button type="button" class="bf-item ${cls(x.b)}" ${x.u ? `data-unlock="${esc(x.pid)}:${x.u.key}"` : `data-badge="${esc(x.pid)}:${esc(x.b.key)}"`}>
     ${avatar(P(x.pid), 30)}<span class="bf-body"><span class="bf-top"><b>${esc(P(x.pid).name)}</b> ${x.u ? (x.up ? 'leveled up the title' : 'unlocked the title') : 'earned'} ${x.u ? '' : `<span class="bf-icon">${esc(x.b.icon || '')}</span>`} <b>${esc(x.b.name)}</b>${x.times > 1 ? ` ×${x.times}` : ''}${x.up ? ` <span class="bf-up">now ${esc(x.up)}</span>` : ''}</span>
-    <span class="bf-when">${x.live ? '<span class="bf-live">Live*</span> ' : ''}${esc(fmtDate(x.date, { month: 'short', day: 'numeric' }))}${x.game ? ` · Game ${x.game}` : ''}${x.detail ? ` · ${esc(x.detail)}` : ''}</span></span></button>`;
+    <span class="bf-when">${x.live ? '<span class="bf-live">Live*</span> ' : ''}${esc(dayFmt(x.date, { month: 'short', day: 'numeric' }))}${x.game ? ` · Game ${x.game}` : ''}${x.detail ? ` · ${esc(x.detail)}` : ''}</span></span></button>`;
 }
 function badgeStrip(max) {
   const list = badgeItems().slice(0, max); if (!list.length) return '';
@@ -293,8 +300,8 @@ function boardItems(maxPosts) {
   return out.sort((a, b) => b.at - a.at);
 }
 function badgeGroup(gr) {
-  const { esc, fmtDate } = C, shown = 4, list = gr.list;
-  const day = fmtDate(gr.date, { weekday: 'short', month: 'short', day: 'numeric' });
+  const { esc } = C, shown = 4, list = gr.list;
+  const day = dayFmt(gr.date, { weekday: 'short', month: 'short', day: 'numeric' });
   const strip = xs => `<div class="bf-list">${xs.map(badgeRow).join('')}</div>`;
   return `<div class="feed-badges"><div class="fb-head">🏅 <b>${list.length} badge${list.length === 1 ? '' : 's'} earned</b> <span class="muted">· ${esc(day)}${gr.live ? ' · <span class="bf-live">Live*</span>' : ''}</span></div>
     ${strip(list.slice(0, shown))}${list.length > shown ? `<details class="fb-more"><summary>Show ${list.length - shown} more</summary>${strip(list.slice(shown))}</details>` : ''}</div>`;
@@ -330,7 +337,7 @@ function chatLog() {
   if (!items.length) return '<p class="small muted cm-empty">Nobody’s said anything yet. Be the first.</p>';
   let day = '', prev = null; const out = [];
   for (const x of items) {
-    const d = dayKey(x.at); if (d !== day) { day = d; prev = null; out.push(`<div class="cm-day"><span>${C.esc(C.fmtDate(d, { weekday: 'short', month: 'short', day: 'numeric' }))}</span></div>`); }
+    const d = dayKey(x.at); if (d !== day) { day = d; prev = null; out.push(`<div class="cm-day"><span>${C.esc(dayFmt(d, { weekday: 'short', month: 'short', day: 'numeric' }))}</span></div>`); }
     out.push(x.kind === 'post' ? bubble(x.p, prev) : `<div class="cm-sys">${x.kind === 'badges' ? badgeGroup(x.gr) : betResult(x.b, x.r)}</div>`); prev = x;
   }
   return out.join('');

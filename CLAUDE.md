@@ -189,6 +189,9 @@ Nick cleared the old roster: bowlers now make their own profiles on the site. Lo
 
 - Leaderboards counts (Nick, Dec 21 2026): Strikes, Spares, Turkeys and 150 games tabs on `#/leaderboards` (`COUNT_BOARDS` in app.js; also in the Statistics category list). Counts come from `E.aggregate` (`strikes`, `spares`, `turkeys`, `g150`); Turkeys = one per run of 3+ strikes in a game, same as the badge; 150 games = 150 and up. Games logged without frames can't count for the first three, and the page says how many.
 
+- Tidy-up (Nick, Dec 22 2026): signed out, the bell and pop-ups are hidden and other pages show one slim sign-in line on top (`#joinBar`), with the attendance and ideas bars under the page; signed in is unchanged. Desktop nav keeps eight links, the rest sit in `#navMore` (put new pages there). Pick'em lists checked-in bowlers first. Power Rankings only rank bowlers with a game in the last three nights. Month-long badges (dated by title race, "2026-10/11") land on that race's last night in Chit Chat (`feedDay`), and dates from another year show the year (`dayFmt`). Link preview for the main site: og tags in index.html + `img/og-league.jpg`; `athletesPage` strips them and adds its own.
+- Privacy, waiting on Nick (raised Dec 22 2026): the ntfy topic is public in league.json, so move to a new one set as `NTFY_TOPIC` in Cloudflare, and only then drop `notify` from league.json. The repo is public, so the `records` branch (lane costs, printouts) is too, until he makes it private.
+
 ## Open items (update this list as things change)
 - Queue (`queue`, aka Q, ZQ) = another Zack, NOT Fontes (Nick, Dec 16 2026). First night Dec 16. If "Zack" shows on a lane screen, ask which one.
 - Dec 2 2026 logged into `events` from liveAdd (Dec 9 2026) after it dropped off the site: the live board only shows the newest unlogged night, so once Dec 9 scores went live, Dec 2 vanished. Frames missing (totals only): Kayleigh G2+G3, Sydney G2+G3, Timmy G3. Recheck against printouts if Nick sends them.
@@ -196,7 +199,7 @@ Nick cleared the old roster: bowlers now make their own profiles on the site. Lo
 - "Matt" on the lane screen = The Machine (`the-machine`) unless Nick says otherwise (Nick, Dec 16 2026; was Big Money). Big Money keeps Oct 21 and Nov 11.
 - Poll `champ-scoring-2026-11` is still open; December title race runs on current rules (scratch, points by weekly finish) until Nick decides.
 
-- Dec 16 game 1, lane 20: a graphic covered frames. Guessed to fit the visible running totals (Nick: "guess if you have to"): Deedra 4-5, K8 4-7, Butch 5-8. Totals are right. Correct from the printout when logging.
+- Dec 16 2026 logged into `events` from the approved live scores (Dec 22 2026), all 14 bowlers with teams; `liveAdd` cleared. No frames for game 3 of K8 and Butch. Lane 20 game 1: a graphic covered frames, so Deedra 4-5, K8 4-7 and Butch 5-8 are guesses that fit the running totals (Nick: "guess if you have to"). Totals are right. Correct if a printout turns up.
 - K8lyn (`k8lyn`, aka Katelyn, account made Dec 16 2026) is NOT K8 (`kate`). Assumed same skill as Sydney for the Dec 16 teams. Lanes hidden that night (Nick: "just teams").
 
 ## Before every push

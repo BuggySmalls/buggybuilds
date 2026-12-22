@@ -1942,3 +1942,16 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 /* .nudge-wear: their best titles or emblems, tap to wear */
 .nudge-wear{display:flex;flex-wrap:wrap;gap:10px} .nudge-wear button{display:flex;align-items:center;justify-content:center;max-width:100%;min-height:52px;min-width:72px;padding:6px 10px;border:3px solid #111;border-radius:12px;background:#1B1530;color:#fff;box-shadow:var(--pop);cursor:pointer} .nudge-wear button:has(.ttl){flex:1 1 100%} .nudge-wear .ttl{margin:0;max-width:100%;font-size:14px} .nudge-wear button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .nudge .nudge-msg{margin:0;font-size:14px}
+
+/* Dec 22 2026: header fits beside the bell, More menu on desktop, slim sign-in line, Pick'em groups */
+@media (max-width:720px){.logo-name{display:block;font-size:clamp(14px,4.7vw,21px);overflow:visible}.logo-sub{font-size:11px}.top-row .logo{gap:8px}}
+.top .nav{overflow:visible;flex-wrap:wrap}
+@media (max-width:720px){.top .nav{display:none}}
+.nav-more{position:relative;flex:none}
+.nav-more summary{list-style:none;cursor:pointer;font:400 13px var(--display);letter-spacing:.03em;color:#fff;text-transform:uppercase;padding:7px 12px;border:3px solid transparent;border-radius:10px}
+.nav-more summary::-webkit-details-marker{display:none}
+.nav-more summary::after{content:"";display:inline-block;margin-left:7px;border:5px solid transparent;border-top-color:currentColor;border-bottom:0;vertical-align:middle}
+.nav-more summary:hover{color:#111;background:var(--maple)}
+.nav-more[open] summary,.nav-more[data-active] summary{background:#111;color:var(--maple);border-color:#111}
+.nav-drop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;gap:2px;min-width:210px;padding:8px;background:#111;border:3px solid var(--maple);border-radius:14px;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+.pq-opts .pq-sub{flex:0 0 100%;font:600 12px var(--body);color:var(--muted);margin-top:4px}

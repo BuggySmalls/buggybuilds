@@ -259,13 +259,18 @@ function pickemPage() {
   const night = (date && S.games.picks[date]) || { counts: {}, mine: {} };
   const locked = date ? (nx.live || lockMs(date) <= Date.now()) : true;
   const canPick = !!S.me && !locked;
+  // Checked-in bowlers first, the rest under a line (Nick, Dec 22 2026)
+  const inSet = new Set((S.games.attendance?.[date]?.yes || []).map(x => x.pid));
   const bowlers = [...S.active].sort((a, b) => a.name.localeCompare(b.name));
+  const going = bowlers.filter(p => inSet.has(p.id)), others = bowlers.filter(p => !inSet.has(p.id));
   const ms = C.matches();
   const count = (k, v) => night.counts?.[k]?.[v] || 0;
   const chip = (k, v, label, av) => {
     const on = night.mine?.[k] === v, n = count(k, v);
     return `<button type="button" class="pick${on ? ' on' : ''}" data-pick="${esc(k)}|${esc(v)}" aria-pressed="${on}" ${canPick ? '' : 'disabled'}>${av ? avatar(P(v), 26) : ''}<span>${esc(label)}</span>${n ? `<em>${n}</em>` : ''}</button>`;
   };
+  const chips = (k, ps) => ps.map(p => chip(k, p.id, p.name, true)).join('');
+  const everyone = k => going.length && others.length ? `<span class="pq-sub">Checked in</span>${chips(k, going)}<span class="pq-sub">Not checked in yet</span>${chips(k, others)}` : chips(k, bowlers);
   const q = (title, pts, k, body) => `<div class="pq"><div class="pq-head"><b>${title}</b><span class="pq-pts">${pts} pt${pts > 1 ? 's' : ''}</span></div><div class="pq-opts">${body}</div>${locked && night.byPlayer ? whoPicked(k) : ''}</div>`;
   const whoPicked = k => { const by = Object.entries(night.byPlayer || {}).filter(([, p]) => p[k]); return by.length ? `<p class="small muted pq-who">${by.map(([pid, p]) => `${C.pl(pid)} → ${k === 'h200' ? esc(p[k]) : C.pl(p[k])}`).join(' · ')}</p>` : ''; };
 
@@ -282,8 +287,8 @@ function pickemPage() {
     ${!S.me && !locked ? `<div class="join-cta"><div><b>Want in?</b><span>Sign in to make your picks. Numbers show how many people picked each one.</span></div><a class="btn primary" href="#/login">Sign in</a></div>` : ''}
     ${bowlers.length < 2 ? empty('Need more bowlers', 'Picks open once at least two people have signed up.') : `
     ${ms.map(m => q(`${C.pl(m.a)} vs ${C.pl(m.b)}${m.motw ? ' · Match of the week' : ''}`, PICK_POINTS.match, `m:${m.a}~${m.b}`, chip(`m:${m.a}~${m.b}`, m.a, P(m.a).name, true) + chip(`m:${m.a}~${m.b}`, m.b, P(m.b).name, true))).join('')}
-    ${q('Who bowls the top series?', PICK_POINTS.top, 'top', bowlers.map(p => chip('top', p.id, p.name, true)).join(''))}
-    ${q('Who bowls the lowest series?', PICK_POINTS.low, 'low', bowlers.map(p => chip('low', p.id, p.name, true)).join(''))}
+    ${q('Who bowls the top series?', PICK_POINTS.top, 'top', everyone('top'))}
+    ${q('Who bowls the lowest series?', PICK_POINTS.low, 'low', everyone('low'))}
     ${q('Does anyone bowl a 200 game?', PICK_POINTS.h200, 'h200', chip('h200', 'yes', 'Yes') + chip('h200', 'no', 'No'))}
     ${canPick ? '<p class="small faint">Tap again to clear a pick. You can change picks until first ball.</p>' : ''}`}
     <p class="acct-msg" id="pickMsg" role="alert" hidden></p>

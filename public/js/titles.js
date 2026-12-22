@@ -126,7 +126,7 @@ function openUnlock(pid, key) {
     <div class="tt-top">${plate({ key, level: pid ? l.level : 1, text: u.name })}<p><b class="tt-how">${got ? (mine ? 'How you unlocked it' : 'How it was unlocked') : 'How to unlock'}</b>${esc(u.desc)}</p></div>
     <p class="bd-tier">${u.once ? 'Once only' : u.unit || u.key === 'basementDweller' ? 'Running total' : u.steps[0] > 1 ? 'Common' : u.steps[4] === 10 ? 'Rare' : 'Regular'}</p>
     ${u.once ? '' : `<div class="lv-row">${u.steps.map((s, i) => `<span class="lv-chip lv${i + 1}${l.level > i ? '' : ' off'}">${LEVELS[i]} <b>${num(s)}</b></span>`).join('')}</div>`}
-    ${pid ? `<p class="bd-sub">${mine ? 'You' : esc(P(pid).name)} · ${got ? (u.unit ? `${num(got.n)} ${u.unit}` : u.once ? 'unlocked' : `got it ${got.n} time${got.n === 1 ? '' : 's'}`) : 'not unlocked yet'}${got?.date ? ` · first ${fmtDate(got.date, { month: 'short', day: 'numeric' })}` : ''}${got?.detail ? ` · ${esc(got.detail)}` : ''}</p>` : ''}
+    ${pid ? `<p class="bd-sub">${mine ? 'You' : esc(P(pid).name)} · ${got ? (u.unit ? `${num(got.n)} ${u.unit}` : u.once ? 'unlocked' : `got it ${got.n} time${got.n === 1 ? '' : 's'}`) : 'not unlocked yet'}${got?.date ? ` · first ${fmtDate(got.date, { month: 'short', day: 'numeric', ...(got.date.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: 'numeric' }) })}` : ''}${got?.detail ? ` · ${esc(got.detail)}` : ''}</p>` : ''}
     <p class="tt-who-h">Who has it</p><p class="small">${best.length ? best.map(x => pl(x.p.id) + (u.once ? '' : ` ×${x.l.n.toLocaleString()}`)).join(', ') : 'Nobody has it yet'}</p>
     ${mine && got ? '<a class="btn primary" href="#/me">Wear it</a>' : ''}</div>`;
   if (!d.open) d.showModal();

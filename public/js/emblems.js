@@ -26,7 +26,7 @@ export const EMBLEMS = [
   { key: 'emHolyOne', img: 'holyone', name: 'Stairway to the Cup', feat: 'holyOne' },  // Nick's picture, Dec 21 2026
   { key: 'emBust', img: 'bust', name: 'Fallen Philosopher', feat: 'gutterLane' },  // Dec 21 2026
   { key: 'emBarberPole', img: 'barberpole', name: 'Just a Trim', feat: 'haircut' },
-  { key: 'emCerealPunch', img: 'cerealpunch', name: 'Part of a Balanced Breakfast', feat: 'whoHurtYou' },  // Dec 22 2026: comic ink
+  { key: 'emCerealPunch', img: 'cerealpunch2', name: 'Part of a Balanced Breakfast', feat: 'whoHurtYou' },  // Dec 22 2026: 3D render (redo of the comic-ink one Nick graded C+/B-)
   { key: 'emNineLives', img: 'ninelives', name: 'Nine Lives', feat: 'nineLives' },  // Dec 22 2026: woodblock print
   // Lettered emblems (Nick's notes, Dec 17 2026): white bubble-letter 3/5, and live ones that show your running count
   { key: 'emThreeFifteen', text: '3/5', name: '3/5', feat: 'threeFifteen' },

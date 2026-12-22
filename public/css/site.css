@@ -1927,17 +1927,17 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .ttl.tban.full.whiskey{--art:url(/img/titles/wildneat-r.png) right .15em center/auto 100% no-repeat padding-box,}
 .ttl.tban.full.greek{--art:url(/img/titles/gutterlane-r.png) right .3em center/auto min(100%,2.7em) no-repeat padding-box,}
 .ttl.tban.full.barber{--art: }
-.ttl.tban.full.comic{--art:url(/img/titles/whohurtyou-r.png) right .1em center/auto 100% no-repeat padding-box,}
+.ttl.tban.full.cereal{--art:url(/img/titles/whohurtyou2-r.png) right .2em center/auto 100% no-repeat padding-box,}
 .ttl.tban.full.ukiyo{--art:url(/img/titles/ninelives-l.png) left .25em center/auto 100% no-repeat padding-box,url(/img/titles/ninelives-r.png) right .15em center/auto 100% no-repeat padding-box,}
-.ttl.tban.full:is(.whiskey,.greek,.barber,.comic,.ukiyo){background:var(--art) var(--bimg) center/100% 100% no-repeat padding-box,var(--lv,#4A4060) border-box;justify-content:center;text-align:center}
-.ttl.tban.full.off:is(.whiskey,.greek,.barber,.comic,.ukiyo){background:linear-gradient(rgba(42,35,64,.6),rgba(42,35,64,.6)) padding-box,var(--art) var(--bimg) center/100% 100% no-repeat padding-box,#4A4060 border-box}
+.ttl.tban.full:is(.whiskey,.greek,.barber,.cereal,.ukiyo){background:var(--art) var(--bimg) center/100% 100% no-repeat padding-box,var(--lv,#4A4060) border-box;justify-content:center;text-align:center}
+.ttl.tban.full.off:is(.whiskey,.greek,.barber,.cereal,.ukiyo){background:linear-gradient(rgba(42,35,64,.6),rgba(42,35,64,.6)) padding-box,var(--art) var(--bimg) center/100% 100% no-repeat padding-box,#4A4060 border-box}
 .ttl.tban.full.whiskey{padding:.5em 2.9em .5em 1.4em} .ttl.tban.full.whiskey>span{text-transform:none;letter-spacing:.02em;color:#2A1408;text-shadow:0 1px 0 rgba(255,246,220,.8)}
 .ttl.tban.full.greek{padding:.62em 2.7em .62em 1em} .ttl.tban.full.greek>span{font-weight:900;letter-spacing:.03em;color:#190D08;text-shadow:0 1px 0 rgba(255,190,130,.55)}
-.ttl.tban.full.comic{padding:.5em 3.2em .5em 1.2em} .ttl.tban.full.comic>span{letter-spacing:.04em;color:#FFD43A;text-shadow:-2px -2px 0 #120A0E,2px -2px 0 #120A0E,-2px 2px 0 #120A0E,2px 2px 0 #120A0E,0 3px 0 #120A0E,3px 4px 0 #120A0E}
+.ttl.tban.full.cereal{padding:.55em 3.6em .55em 1.3em} .ttl.tban.full.cereal>span{letter-spacing:.04em;color:#F7EBD2;text-shadow:0 2px 0 #5E0A08,0 0 6px rgba(60,0,0,.45)}
 .ttl.tban.full.ukiyo{padding:.62em 3.1em .62em 2.6em} .ttl.tban.full.ukiyo>span{text-transform:none;letter-spacing:.03em;color:#17141A;text-shadow:0 1px 0 rgba(255,250,235,.7)}
-.who-cell>.ttl.tban.full.comic>span{text-shadow:-1px -1px 0 #120A0E,1px -1px 0 #120A0E,-1px 1px 0 #120A0E,1px 1px 0 #120A0E,1px 2px 0 #120A0E}
+.who-cell>.ttl.tban.full.cereal>span{text-shadow:0 1px 0 #5E0A08}
 .ttl.tban.full.barber{padding:.5em 3.3em} .ttl.tban.full.barber>span{text-transform:none;letter-spacing:.02em;color:#FFD968;text-shadow:0 1.5px 0 #4A2C00,0 0 6px rgba(0,8,30,.8)}
-.ttl.tban.full.off:is(.whiskey,.greek,.barber,.comic,.ukiyo)>span{color:#D9D2E8;text-shadow:0 1px 2px #000}
+.ttl.tban.full.off:is(.whiskey,.greek,.barber,.cereal,.ukiyo)>span{color:#D9D2E8;text-shadow:0 1px 2px #000}
 /* "Hey <name>!" add-your-photo card (Nick, Dec 21 2026) */
 .nudge{display:flex;flex-direction:column;gap:14px;padding:16px;border:4px solid #111;border-radius:22px;box-shadow:var(--pop-lg);background:var(--red);color:#111}
 .nudge-top{display:flex;align-items:center;gap:14px} .nudge-top>div{min-width:0}

@@ -23,7 +23,7 @@ export default {
   wildNeat: { full: 'wildneat.jpg', bg: ['#EBD8AC', '#C9A45C'], font: 'Rye', cls: 'whiskey' },
   gutterLane: { full: 'gutterlane.jpg', bg: ['#E07C38', '#9C4216'], font: 'Cinzel', cls: 'greek' },
   haircut: { full: 'haircut.jpg', bg: ['#234F96', '#081A40'], font: '"Alfa Slab One"', cls: 'barber' },
-  whoHurtYou: { full: 'whohurtyou.jpg', bg: ['#E0222C', '#A50F1A'], font: '"Titan One"', cls: 'comic' },  // Dec 22 2026: cereal box, punched through
+  whoHurtYou: { full: 'whohurtyou2.jpg', bg: ['#BC3025', '#8E1A12'], font: 'Ultra', cls: 'cereal' },  // Dec 22 2026 redo: the box's red stock, a 3D fist punched out the right end
   nineLives: { full: 'ninelives.jpg', bg: ['#F1E6CC', '#1F3A68'], font: '"Zen Antique"', cls: 'ukiyo' },  // Dec 22 2026: woodblock print, the cat already left
   levelUp: { img: 'ghostsocks', bg: ['#26203A', '#6E6890'], font: 'Rye' },
 };

@@ -228,6 +228,13 @@ eq([E.frameStats(E.parseFrames('-9 5- -/ 1- F3 X 11 11 11 X-1')).gutters, E.fram
     ok(uz.amy.haircut?.n === 2 && !uz.ben.wildNeat && uz.ben.gutterLane?.n === 1 && !uz.amy.gutterLane, 'haircut, gutter lane, and no neat pour without the win');
     z.events[0].scores.amy = [20, 20, 20]; const n2 = E.buildNights(z); ok(unlocks(z, n2, E.achievements(z, n2, null)).ben.wildNeat?.n === 1, 'neat pour with the win');
   }
+  { // Dec 22 2026: Who Hurt You = a game 50 over your average coming in; Nine Lives = five 9s on the first ball in one game
+    const z = base(); z.events.push({ date: '2026-10-21', status: 'completed', scores: { amy: [100, 100, 100], ben: [46, 36, 90], cal: [80, 80, 80] }, frames: { ben: ['9- 9- 9- 9- 9/ -- -- -- -- --', '9- 9- 9- 9- -- -- -- -- -- --', null] } },
+      { date: '2026-10-28', status: 'completed', scores: { amy: [100, 160, 149], ben: [90, 90, 90], cal: [80, 80, 80] } });
+    const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null));
+    ok(uz.amy.whoHurtYou?.n === 1 && !uz.ben.whoHurtYou, 'who hurt you: 50 over the average coming in, not on the first night');
+    ok(uz.ben.nineLives?.n === 1 && !uz.amy.nineLives, 'nine lives: five first-ball 9s in one game');
+  }
   eq(titleMoments(cc, { log: [{ date: 'a' }, { date: 'b' }, { date: 'c' }, { date: 'd' }] }).map(x => x.date + x.level), ['a1', 'b2', 'c3'], 'feed: unlock, then level-ups only');
 }
 

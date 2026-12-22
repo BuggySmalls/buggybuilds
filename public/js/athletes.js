@@ -124,7 +124,8 @@ function board() {
   const gr = rankBy(field, id => g[id].avg, true), br = rankBy(field, id => bowl[id].avgExact, false);
   const order = [...field].sort((a, b) => (gr[a] + br[a]) - (gr[b] + br[b]) || Math.min(gr[a], br[a]) - Math.min(gr[b], br[b]) || bowl[b].avgExact - bowl[a].avgExact);
   const overall = {}; order.forEach((id, i) => { const p = order[i - 1]; overall[id] = i && gr[id] + br[id] === gr[p] + br[p] && Math.min(gr[id], br[id]) === Math.min(gr[p], br[p]) ? overall[p] : i + 1; });
-  const out = { golf, g, bowl, field: order, gr, br, overall, n: order.length };
+  const out = { golf, g, bowl, field: order, gr, br, overall, n: order.length,
+    unranked: Object.keys(extra).filter(id => bowl[id]?.games && !order.includes(id)) };   // practice bowlers with no golf yet
   if (S.cache) S.cache.athletes = out;
   return out;
 }
@@ -154,6 +155,7 @@ function rankBoard() {
     <p class="feat-sub" role="status">Sorted by ${col.name.toLowerCase()}, ${sort.dir > 0 ? 'best' : 'worst'} first. Tap a heading to sort, tap again to flip it.</p>
     <div class="ath-scroll"><table class="ath-tbl"><thead><tr><th scope="col">Athlete</th>${COLS.map(th).join('')}</tr></thead><tbody>${ids.map(row).join('')}</tbody></table></div>
     <p class="small muted">Big number = rank. Golf is average 18-hole score this year, bowling is all-time average (league plus practice games), overall adds the ranks. Everyone with both sports so far.</p>
+    ${B.unranked.length ? `<p class="small muted">Not ranked yet, needs golf: ${B.unranked.map(id => `<a href="#/athlete/${esc(id)}">${esc(C.P(id).name)}</a> (🎳 ${B.bowl[id].avg})`).join(', ')}</p>` : ''}
   </section>`;
 }
 function scoringHTML(sc) {
@@ -167,7 +169,7 @@ function scoringHTML(sc) {
 }
 function practiceHTML(b, sessions) {
   const { esc } = C, n = b.practice.games;
-  return `<p class="small muted">League: ${b.league.avg} over ${b.league.games} games. Practice: ${b.practice.avg} over ${n}. Practice only counts here, never in the league. High series is league only.</p>
+  return `<p class="small muted">${b.league.games ? `League: ${b.league.avg} over ${b.league.games} games. ` : ''}Practice: ${b.practice.avg} over ${n}. Practice only counts here, never in the league. High series is league only.</p>
     <details class="ath-log"><summary>Practice games (${n})</summary>${[...sessions].sort((x, y) => y.date.localeCompare(x.date)).map(s => `<h3 class="ath-sub">${fmtD(s.date)} · ${esc(s.note || 'Practice')}</h3>${s.games.map((g, i) => `<div class="ath-rd"><span>${s.games.length > 1 ? 'Game ' + (i + 1) : 'Game'}</span><span class="grow ath-fr">${g.frames ? esc(g.frames.replace(/S/g, '')) : ''}</span><b>${g.score}</b></div>`).join('')}`).join('')}</details>`;
 }
 function athletePage(id) {

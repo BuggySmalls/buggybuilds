@@ -33,7 +33,7 @@ if (league.poll) {
 // Practice bowling games (Cereal Athletes only): known bowler, real dates, frames that add up
 for (const [pid, b] of Object.entries(league.athletes?.bowling || {})) {
   const no = m => { bad++; console.log(`  ✗ athletes.bowling.${pid}: ${m}`); };
-  if (!league.players.some(p => p.id === pid)) no('not on the scoresheet');
+  if (!league.players.some(p => p.id === pid) && !Object.values(league.leagues || {}).some(l => l.members?.includes(pid))) no('not on the scoresheet or in another league');
   for (const s of b.practice || []) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date)) no(`bad date ${s.date}`);
     s.games.forEach((g, i) => { const r = g.frames && parseFrames(g.frames); if (!(g.score >= 0 && g.score <= 300)) no(`${s.date} game ${i + 1}: bad score`); if (r && (r.error || r.score !== g.score)) no(`${s.date} game ${i + 1}: ${r.error || `frames add up to ${r.score}, not ${g.score}`}`); });

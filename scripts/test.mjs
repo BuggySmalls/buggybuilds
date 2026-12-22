@@ -25,6 +25,12 @@ const base = () => ({
 { const b = { games: 2, pins: 200, avg: 100, hg: { v: 110 }, strikes: 0, strikeOpp: 20, spares: 0, spareOpp: 20 }, o = withPractice(b, [{ date: '2026-11-25', games: [{ score: 190, frames: 'X X X 27 X X S8- 51 7/ XXX' }, { score: 110 }] }]);
   eq([o.games, o.avg, o.hg.v, o.strikes, b.games], [4, 125, 190, 8, 2], 'practice joins the average without touching league numbers'); }
 
+// --- leaderboard counts
+{ const f = s => E.frameStats(E.parseFrames(s));
+  eq(['X X X X X X X X X XXX', 'X X X 9/ X X X 9- 9- 9-', 'X X 9- X X 9- 9- 9- 9- XXX'].map(s => f(s).turkeys), [1, 2, 1], 'one Turkey per run of 3+ strikes');
+  const d = base(); d.events = [{ date: '2026-10-21', status: 'completed', scores: { amy: [150, 149, 201], ben: [100, null, null] } }];
+  eq(E.aggregate(d, E.buildNights(d)).amy.g150, 2, '150 games count 150 and up'); }
+
 // --- add-your-photo lines
 eq(new Set([0, 1, 2, 3, 4, 5].map(i => pickHook(i, { avg: 104, teamNight: true }).key)).size, HOOKS.length, 'every photo line gets a turn');
 ok([0, 1, 2, 3, 4, 5].every(i => !['average', 'draw'].includes(pickHook(i, {}).key)), 'photo lines that don’t apply are skipped');

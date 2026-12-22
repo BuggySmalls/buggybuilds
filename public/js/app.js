@@ -877,6 +877,10 @@ const LEADERS = [
   ['pinsDown', 'Pins knocked down', s => s.hasFrames ? s.pinsDown : null, v => v.toLocaleString(), 1, true],
   ['pinsDownPG', 'Pins knocked down per game', s => s.pinsDownPerGame, v => n1(v), 3, true],
   ['bonus', 'Bonus pins per game', s => s.frameGames ? s.bonusPins / s.frameGames : null, v => n1(v), 3, true],
+  ['strikes', 'Strikes', s => s.strikes || null, v => v, 1, true],
+  ['spares', 'Spares', s => s.spares || null, v => v, 1, true],
+  ['turkeys', 'Turkeys', s => s.turkeys || null, v => v, 1, true],
+  ['g150', '150+ games', s => s.g150 || null, v => v, 1],
   ['run', 'Most strikes in a row', s => s.longestStrikeRun || null, v => v, 1, true],
   ['open', 'Fewest open frames per game', s => s.frameGames ? -s.open / s.frameGames : null, v => n1(-v), 1, true],
   ['gutters', 'Gutter balls', s => s.gutters || null, v => v, 1, true],
@@ -953,6 +957,23 @@ function roundsPanel(agg, nights) {
 }
 
 /* ---------------- Leaderboards & history ---------------- */
+// Running counts (Nick, Dec 21 2026): board → [aggregate key, name, needs frames, note]
+const COUNT_BOARDS = {
+  strikes: ['strikes', 'strikes', true, 'Every strike counts, including the extra balls in the 10th frame.'],
+  spares: ['spares', 'spares', true, 'Every spare picked up, including in the 10th frame.'],
+  turkeys: ['turkeys', 'Turkeys', true, 'Three strikes in a row in one game. A longer streak still counts as one Turkey, same as the badge.'],
+  fifties: ['g150', '150 games', false, 'Every game of 150 or better, 200s included.'],
+};
+function countBoard(board, nights) {
+  const [key, many, frames, note] = COUNT_BOARDS[board], all = Object.values(E.aggregate(S.data, nights));
+  const of = s => frames ? s.frameGames : s.games;
+  const rows = all.filter(s => s[key]).sort((a, b) => b[key] - a[key] || of(a) - of(b));
+  if (!rows.length) return empty(`No ${many} in this period`);
+  const missing = frames ? E.sum(all.map(s => s.games - s.frameGames)) : 0;
+  const rank = s => rows.findIndex(x => x[key] === s[key]) + 1;   // ties share a place
+  return `<div class="lb-list">${rows.map(s => { const r = rank(s), n = of(s); return `<div class="lb-row${r <= 3 ? ` top3 p${r}` : ''}"><span class="lb-rank">${medal(r)}</span><span class="lb-score">${s[key]}</span><div class="lb-who">${who(s.id, { size: 30, nick: false })}<span class="lb-meta">in ${n} game${n === 1 ? '' : 's'}${frames && key !== 'turkeys' ? ` · ${n1(s[key] / n)} a game` : ''}</span></div></div>`; }).join('')}</div>
+    <p class="small faint">${note}${missing ? ` ${missing} game${missing === 1 ? ' has' : 's have'} only a final score on file, so ${missing === 1 ? 'it isn’t' : 'they aren’t'} counted here.` : ''}</p>`;
+}
 pages.leaderboards = () => {
   const { board = 'games', period = 'all' } = q();
   const nights = standingsFor(period).nights;
@@ -968,7 +989,7 @@ pages.leaderboards = () => {
       if (top && (!best || top.v > best.v)) { out.push({ ...top, date: n.date, n, prev: best }); best = { ...top, date: n.date }; }
     }
     return out.reverse(); };
-  const boards = [['games', 'Top games'], ['series', 'Top series'], ['history', 'Record history'], ['hundreds', '200 games']];
+  const boards = [['games', 'Top games'], ['series', 'Top series'], ['history', 'Record history'], ['strikes', 'Strikes'], ['spares', 'Spares'], ['turkeys', 'Turkeys'], ['fifties', '150 games'], ['hundreds', '200 games']];
   const periods = [['month', 'This month'], ['season', 'Season'], ['all', 'All-time']];
   // Phone-friendly rows (Nick, Oct 28 2026): rank, score, bowler, and the date + detail on a second line.
   const row = (x, i, extra) => `<div class="lb-row${i < 3 ? ` top3 p${i + 1}` : ''}"><span class="lb-rank">${medal(i + 1)}</span><span class="lb-score">${scoreSpan(x.v)}</span><div class="lb-who">${who(x.pid, { size: 30, nick: false })}<a class="lb-meta" href="#/night/${x.date}">${fmtDate(x.date, { month: 'short', day: 'numeric' })} · ${extra}</a></div></div>`;
@@ -976,6 +997,7 @@ pages.leaderboards = () => {
   if (!S.nights.length) body = empty('The leaderboards open on opening night', 'Every game and series ever bowled gets ranked here, with who bowled it and when.');
   else if (board === 'games') body = games.length ? `<div class="lb-list">${games.slice(0, 25).map((x, i) => row(x, i, `Game ${x.k + 1} · week ${weekNo(x.n)}`)).join('')}</div>` : empty('No games in this period');
   else if (board === 'series') body = series.length ? `<div class="lb-list">${series.slice(0, 25).map((x, i) => row(x, i, `Week ${weekNo(x.n)} · ${x.totals.join(' · ')}`)).join('')}</div>` : empty('No full three-game nights in this period');
+  else if (Object.hasOwn(COUNT_BOARDS, board)) body = countBoard(board, nights);
   else if (board === 'hundreds') {
     const two = games.filter(g => g.v >= 200);
     const counts = Object.entries(two.reduce((m, g) => (m[g.pid] = (m[g.pid] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]);
@@ -986,7 +1008,7 @@ pages.leaderboards = () => {
     body = `<div class="grid g2">${block('High game record', prog('game'), x => `Game ${x.k + 1}${x.prev ? `, beat ${x.prev.v}` : ', first record'}`)}${block('High series record', prog('series'), x => `${x.totals.join(' · ')}${x.prev ? `, beat ${x.prev.v}` : ', first record'}`)}</div><p class="small faint">Every time the league record changed hands, newest first.</p>`;
   }
   return `
-  <div><h1 class="page-title">Leaderboards</h1><p class="page-intro">The highest scores ever bowled in the league: who bowled them, and when. Scratch scores, no handicap.</p></div>
+  <div><h1 class="page-title">Leaderboards</h1><p class="page-intro">The highest scores ever bowled in the league, plus who has the most strikes, spares, Turkeys and 150 games. Scratch scores, no handicap.</p></div>
   <div class="controls lb-controls"><div class="seg" role="group" aria-label="Board">${boards.map(([k, t]) => `<button data-q="board=${k}" aria-pressed="${board === k}">${t}</button>`).join('')}</div>
   ${board === 'history' ? '' : `<div class="seg" role="group" aria-label="Period">${periods.map(([k, t]) => `<button data-q="period=${k}" aria-pressed="${period === k}">${t}</button>`).join('')}</div>`}</div>
   <section class="panel">${body}</section>`;

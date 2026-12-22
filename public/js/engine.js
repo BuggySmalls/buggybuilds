@@ -71,7 +71,7 @@ export function parseFrames(str) {
 /** Per-game frame stats. */
 export function frameStats(parsed) {
   const s = { strikes: 0, strikeOpp: 0, spares: 0, spareOpp: 0, open: 0, splits: 0, splitsMade: 0, gutters: 0,
-    firstBallPins: 0, firstBalls: 0, longestStrikeRun: 0, frames: 10,
+    firstBallPins: 0, firstBalls: 0, longestStrikeRun: 0, turkeys: 0, frames: 10,
     pinsDown: parsed.frames.reduce((a, f) => a + f.balls.reduce((x, b) => x + b.pins, 0), 0) };
   let run = 0;
   parsed.frames.forEach((f, i) => {
@@ -83,7 +83,8 @@ export function frameStats(parsed) {
     b.forEach((ball, j) => {
       if (ball.full) {
         s.strikeOpp++;
-        if (ball.ch === 'X') { s.strikes++; run++; s.longestStrikeRun = Math.max(s.longestStrikeRun, run); }
+        if (ball.ch === 'X') { s.strikes++; run++; if (run === 3) s.turkeys++;   // one per run of 3+, same as the Turkey badge
+          s.longestStrikeRun = Math.max(s.longestStrikeRun, run); }
         else run = 0;
       } else if (j >= 1) {
         // second ball at a partial rack: a spare chance
@@ -220,7 +221,7 @@ export function aggregate(data, nights) {
   for (const p of data.players) {
     out[p.id] = { id: p.id, games: 0, pins: 0, w: 0, l: 0, t: 0, points: 0, nights: 0, nightWins: 0, hg: null, lg: null, hs: null, ls: null,
       gameTotals: [], byGame: [[], [], []], seriesList: [], frameGames: 0,
-      strikes: 0, strikeOpp: 0, spares: 0, spareOpp: 0, open: 0, splits: 0, splitsMade: 0, gutters: 0, firstBallPins: 0, firstBalls: 0, longestStrikeRun: 0, framesBowled: 0,
+      strikes: 0, strikeOpp: 0, spares: 0, spareOpp: 0, open: 0, splits: 0, splitsMade: 0, gutters: 0, firstBallPins: 0, firstBalls: 0, longestStrikeRun: 0, turkeys: 0, g150: 0, framesBowled: 0,
       pinsDown: 0, frameScore: 0, hiPinsDown: null };
   }
   for (const n of nights) for (const r of n.rows) {
@@ -229,11 +230,12 @@ export function aggregate(data, nights) {
     r.games.forEach((g, k) => {
       if (!g) return;
       s.games++; s.pins += g.total; s.gameTotals.push(g.total); s.byGame[k].push(g.total);
+      if (g.total >= 150) s.g150++;
       if (s.hg == null || g.total > s.hg.v) s.hg = { v: g.total, date: n.date, game: k + 1 };
       if (s.lg == null || g.total < s.lg.v) s.lg = { v: g.total, date: n.date, game: k + 1 };
       if (g.frames) {
         s.frameGames++; s.framesBowled += 10;
-        for (const key of ['strikes', 'strikeOpp', 'spares', 'spareOpp', 'open', 'splits', 'splitsMade', 'gutters', 'firstBallPins', 'firstBalls', 'pinsDown']) s[key] += g.frames[key];
+        for (const key of ['strikes', 'strikeOpp', 'spares', 'spareOpp', 'open', 'splits', 'splitsMade', 'gutters', 'firstBallPins', 'firstBalls', 'pinsDown', 'turkeys']) s[key] += g.frames[key];
         s.frameScore += g.total;
         if (!s.hiPinsDown || g.frames.pinsDown > s.hiPinsDown.v) s.hiPinsDown = { v: g.frames.pinsDown, score: g.total, date: n.date, game: k + 1 };
         s.longestStrikeRun = Math.max(s.longestStrikeRun, g.frames.longestStrikeRun);

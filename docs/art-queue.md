@@ -17,9 +17,10 @@ When an item ships, move it to **Done** with the date and keys. Every run also p
 
 ## The ranking system — the bar every piece has to clear (Nick's tier list, Dec 19 2026)
 Nick ranks every title and emblem. Aim for S/A only. If a piece looks like it belongs in C or F, it doesn't ship: redo it.
-- **S:** "Sir, they've hit the Second Turkey" (title); "Who Do You Think You Are I Am" (title + emblem).
-- **A:** Closed Casket (title); Ripped Parachute, The Cow, Secret Service Turkey (emblems); First Responder (full-art ambulance-livery banner).
-- **B:** the ambulance emblem "Toe Tag". **C:** the mop-bucket emblem "Wet Floor" (fine, but not the bar).
+- **S:** "Sir, they've hit the Second Turkey" (title); "Who Do You Think You Are I Am" (title + emblem); Nine Lives (woodblock cat emblem, Dec 22 2026).
+- **A:** Closed Casket (title); Nine Lives, Zero Strikes (woodblock banner, Dec 22 2026); Ripped Parachute, The Cow, Secret Service Turkey (emblems); First Responder (full-art ambulance-livery banner).
+- **B:** the ambulance emblem "Toe Tag". **C:** the mop-bucket emblem "Wet Floor" (fine, but not the bar); "Part of a Balanced Breakfast" comic fist emblem (C+/B-, Dec 22 2026).
+- **D:** Who Hurt You comic cereal-box banner (Dec 22 2026). Claude had graded it B+ and the emblem A-: comic-book cartoon art (flat cartoon fist, halftone, Titan One) reads as clip art to Nick. The woodblock print, restrained and printmaker-real, is what he loved.
 - **F (never make anything like these):** Meter Reader, Banana Peel, The Brakes Were Fine This Morning, Just Here to Read the Meter, That Horse Was Supposed to Lose — pixel art, goofy cartoon faces, long titles crammed on small cropped art.
 - What the S/A pieces share: one bold idea you get in a glance, a real sense of craft (rendered or inked, not clip art), deadpan joke, and the title banner living in its own world.
 - Before shipping, grade each piece against this list honestly in your message to Nick ("I'd put this at A because…"). Anything below A gets reworked first.

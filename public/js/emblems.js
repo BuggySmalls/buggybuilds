@@ -1,6 +1,7 @@
 // Picture emblems (Nick approved them all Dec 17 2026). Each one unlocks with a feat (a badge or a title key) and takes that feat's level.
 // Picks are saved by key (letters and digits only), so never rename or reuse a key. Art lives in public/img/emblems/<img>.png.
 // Turkey goes with "Sir, they've hit the Second Turkey" and Parachute with "Even the Backup Parachute!?" (Nick: those two must match their titles).
+// Retired emblem keys (never reuse): emCerealPunch (pulled by Nick Dec 22 2026).
 // The 1-pin-win photo goes with "Who Do You Think You Are I Am" the same way (Nick, Dec 18 2026).
 export const EMBLEMS = [
   { key: 'emTurkey', img: 'turkey', name: 'Secret Service Turkey', feat: 'turkeyDinner' },
@@ -26,7 +27,6 @@ export const EMBLEMS = [
   { key: 'emHolyOne', img: 'holyone', name: 'Stairway to the Cup', feat: 'holyOne' },  // Nick's picture, Dec 21 2026
   { key: 'emBust', img: 'bust', name: 'Fallen Philosopher', feat: 'gutterLane' },  // Dec 21 2026
   { key: 'emBarberPole', img: 'barberpole', name: 'Just a Trim', feat: 'haircut' },
-  { key: 'emCerealPunch', img: 'cerealpunch2', name: 'Part of a Balanced Breakfast', feat: 'whoHurtYou' },  // Dec 22 2026: 3D render (redo of the comic-ink one Nick graded C+/B-)
   { key: 'emNineLives', img: 'ninelives', name: 'Nine Lives', feat: 'nineLives' },  // Dec 22 2026: woodblock print
   // Lettered emblems (Nick's notes, Dec 17 2026): white bubble-letter 3/5, and live ones that show your running count
   { key: 'emThreeFifteen', text: '3/5', name: '3/5', feat: 'threeFifteen' },

@@ -2,7 +2,8 @@
 // Titles level up like badges (Silver to Diamond) on how many times the feat happened, or on the running total for career ones.
 // test(c) returns every time it happened: [{date, detail?, game?}], or {n, log} for running totals. `steps` = count needed for each level.
 // Only add to the list: bowlers' picks are saved by key, so never rename or reuse a key. Retired keys: comboMeal, allYouCanEat, slingshot,
-// jekyllHyde, spareChange, podiumRegular, kingslayer, dejaVu, heavyHitter, spareParts, solidGold.
+// jekyllHyde, spareChange, podiumRegular, kingslayer, dejaVu, heavyHitter, spareParts, solidGold,
+// whoHurtYou (pulled by Nick Dec 22 2026).
 import { BADGES, LEVELS, badgeLevel, teamResults, sum, parseFrames, betWinnerFix, betSettled, betPurse } from './engine.js';
 
 const shameKeys = new Set(BADGES.filter(b => b.tone === 'shame').map(b => b.key));
@@ -117,8 +118,7 @@ export const UNLOCKS = [
   { key: 'wildNeat', name: 'Wild Turkey, Neat', g: 'win', steps: HARD, desc: 'Three strikes in the 10th frame on a night you win', test: c => each(c, (r, n, x) => has(x, 'wildTurkey') && r.place === 1 && n.rows.length > 1 && `${r.series} series`) },
   { key: 'gutterLane', name: 'The Gutter Is Also a Lane', g: 'shame', steps: EASY, desc: 'Throw a gutter ball. Counts once a night', test: c => each(c, r => { const k = sum(r.games.map(g => gutters(g))); return k > 0 && `${k} gutter ball${k > 1 ? 's' : ''}`; }) },
   { key: 'haircut', name: 'Two Hundred Dollar Haircut', g: 'night', steps: HARD, desc: 'Bowl a 200 game', test: c => c.nights.flatMap(x => x.r.totals.flatMap((t, i) => t >= 200 ? [{ date: x.n.date, game: i + 1, detail: `Game ${i + 1}: ${t}` }] : [])) },
-  // Dec 22 2026 (greenlit #25, #30). Average = your average coming into the night (last 9 games), same as Hat Trick
-  { key: 'whoHurtYou', name: 'Who Hurt You', g: 'night', steps: HARD, desc: 'Bowl a game 50 pins over your average', test: c => c.nights.flatMap(x => x.r.avgIn == null ? [] : x.r.totals.flatMap((t, i) => t != null && t >= x.r.avgIn + 50 ? [{ date: x.n.date, game: i + 1, detail: `Game ${i + 1}: ${t} (average ${x.r.avgIn})` }] : [])) },
+  // Dec 22 2026 (greenlit #30; #25 Who Hurt You was pulled the same day)
   { key: 'nineLives', name: 'Nine Lives, Zero Strikes', g: 'odd', steps: HARD, desc: 'Knock down 9 on the first ball 5 times in one game', test: c => inGames(c, g => { const k = frs(g).filter(f => f.balls[0]?.pins === 9).length; return k >= 5 && `${k} nines`; }) },
 ];
 // → { n, level: 0-5, name, next: {name, at} | null } for one unlock entry from unlocks()

@@ -33,12 +33,12 @@ Nick ranks every title and emblem. Aim for S/A only. If a piece looks like it be
 6. **#45 Fashionably Felonious** — use "Shit, I'm Late" 3 times. Emblem: a melting clock with a pin, surrealist. (Late check-ins live on the account server; if the site can't see them in results, use the closest computable trigger and tell Nick.)
 7. **#46 Nowhere Else to Be** — perfect attendance for a season. Emblem: an empty calendar, Swiss modernist poster.
 8. **#49 Foreign Exchange Student** — a Charlotte bowler on top of the mixed (Both leagues) standings. Emblem: a passport stamp in rubber-stamp ink.
+9. **#53 Honest Day's Work** — title + emblem. Trigger: a game with no strikes and 6 or more spares. Emblem: a dented steel lunch pail with a pin-shaped thermos, Blender render. Banner: a factory time-card rack, punched card, stencil lettering. (greenlit by Nick Dec 22 2026)
 
 ## Pitched (waiting on Nick)
 - **#51 Morning Person** — title + emblem, the day half of a day/night pair. Trigger: the league's highest game 1 of the night, and it's your own best game that night. Emblem: a blazing gold sun rising behind a lane, stained glass. Banner: sunburst gold, theater-poster lettering.
 - **#52 Nothing Good Happens After Nine** — title + emblem, the night half. Trigger: the league's highest game 3 of the night, and it's your own best game that night. Emblem: a black moon with a crescent edge over a lane, midnight-blue linocut. Banner: moonlit blue and black, stage-curtain shadows.
   (Nick asked Dec 21 2026 for a Dayman/Nightman pair from It's Always Sunny. These are original stand-ins with the same day-vs-night idea: don't use the show's names, characters, stills or lyrics.)
-- **#53 Honest Day's Work** — title + emblem. Trigger: a game with no strikes and 6 or more spares. Emblem: a dented steel lunch pail with a pin-shaped thermos, Blender render. Banner: a factory time-card rack, punched card, stencil lettering.
 - **#54 Splitting the Check** — title + emblem. Trigger: you and another bowler roll the exact same score in the same game of a night. Emblem: a diner guest check torn clean in half, bold ink. Banner: green diner check pad, ruled lines, carbon-copy blue stamp lettering.
 
 ## Done

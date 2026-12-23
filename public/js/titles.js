@@ -20,8 +20,10 @@ function flair(pid, key) {
   const u = unlock(key), ug = S.unlocks[pid]?.[key], t = u && titleLevel(u, ug); return t?.level ? { key, level: t.level, text: u.name, tag: ug?.tag || null } : null;
 }
 // Nothing picked yet: the first badge they chose to show off stands in as the emblem
-export const emblemOf = p => { const f = flair(p.id, p.emblem || p.showcase?.[0]); return f?.icon || f?.img || f?.txt ? f : null; };
-export const titleOf = p => flair(p.id, p.titleBadge);
+export const emblemOf = p => { const f = flair(p.id, given(p, 'emblem') || p.showcase?.[0]); return f?.icon || f?.img || f?.txt ? f : null; };
+// Nick can hand a bowler a title from league.json (`wear: {pid: {titleBadge, emblem}}`): it shows until they pick their own (Dec 23 2026)
+const given = (p, k) => p[k] ?? C.S.data?.wear?.[p.id]?.[k];
+export const titleOf = p => flair(p.id, given(p, 'titleBadge'));
 // Live emblems show the bowler's running count (every strike, every Turkey)
 const liveN = (pid, em) => { const g = C.S.achievements[pid]?.[em.live]; return String(g ? g.n ?? g.count : 0); };
 // Lettered emblems: white bubble letters on the level's metal

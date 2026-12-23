@@ -2,7 +2,7 @@
 
 The daily art run (a scheduled task) works top to bottom: **at least 2 new titles and 2 new emblems every day**, built, checked and live on cerealbowlers.org. Nick greenlights every idea before it goes on this list (Dec 19 2026 list of 50); never build something that isn't here.
 
-When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #63), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
+When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #73), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
 
 ## Artist notes (Nick, Dec 19 2026 — follow every one)
 - Title jokes in the voice of Norm Macdonald, Shane Gillis, Dave Chappelle or Mitch Hedberg: dry, edgy, a little sideways. Names below are approved; don't rename.
@@ -42,6 +42,17 @@ Nick ranks every title and emblem. Aim for S/A only. If a piece looks like it be
 - **#60 Pulled Out Early** — leading after two games, then skip game 3. Emblem: an EXIT sign with a pin running out the door. (Nick: "has potential")
 - **#62 Third Marriage, Same Result** — the same score in game 1 and game 3. Emblem: three wedding rings stacked on a pin's neck, bold ink.
 - Nick, Dec 23 2026: wants more racy/edgy titles like #59 ("S+ tier"). Pitch filthier, Gillis/Norm register.
+
+- **#63 Premature Celebration** — strike in the 1st frame of a game, then that game is your lowest of the night. Emblem: a champagne bottle that popped its cork early, foam all over a pin, 3D.
+- **#64 Safe Word Was "Spare"** — 4 spares in a row in one game. Emblem: a padlock with a bowling-ball keyhole on red velvet, 3D.
+- **#65 Walk of Shame, Rented Shoes** — bowl under 100 on a night you checked in late. Emblem: a pair of two-tone rental shoes dangling from two fingers at dawn, ink.
+- **#66 Hit It and Quit It** — a strike in the 10th frame of game 1, then miss games 2 and 3. Emblem: a pin leaving on a motel key fob, 3D.
+- **#67 Stepdad Energy** — beat the night's highest average coming in by 50+ series pins. Emblem: a pin in a dad polo with a grill spatula, 3D (no face).
+- **#68 He Was Like That When I Got Here** — finish last on a night you started with a strike in frame 1 of game 1. Emblem: a cracked pin under a crime-scene evidence tent, 3D.
+- **#69 Nice** — two bowlers' series add up to exactly 669 or 690 on the same night (the league's 69). Emblem: two pins back to back, Art Deco gold. (Separate from Grandma Asked What's So Funny, which is one game ending in 69.)
+- **#70 Missionary Position** — all three games within 10 pins of your average coming in. Emblem: a pin in a pith helmet reading a pamphlet, woodcut.
+- **#71 Lights Off, Socks On** — bowl a game with zero gutter balls and zero strikes, under 120. Emblem: a pin wearing black dress socks pulled up, on a dark bed, 3D.
+- **#72 Ruined the Bit** — win the betcha you lost the week before against the same bowler. Emblem: a broken comedy-mask with a ball through it, marble, 3D.
 
 ## Done
 - 2026-12-23 (run 3) · #61 Balls Deep in Debt (`ballsDeep`, every 3 betchas lost in one calendar month; emblem `emIOUBall` "IOU" = marbled purple ball with a manila IOU tag tied through a finger hole, Blender; banner = pawn shop at night, neon PAWN / BUY·SELL·LOAN left, the tagged ball on the glass counter right, `cls: 'pawn'`, Passion One). Scripts: art-src/ballsDeep/

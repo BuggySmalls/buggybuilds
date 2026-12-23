@@ -40,6 +40,7 @@ export const EMBLEMS = [
   { key: 'emTip', img: 'tip', name: 'Barely Touched', feat: 'justTheTip' },  // Dec 23 2026: a full rack, the head pin tipped a few degrees (3D)
   { key: 'emRooster', img: 'rooster', name: 'Cock-a-Doodle', feat: 'morningWood' },  // Dec 23 2026: woodcut, a rooster crowing at the sun rising behind the rack
   { key: 'emLetterman', img: 'letterman', name: 'Varsity', feat: 'gloryDays' },  // Dec 23 2026: a pin in a letterman jacket with a tarnished trophy (3D)
+  { key: 'emChampion', img: 'champion', name: 'Breakfast of Champions', feat: 'monthChamp', tag: true },  // Nick, Dec 23 2026: gold cereal-bowl trophy, SZN tag on top
   { key: 'emCouch', img: 'couch', name: 'Den, 2 a.m.', feat: 'couchNight' },  // Dec 23 2026: 3D render
   // Lettered emblems (Nick's notes, Dec 17 2026): white bubble-letter 3/5, and live ones that show your running count
   { key: 'emThreeFifteen', text: '3/5', name: '3/5', feat: 'threeFifteen' },

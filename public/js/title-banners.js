@@ -37,5 +37,6 @@ export default {
   justTheTip: { full: 'justthetip.jpg', bg: ['#0A0A0C', '#6A4A2A'], font: '"Big Shoulders Display"', cls: 'deck' },  // Dec 23 2026: the pin decks at the end of the lanes, one rack lit, its head pin tipped
   morningWood: { full: 'morningwood.jpg', bg: ['#141110', '#EFE4CC'], font: '"Holtwood One SC"', cls: 'woodcut' },  // Dec 23 2026: woodcut night sky over the lane, the sun + rooster at the right end
   gloryDays: { full: 'glorydays.jpg', bg: ['#0E2416', '#55503F'], font: 'Graduate', cls: 'hallway' },  // Dec 23 2026: school hallway lockers, the trophy case at the right end
+  monthChamp: { full: 'champion.jpg', bg: ['#101C3E', '#D9A93A'], font: 'Bevan', cls: 'champ' },  // Nick, Dec 23 2026: rafter championship banner, the cereal-bowl trophy, live SZN tag
   levelUp: { img: 'ghostsocks', bg: ['#26203A', '#6E6890'], font: 'Rye' },
 };

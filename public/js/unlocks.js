@@ -104,7 +104,9 @@ export const UNLOCKS = [
   // Nick, Dec 17 2026: only for bowlers who have NEVER bowled a Soggy Cereal (a game under 100). One soggy game and it's gone for good.
   // Levels count full 3-game nights. Key kept from its first name (Factory Sealed Fresh); never rename keys.
   { key: 'factorySealed', name: 'The Milk Makes Me Fart', g: 'night', steps: [1, 5, 10, 25, 50], desc: 'Never bowled a Soggy Cereal (a game under 100). Bowl one and you lose it', test: c => c.ach.soggy?.count || c.nights.some(x => x.r.totals.some(t => t != null && t < 100)) ? [] : each(c, r => played(r).length === 3) },
-  { key: 'monthChamp', name: 'Breakfast of Champions', g: 'win', steps: HARD, desc: 'Win a monthly championship', test: c => (c.ach.firstChamp?.log || []).map(x => ({ date: x.date || null, detail: x.detail || null })) },
+  { key: 'monthChamp', name: 'Breakfast of Champions', g: 'win', steps: HARD, desc: 'Win a monthly championship', test: c => (c.ach.firstChamp?.log || []).map(x => ({ date: x.date || null, detail: x.detail || null })),
+    // Nick, Dec 23 2026: each title race is a season, tagged SZN 1, SZN 2… on the banner and the emblem (every season they won)
+    tag: c => { const z = c.months.filter(m => m.champion?.id === c.pid).map(m => m.szn).filter(Boolean); return z.length ? 'SZN ' + z.join(' · ') : null; } },
   { key: 'raccoons', name: 'Raised by Raccoons', g: 'shame', steps: HARD, desc: 'A whole game without a strike or a spare', test: c => inGames(c, g => { const f = frs(g); return f.length === 10 && f.every(open); }) },
   { key: 'outForMilk', name: 'Went Out for Milk', g: 'shame', steps: HARD, desc: 'Bowl game 1, then miss game 3', test: c => each(c, r => r.totals[0] != null && r.totals[2] == null) },
   { key: 'duckMoney', name: 'Owes Money to a Duck', g: 'bet', steps: HARD, desc: 'Lose a betcha by 10 pins or fewer', test: c => c.bets.filter(b => !b.won && b.m != null && b.m <= 10).map(b => ({ date: b.date, detail: `by ${b.m}` })) },
@@ -168,7 +170,8 @@ export function unlocks(data, nights, achievements, bets = [], attendance = {}) 
   // finished title races: who was last (Last Place Has a Pool)
   const today = new Date().toISOString().slice(0, 10), races = nights.length ? months(data, nights, today).filter(m => m.done).map(m => {
     const need = Math.ceil(m.nights.length / 2), q = m.table.filter(r => r.nights >= need);
-    return { ...m, lastId: q.length >= 4 ? q.at(-1).id : null }; }) : [];
+    const end = m.nights.at(-1).date, szn = (data.league?.seasons || []).findIndex(z => end >= z.start && (!z.end || end <= z.end)) + 1;
+    return { ...m, szn: szn || null, lastId: q.length >= 4 ? q.at(-1).id : null }; }) : [];
   // Golden Parachute: place in the season standings (points) after each night vs the night before
   const falls = {};
   { const bySeason = {}; for (const n of nights) { const z = seasonOf(data, n.date); if (z) (bySeason[z.start] ||= []).push(n); }
@@ -192,7 +195,7 @@ export function unlocks(data, nights, achievements, bets = [], attendance = {}) 
     if (mine.length || c.golf) for (const u of UNLOCKS) {
       if (!mine.length && u.g !== 'golf') continue;
       const hit = u.test(c), log = hit.log || hit, n = hit.n ?? log.length;
-      if (n && titleLevel(u, { n }).level) out[p.id][u.key] = { n, date: log[0]?.date || null, detail: log[0]?.detail || null, log };
+      if (n && titleLevel(u, { n }).level) out[p.id][u.key] = { n, date: log[0]?.date || null, detail: log[0]?.detail || null, log, ...(u.tag && { tag: u.tag(c) }) };
     }
   }
   return out;

@@ -14,10 +14,10 @@ export const lvCls = (b, got) => { const l = got ? badgeLevel(b.key, got).level 
 // What a saved key looks like for this bowler right now, or null if they haven't earned it
 function flair(pid, key) {
   const { S } = C; if (!key || key === 'none') return null;
-  const em = emblem(key); if (em) { const f = flair(pid, em.feat); return f?.level ? { key, img: em.img, txt: em.text || (em.live && liveN(pid, em)), sub: em.sub, level: f.level, cls: `lv${f.level}`, text: f.text } : null; }
+  const em = emblem(key); if (em) { const f = flair(pid, em.feat); return f?.level ? { key, img: em.img, txt: em.text || (em.live && liveN(pid, em)), sub: em.sub, tag: em.tag && f.tag, level: f.level, cls: `lv${f.level}`, text: f.text } : null; }
   const b = badge(key), got = S.achievements[pid]?.[key];
   if (b) { const l = got && badgeLevel(key, got); return l?.level ? { key, icon: b.icon, cls: lvCls(b, got), level: l.level, text: b.name } : null; }
-  const u = unlock(key), t = u && titleLevel(u, S.unlocks[pid]?.[key]); return t?.level ? { key, level: t.level, text: u.name } : null;
+  const u = unlock(key), ug = S.unlocks[pid]?.[key], t = u && titleLevel(u, ug); return t?.level ? { key, level: t.level, text: u.name, tag: ug?.tag || null } : null;
 }
 // Nothing picked yet: the first badge they chose to show off stands in as the emblem
 export const emblemOf = p => { const f = flair(p.id, p.emblem || p.showcase?.[0]); return f?.icon || f?.img || f?.txt ? f : null; };
@@ -27,15 +27,15 @@ const liveN = (pid, em) => { const g = C.S.achievements[pid]?.[em.live]; return 
 // Lettered emblems: white bubble letters on the level's metal
 const txtEmb = (txt, sub, cls, big, text = '') => `<span class="emb bub ${cls}${big ? ' big' : ''}"${text ? ` title="${C.esc(text)}"` : ''}><i>${C.esc(txt)}</i>${sub ? `<small>${C.esc(sub)}</small>` : ''}</span>`;
 // Picture emblems sit on their level's metal; Diamond (level 5) gets the diamond-crusted frame (Nick, Dec 17 2026)
-const imgEmb = (img, cls, big, text = '') => `<span class="emb pic ${cls}${big ? ' big' : ''}"${text ? ` title="${C.esc(text)}"` : ''}><img src="img/emblems/${img}.png" alt="" loading="lazy">${/lv5/.test(cls) ? '<img class="dframe" src="img/emblems/diamond-frame.png" alt="">' : ''}</span>`;
-const hex = (f, big) => f.txt ? txtEmb(f.txt, f.sub, f.cls, big, f.text) : f.img ? imgEmb(f.img, f.cls, big, f.text) : `<span class="emb ${f.cls}${big ? ' big' : ''}" title="${C.esc(f.text)}"><i>${C.esc(f.icon)}</i></span>`;
+const imgEmb = (img, cls, big, text = '', tag = '') => `<span class="emb pic ${cls}${big ? ' big' : ''}"${text ? ` title="${C.esc(text)}"` : ''}><img src="img/emblems/${img}.png" alt="" loading="lazy">${/lv5/.test(cls) ? '<img class="dframe" src="img/emblems/diamond-frame.png" alt="">' : ''}${tag ? `<b class="eszn">${C.esc(tag)}</b>` : ''}</span>`;
+const hex = (f, big) => f.txt ? txtEmb(f.txt, f.sub, f.cls, big, f.text) : f.img ? imgEmb(f.img, f.cls, big, f.text, f.tag) : `<span class="emb ${f.cls}${big ? ' big' : ''}" title="${C.esc(f.text)}"><i>${C.esc(f.icon)}</i></span>`;
 // Worn emblem/title: tap to see how that bowler got it (Nick, Dec 17 2026), even inside a row that links to their profile
 const wearing = (p, f, html) => html.replace(/^<span class="/, `<span data-wearing="${C.esc(p.id)}:${f.key}" role="button" tabindex="0" class="tap `);
 export const emblemHTML = (p, big) => { const f = emblemOf(p); return f ? wearing(p, f, hex(f, big)) : ''; };
 export const titleHTML = p => { const f = titleOf(p); return f ? wearing(p, f, plate(f)) : ''; };
 // level 0 = still locked: an unpolished outline
-export function plate({ key, level, text }) {
-  const bn = BANNERS[key]; if (bn) return `<span class="ttl tban ${level ? 'lv' + level : 'off'}${bn.full ? ' full' : ''}${bn.ink ? ' ink' : ''}${bn.small ? ' sm' : ''}${bn.cls ? ' ' + bn.cls : ''}" style="--b1:${bn.bg[0]};--b2:${bn.bg[1]};--bf:${bn.font.replace(/"/g, "'")}${bn.glow ? `;--glow:${bn.glow}` : ''}${bn.full ? `;--bimg:url(/img/titles/${bn.full})` : ''}">${bn.full ? '' : `<img src="img/titles/${bn.img}.png" alt="" loading="lazy">`}<span>${C.esc(text)}</span>${bn.tag ? `<b class="ttag">${C.esc(bn.tag)}</b>` : ''}</span>`;
+export function plate({ key, level, text, tag }) {
+  const bn = BANNERS[key]; if (bn) return `<span class="ttl tban ${level ? 'lv' + level : 'off'}${bn.full ? ' full' : ''}${bn.ink ? ' ink' : ''}${bn.small ? ' sm' : ''}${bn.cls ? ' ' + bn.cls : ''}" style="--b1:${bn.bg[0]};--b2:${bn.bg[1]};--bf:${bn.font.replace(/"/g, "'")}${bn.glow ? `;--glow:${bn.glow}` : ''}${bn.full ? `;--bimg:url(/img/titles/${bn.full})` : ''}">${bn.full ? '' : `<img src="img/titles/${bn.img}.png" alt="" loading="lazy">`}<span>${C.esc(text)}</span>${tag || bn.tag ? `<b class="ttag">${C.esc(tag || bn.tag)}</b>` : ''}</span>`;
   const a = ART[key], t = a?.type || {}, st = [t.weight && `font-weight:${t.weight}`, t.track && `letter-spacing:${t.track}em`, t.upper && 'text-transform:uppercase'].filter(Boolean).join(';');
   return `<span class="ttl ${level ? 'lv' + level : 'off'}${a ? ' art' : ''}"${st ? ` style="${st}"` : ''}>${a?.etch ? `<svg class="et" viewBox="0 0 160 40" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">${a.etch}</svg>` : ''}${a ? `<svg class="mk" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${a.mark}</svg>` : ''}<span>${C.esc(text)}</span></span>`;
 }
@@ -104,7 +104,7 @@ export function collectionHTML(pid) {
   // No groups (Nick, Dec 21 2026): one page of titles, one page of emblems. Unlocked in color first, then locked.
   const sort = list => [...list].sort((a, b) => (!!b.level - !!a.level) || b.level - a.level || b.lv.n - a.lv.n);
   const tCard = ({ u, lv, level }) => `<button type="button" class="tc2${pid && !level ? ' locked' : ''}" data-unlock="${esc(pid || '')}:${u.key}">
-      <span class="tc2-ban">${plate({ key: u.key, level: pid ? level : 1, text: u.name })}${pid && !level ? LOCK : ''}</span>
+      <span class="tc2-ban">${plate({ key: u.key, level: pid ? level : 1, text: u.name, tag: pid && C.S.unlocks[pid]?.[u.key]?.tag })}${pid && !level ? LOCK : ''}</span>
       <span class="tc2-row"><span class="tc2-desc">${esc(u.desc)}</span>${pid && level && !u.once ? pips(level) : ''}</span>
       ${pid && level && !u.once ? `<span class="tc2-prog">${bar(lv, true)}</span>` : ''}</button>`;
   const eCard = x => `<button type="button" class="ec2${pid && !x.level ? ' locked' : ''}" ${x.attr}><span class="ec2-art">${x.art(pid ? !!x.level : true)}${pid && !x.level ? LOCK : ''}</span>
@@ -123,7 +123,7 @@ function openUnlock(pid, key) {
   if (!d) { d = document.createElement('dialog'); d.id = 'unlockDlg'; d.className = 'badge-dlg'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x],a,.plink')) d.close(); }); }
   const l = titleLevel(u, got), num = v => v.toLocaleString(), best = have.map(p => ({ p, l: titleLevel(u, S.unlocks[p.id][key]) })).sort((a, b) => b.l.level - a.l.level || b.l.n - a.l.n);
   d.innerHTML = `<div class="bd-card"><button type="button" class="bd-close" data-x aria-label="Close">×</button>
-    <div class="tt-top">${plate({ key, level: pid ? l.level : 1, text: u.name })}<p><b class="tt-how">${got ? (mine ? 'How you unlocked it' : 'How it was unlocked') : 'How to unlock'}</b>${esc(u.desc)}</p></div>
+    <div class="tt-top">${plate({ key, level: pid ? l.level : 1, text: u.name, tag: got?.tag })}<p><b class="tt-how">${got ? (mine ? 'How you unlocked it' : 'How it was unlocked') : 'How to unlock'}</b>${esc(u.desc)}</p></div>
     <p class="bd-tier">${u.once ? 'Once only' : u.unit || u.key === 'basementDweller' ? 'Running total' : u.steps[0] > 1 ? 'Common' : u.steps[4] === 10 ? 'Rare' : 'Regular'}</p>
     ${u.once ? '' : `<div class="lv-row">${u.steps.map((s, i) => `<span class="lv-chip lv${i + 1}${l.level > i ? '' : ' off'}">${LEVELS[i]} <b>${num(s)}</b></span>`).join('')}</div>`}
     ${pid ? `<p class="bd-sub">${mine ? 'You' : esc(P(pid).name)} · ${got ? (u.unit ? `${num(got.n)} ${u.unit}` : u.once ? 'unlocked' : `got it ${got.n} time${got.n === 1 ? '' : 's'}`) : 'not unlocked yet'}${got?.date ? ` · first ${fmtDate(got.date, { month: 'short', day: 'numeric', ...(got.date.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: 'numeric' }) })}` : ''}${got?.detail ? ` · ${esc(got.detail)}` : ''}</p>` : ''}

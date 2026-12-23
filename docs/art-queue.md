@@ -28,6 +28,11 @@ Nick ranks every title and emblem. Aim for S/A only. If a piece looks like it be
 ## Up next (greenlit, in order)
 1. **#43 Bet the Farm, Lost the Cow** — lose a $20+ betcha. (Trigger written and tested, waiting in art-src/_pending/triggers.js.) Emblem: the existing cow walking off with a suitcase.
 2. **#49 Foreign Exchange Student** — a Charlotte bowler on top of the mixed (Both leagues) standings. BLOCKED: Charlotte nights live only on the account server (`/api/lg`), not in what unlocks() sees; needs `/api/lg` passed in first. Emblem: a passport stamp in rubber-stamp ink.
+3. **#79 Blue Balls** — 9 on the first ball, then miss the spare, 3 times in one game. Emblem: one bowling ball, deep blue, frosted over with ice crystals, 3D. (greenlit by Nick Dec 23 2026)
+4. **#81 Raw Dogged It** — a whole 3-game night without one strike or spare. Emblem: a plain hot dog in a bun, no toppings, on a paper tray, 3D. (greenlit by Nick Dec 23 2026)
+5. **#82 Happy Ending** — in last place after two games, then win the night. Emblem: a pin lying face-down on a massage table, white towel, a stack of hot stones, 3D. (greenlit by Nick Dec 23 2026)
+6. **#83 Never Made It Past Second Base** — 2nd place three nights in a row. Emblem: a dusty canvas second-base bag with a pin standing on it, 3D. (greenlit by Nick Dec 23 2026)
+7. **#84 Power Bottom** — finish last on a night you rolled its single highest game. Emblem: an old car battery shaped like a pin, needle on FULL, 3D. (greenlit by Nick Dec 23 2026)
 
 ## Pitched (waiting on Nick)
 - **#51 Morning Person** — title + emblem, the day half of a day/night pair. Trigger: the league's highest game 1 of the night, and it's your own best game that night. Emblem: a blazing gold sun rising behind a lane, stained glass. Banner: sunburst gold, theater-poster lettering.
@@ -49,15 +54,11 @@ Nick, Dec 23 2026: "those are all weak" about #63-#72 (rejected, never reuse). W
 - **#77 Sloppy Seconds** — 7 or more spares in one game. Emblem: a second-place ribbon with a mustard stain, 3D.
 - **#78 Shrinkage** — your lowest series ever, after 5+ nights. Emblem: a pin standing in a bucket of ice water, 3D.
 
-- **#79 Blue Balls** — 9 on the first ball, then miss the spare, 3 times in one game. Emblem: one bowling ball, deep blue, frosted over with ice crystals, 3D.
 - **#80 Ball and Chain** — your partner (`teamPairs`) beats your series 3 nights in a row. Emblem: a bowling ball shackled by an iron chain to a pin's ankle, 3D.
-- **#81 Raw Dogged It** — a whole 3-game night without one strike or spare. Emblem: a plain hot dog in a bun, no toppings, on a paper tray, 3D.
-- **#82 Happy Ending** — in last place after two games, then win the night. Emblem: a pin lying face-down on a massage table, white towel, a stack of hot stones, 3D.
-- **#83 Never Made It Past Second Base** — 2nd place three nights in a row. Emblem: a dusty canvas second-base bag with a pin standing on it, 3D.
-- **#84 Power Bottom** — finish last on a night you rolled its single highest game. Emblem: an old car battery shaped like a pin, needle on FULL, 3D.
 - **#85 Ball Buster** — win a betcha against your own partner. Emblem: a bowling ball cracked in a bench vise, 3D.
 
 ## Done
+- 2026-12-23 (run 5) · Nick's ask: champion art. The existing title Breakfast of Champions (`monthChamp`, win a monthly title race) got a full-art banner (navy felt rafter banner, gold satin border, the trophy right, `cls: 'champ'`, Bevan) and emblem `emChampion` (gold loving cup that is a cereal bowl full of milk and rings, a pin standing in it like a spoon, black plinth, Blender). Live season tag: each title race is a season, SZN 1 = Oct–Nov 2026, SZN 2 = December…; the banner shows a gold patch "SZN 1" (or "SZN 1 · 3" for every season won) and the emblem a gold pill (big/tile sizes only). Scripts: art-src/monthChamp/
 - 2026-12-23 (run 4) · #73 Just the Tip (`justTheTip`, first ball knocks down exactly 1 pin, 3 times in a game; emblem `emTip` "Barely Touched" = a full rack on the maple deck, head pin tipped 15 degrees, Blender; banner = the dark pit end of the lanes, one deck lit with the rack and its tipped head pin, `cls: 'deck'`, Big Shoulders Display). Scripts: art-src/justTheTip/ (+ art-src/pinkit.py, a shared Blender pin with stripes that follow bends)
 - 2026-12-23 (run 4) · #75 Morning Wood (`morningWood`, game 1 beats both later games by 40+; emblem `emRooster` "Cock-a-Doodle" = relief woodcut, rooster with a paper halo crowing at a vermilion sun rising behind the rack at the end of the lane; banner = woodcut night sky over the boards, sun + rooster right, `cls: 'woodcut'`, Holtwood One SC). Scripts: art-src/morningWood/
 - 2026-12-23 (run 4) · #76 Hasn't Scored Since High School (`gloryDays`, running title: held while your best game is still from your first league night, steps 8/12/16/24/36 nights since; beat it and it's gone; emblem `emLetterman` "Varsity" = a pin in a green letterman jacket with a chenille K and a tarnished trophy, Blender; banner = school hallway of green lockers, the lit trophy case right, `cls: 'hallway'`, Graduate). Scripts: art-src/gloryDays/

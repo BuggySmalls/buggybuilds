@@ -43,5 +43,6 @@ export default {
   happyEnding: { full: 'massage.jpg', bg: ['#1C1512', '#6A3A1A'], font: '"Marcellus SC"', cls: 'spa' },  // Dec 23 2026: candle-lit spa slate, the table right
   secondBase: { full: 'secondbase.jpg', bg: ['#6A3618', '#51290F'], font: '"Squada One"', cls: 'infield' },  // Dec 23 2026: raked infield dirt, the bag + pin right
   powerBottom: { full: 'battery.jpg', bg: ['#F2B705', '#111111'], font: '"Chakra Petch"', cls: 'volt' },  // Dec 23 2026: the battery's own yellow label, the battery-pin right
+  diddyParty: { full: 'diddyparty.jpg', bg: ['#1A0610', '#4A1030'], font: '"Rubik Mono One"', cls: 'party' },  // Dec 23 2026: dim velvet lounge, a table of generic baby oil bottles right (Blender)
   levelUp: { img: 'ghostsocks', bg: ['#26203A', '#6E6890'], font: 'Rye' },
 };

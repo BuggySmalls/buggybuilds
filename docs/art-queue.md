@@ -2,7 +2,7 @@
 
 The daily art run (a scheduled task) works top to bottom: **at least 2 new titles and 2 new emblems every day**, built, checked and live on cerealbowlers.org. Nick greenlights every idea before it goes on this list (Dec 19 2026 list of 50); never build something that isn't here.
 
-When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #79), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
+When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #86), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
 
 ## Artist notes (Nick, Dec 19 2026 — follow every one)
 - Title jokes in the voice of Norm Macdonald, Shane Gillis, Dave Chappelle or Mitch Hedberg: dry, edgy, a little sideways. Names below are approved; don't rename.
@@ -48,6 +48,14 @@ Nick, Dec 23 2026: "those are all weak" about #63-#72 (rejected, never reuse). W
 - **#74 It Kicked In Around the Eighth** — no strikes in frames 1-7, then strikes in 8, 9 and 10. Emblem: an amber pharmacy bottle, the label a bowling pin, 3D.
 - **#77 Sloppy Seconds** — 7 or more spares in one game. Emblem: a second-place ribbon with a mustard stain, 3D.
 - **#78 Shrinkage** — your lowest series ever, after 5+ nights. Emblem: a pin standing in a bucket of ice water, 3D.
+
+- **#79 Blue Balls** — 9 on the first ball, then miss the spare, 3 times in one game. Emblem: one bowling ball, deep blue, frosted over with ice crystals, 3D.
+- **#80 Ball and Chain** — your partner (`teamPairs`) beats your series 3 nights in a row. Emblem: a bowling ball shackled by an iron chain to a pin's ankle, 3D.
+- **#81 Raw Dogged It** — a whole 3-game night without one strike or spare. Emblem: a plain hot dog in a bun, no toppings, on a paper tray, 3D.
+- **#82 Happy Ending** — in last place after two games, then win the night. Emblem: a pin lying face-down on a massage table, white towel, a stack of hot stones, 3D.
+- **#83 Never Made It Past Second Base** — 2nd place three nights in a row. Emblem: a dusty canvas second-base bag with a pin standing on it, 3D.
+- **#84 Power Bottom** — finish last on a night you rolled its single highest game. Emblem: an old car battery shaped like a pin, needle on FULL, 3D.
+- **#85 Ball Buster** — win a betcha against your own partner. Emblem: a bowling ball cracked in a bench vise, 3D.
 
 ## Done
 - 2026-12-23 (run 4) · #73 Just the Tip (`justTheTip`, first ball knocks down exactly 1 pin, 3 times in a game; emblem `emTip` "Barely Touched" = a full rack on the maple deck, head pin tipped 15 degrees, Blender; banner = the dark pit end of the lanes, one deck lit with the rack and its tipped head pin, `cls: 'deck'`, Big Shoulders Display). Scripts: art-src/justTheTip/ (+ art-src/pinkit.py, a shared Blender pin with stripes that follow bends)

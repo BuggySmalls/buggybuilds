@@ -24,5 +24,7 @@ export default {
   gutterLane: { full: 'gutterlane.jpg', bg: ['#E07C38', '#9C4216'], font: 'Cinzel', cls: 'greek' },
   haircut: { full: 'haircut.jpg', bg: ['#234F96', '#081A40'], font: '"Alfa Slab One"', cls: 'barber' },
   nineLives: { full: 'ninelives.jpg', bg: ['#F1E6CC', '#1F3A68'], font: '"Zen Antique"', cls: 'ukiyo' },  // Dec 22 2026: woodblock print, the cat already left
+  poolParty: { full: 'poolparty.jpg', bg: ['#4FC0D8', '#2F6FC4'], font: '"DM Serif Display"', cls: 'pool' },  // Dec 23 2026: watercolor, looking down into the kiddie pool
+  couchNight: { full: 'couchnight.jpg', bg: ['#101010', '#3A3A3A'], font: 'Limelight', cls: 'couch', tag: '3:12 AM' },  // Dec 23 2026: color bars, what's on the TV after the station signs off
   levelUp: { img: 'ghostsocks', bg: ['#26203A', '#6E6890'], font: 'Rye' },
 };

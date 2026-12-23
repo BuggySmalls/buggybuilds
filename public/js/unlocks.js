@@ -4,7 +4,7 @@
 // Only add to the list: bowlers' picks are saved by key, so never rename or reuse a key. Retired keys: comboMeal, allYouCanEat, slingshot,
 // jekyllHyde, spareChange, podiumRegular, kingslayer, dejaVu, heavyHitter, spareParts, solidGold,
 // whoHurtYou (pulled by Nick Dec 22 2026).
-import { BADGES, LEVELS, badgeLevel, teamResults, sum, parseFrames, betWinnerFix, betSettled, betPurse } from './engine.js';
+import { BADGES, LEVELS, badgeLevel, teamResults, sum, parseFrames, betWinnerFix, betSettled, betPurse, months, monthName } from './engine.js';
 
 const shameKeys = new Set(BADGES.filter(b => b.tone === 'shame').map(b => b.key));
 const EASY = [1, 3, 5, 10, 25], HARD = [1, 2, 3, 5, 10], COMMON = [5, 10, 25, 50, 100];
@@ -119,6 +119,11 @@ export const UNLOCKS = [
   { key: 'gutterLane', name: 'The Gutter Is Also a Lane', g: 'shame', steps: EASY, desc: 'Throw a gutter ball. Counts once a night', test: c => each(c, r => { const k = sum(r.games.map(g => gutters(g))); return k > 0 && `${k} gutter ball${k > 1 ? 's' : ''}`; }) },
   { key: 'haircut', name: 'Two Hundred Dollar Haircut', g: 'night', steps: HARD, desc: 'Bowl a 200 game', test: c => c.nights.flatMap(x => x.r.totals.flatMap((t, i) => t >= 200 ? [{ date: x.n.date, game: i + 1, detail: `Game ${i + 1}: ${t}` }] : [])) },
   // Dec 22 2026 (greenlit #30; #25 Who Hurt You was pulled the same day)
+  // Dec 23 2026 (greenlit #34, #35)
+  // Last place in a finished title race, among bowlers who made at least half its nights (so a one-night drop-in isn't automatically last)
+  { key: 'poolParty', name: 'Last Place Has a Pool', g: 'shame', steps: HARD, desc: 'Finish last in a monthly title race (bowling at least half its nights)', test: c => c.months.flatMap(m => m.lastId === c.pid ? [{ date: m.nights.at(-1).date, detail: `Last in ${monthName(m.key)}` }] : []) },
+  // league.json teamPairs = the couples; a higher series than your partner on a night you both bowled all three games
+  { key: 'couchNight', name: 'Sleeping on the Couch', g: 'win', steps: EASY, desc: 'Beat your partner’s series on a night you both bowl', test: c => each(c, (r, n) => { const o = c.partners.map(p => n.byPid[p]).find(o => o && o.n === 3 && r.n === 3 && r.series > o.series); return o && `${r.series} to ${o.series}`; }) },
   { key: 'nineLives', name: 'Nine Lives, Zero Strikes', g: 'odd', steps: HARD, desc: 'Knock down 9 on the first ball 5 times in one game', test: c => inGames(c, g => { const k = frs(g).filter(f => f.balls[0]?.pins === 9).length; return k >= 5 && `${k} nines`; }) },
 ];
 // → { n, level: 0-5, name, next: {name, at} | null } for one unlock entry from unlocks()
@@ -138,6 +143,11 @@ export function unlocks(data, nights, achievements, bets = []) {
     const w = fix || (x.series > y.series ? b.from : b.to); if (betSettled(b, data)) won[w] = (won[w] || 0) + betPurse(b);
     return [{ date: b.date, w, l: w === b.from ? b.to : b.from, m: fix ? null : Math.abs(x.series - y.series) }]; });
   const most = Math.max(0, ...Object.values(won));
+  // finished title races: who was last (Last Place Has a Pool)
+  const today = new Date().toISOString().slice(0, 10), races = nights.length ? months(data, nights, today).filter(m => m.done).map(m => {
+    const need = Math.ceil(m.nights.length / 2), q = m.table.filter(r => r.nights >= need);
+    return { ...m, lastId: q.length >= 4 ? q.at(-1).id : null }; }) : [];
+  const pairs = (data.teamPairs || []).filter(x => Array.isArray(x) && x[0] !== x[1]);
   for (const p of data.players) {
     const ach = achievements[p.id] || {}, byNight = {};
     for (const [k, e] of Object.entries(ach)) for (const x of e.log) if (x.date) { const m = byNight[x.date] ||= new Map(); m.set(k, (m.get(k) || 0) + x.times); }
@@ -145,7 +155,7 @@ export function unlocks(data, nights, achievements, bets = []) {
       const r = n.byPid[p.id];
       return { n, r, badges: byNight[n.date] || new Map(), last: n.rows.length >= 4 && r.place === Math.max(...n.rows.map(q => q.place)) };
     });
-    const c = { bets: settled.filter(b => b.w === p.id || b.l === p.id).map(b => ({ date: b.date, won: b.w === p.id, m: b.m })), betWon: won[p.id] || 0, topEarner: most > 0 && won[p.id] === most, pid: p.id, golf: data.athletes?.golf?.[p.id], nights: mine, all: nights, ach, keys: Object.keys(ach), lv: k => badgeLevel(k, ach[k]).level };
+    const c = { bets: settled.filter(b => b.w === p.id || b.l === p.id).map(b => ({ date: b.date, won: b.w === p.id, m: b.m })), betWon: won[p.id] || 0, topEarner: most > 0 && won[p.id] === most, pid: p.id, months: races, partners: pairs.flatMap(x => x[0] === p.id ? [x[1]] : x[1] === p.id ? [x[0]] : []), golf: data.athletes?.golf?.[p.id], nights: mine, all: nights, ach, keys: Object.keys(ach), lv: k => badgeLevel(k, ach[k]).level };
     out[p.id] = {};
     // golfers with no bowling nights yet only get the golf titles (the rest assume at least one night)
     if (mine.length || c.golf) for (const u of UNLOCKS) {

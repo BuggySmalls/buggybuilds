@@ -2,7 +2,7 @@
 
 The daily art run (a scheduled task) works top to bottom: **at least 2 new titles and 2 new emblems every day**, built, checked and live on cerealbowlers.org. Nick greenlights every idea before it goes on this list (Dec 19 2026 list of 50); never build something that isn't here.
 
-When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #55), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
+When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #58), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
 
 ## Artist notes (Nick, Dec 19 2026 — follow every one)
 - Title jokes in the voice of Norm Macdonald, Shane Gillis, Dave Chappelle or Mitch Hedberg: dry, edgy, a little sideways. Names below are approved; don't rename.
@@ -26,23 +26,26 @@ Nick ranks every title and emblem. Aim for S/A only. If a piece looks like it be
 - Before shipping, grade each piece against this list honestly in your message to Nick ("I'd put this at A because…"). Anything below A gets reworked first.
 
 ## Up next (greenlit, in order)
-1. **#34 Last Place Has a Pool** — last place for the month. Emblem: a kiddie pool with one pin floating in it, watercolor.
-2. **#35 Sleeping on the Couch** — beat your partner (`teamPairs` couples) head-to-head on a night. Emblem: a pin asleep on a couch (no goofy face — the pin just lies there, blanket, TV glow).
-3. **#36 Golden Parachute** — fall 3+ spots in the standings in a week. Emblem: a gold version of the existing Ripped Parachute emblem.
-4. **#38 Carried Like Luggage** — lowest score on the winning team (team nights). Emblem: a rolling suitcase, 3D Blender render.
-5. **#43 Bet the Farm, Lost the Cow** — lose a $20+ betcha. Emblem: the existing cow walking off with a suitcase.
-6. **#45 Fashionably Felonious** — use "Shit, I'm Late" 3 times. Emblem: a melting clock with a pin, surrealist. (Late check-ins live on the account server; if the site can't see them in results, use the closest computable trigger and tell Nick.)
-7. **#46 Nowhere Else to Be** — perfect attendance for a season. Emblem: an empty calendar, Swiss modernist poster.
-8. **#49 Foreign Exchange Student** — a Charlotte bowler on top of the mixed (Both leagues) standings. Emblem: a passport stamp in rubber-stamp ink.
-9. **#53 Honest Day's Work** — title + emblem. Trigger: a game with no strikes and 6 or more spares. Emblem: a dented steel lunch pail with a pin-shaped thermos, Blender render. Banner: a factory time-card rack, punched card, stencil lettering. (greenlit by Nick Dec 22 2026)
+1. **#36 Golden Parachute** — fall 3+ spots in the standings in a week. Emblem: a gold version of the existing Ripped Parachute emblem.
+2. **#38 Carried Like Luggage** — lowest score on the winning team (team nights). Emblem: a rolling suitcase, 3D Blender render.
+3. **#43 Bet the Farm, Lost the Cow** — lose a $20+ betcha. Emblem: the existing cow walking off with a suitcase.
+4. **#45 Fashionably Felonious** — use "Shit, I'm Late" 3 times. Emblem: a melting clock with a pin, surrealist. (Late check-ins live on the account server; if the site can't see them in results, use the closest computable trigger and tell Nick.)
+5. **#46 Nowhere Else to Be** — perfect attendance for a season. Emblem: an empty calendar, Swiss modernist poster.
+6. **#49 Foreign Exchange Student** — a Charlotte bowler on top of the mixed (Both leagues) standings. Emblem: a passport stamp in rubber-stamp ink.
+7. **#53 Honest Day's Work** — title + emblem. Trigger: a game with no strikes and 6 or more spares. Emblem: a dented steel lunch pail with a pin-shaped thermos, Blender render. Banner: a factory time-card rack, punched card, stencil lettering. (greenlit by Nick Dec 22 2026)
 
 ## Pitched (waiting on Nick)
 - **#51 Morning Person** — title + emblem, the day half of a day/night pair. Trigger: the league's highest game 1 of the night, and it's your own best game that night. Emblem: a blazing gold sun rising behind a lane, stained glass. Banner: sunburst gold, theater-poster lettering.
 - **#52 Nothing Good Happens After Nine** — title + emblem, the night half. Trigger: the league's highest game 3 of the night, and it's your own best game that night. Emblem: a black moon with a crescent edge over a lane, midnight-blue linocut. Banner: moonlit blue and black, stage-curtain shadows.
   (Nick asked Dec 21 2026 for a Dayman/Nightman pair from It's Always Sunny. These are original stand-ins with the same day-vs-night idea: don't use the show's names, characters, stills or lyrics.)
 - **#54 Splitting the Check** — title + emblem. Trigger: you and another bowler roll the exact same score in the same game of a night. Emblem: a diner guest check torn clean in half, bold ink. Banner: green diner check pad, ruled lines, carbon-copy blue stamp lettering.
+- **#55 Same Time Next Week** — title + emblem. Trigger: bowl the exact same series on two of your nights in a row. Emblem: a pin lying face-down on the glass of an office photocopier, the lid up, green scan light under it, Blender render. Banner: a grey photocopy with toner streaks and a crooked second copy laid over it, typewriter-office lettering.
+- **#56 The Witness Moved to Ohio** — title + emblem. Trigger: a strike in the 1st frame, then not one more strike or spare all game. Emblem: a motel room key on a big plastic diamond fob stamped OHIO, bold ink with one flat color. Banner: a wood-paneled motel hallway, door numbers, one door slightly open.
+- **#57 Bought the Extended Warranty** — title + emblem. Trigger: win a betcha by 5 pins or fewer. Emblem: a thick warranty booklet with a gold foil seal and a pin on the cover, Blender render. Banner: fine-print legal paper, guilloche border like a stock certificate, engraved serif lettering.
 
 ## Done
+- 2026-12-23 · #34 Last Place Has a Pool (`poolParty`, last in a finished monthly title race among bowlers who made at least half its nights; emblem `emKiddiePool` "Shallow End", watercolor kiddie pool on the lawn with one pin floating; banner = looking straight down into a long kiddie pool, ring top and bottom, rounded ends + floating pin as layers, `cls: 'pool'`, DM Serif Display). Scripts: art-src/poolParty/ (`wc.py` = watercolor kit)
+- 2026-12-23 · #35 Sleeping on the Couch (`couchNight`, a higher series than your partner from `teamPairs` on a night you both bowl all three; emblem `emCouch` "Den, 2 a.m.", Blender: pin asleep under a plaid blanket on a corduroy couch, head on a pillow, blue TV glow; banner = the color bars on an old CRT after sign-off, tag 3:12 AM, `cls: 'couch'`, Limelight). Scripts: art-src/couchNight/ (couch.py also has unused banner/top room views)
 - 2026-12-22 · #25 Who Hurt You — PULLED the same day (Nick: "kinda weak, we don't need that title and emblem"); keys `whoHurtYou` and `emCerealPunch` are retired, never reuse. Was: (`whoHurtYou`, a game 50+ over your average coming in; emblem `emCerealPunch` "Part of a Balanced Breakfast", comic-ink fist through a cereal box; banner = red comic-print cereal box with the hole already punched, `cls: 'comic'`, Titan One). Scripts: art-src/whoHurtYou/
   - Redone the same day after Nick's grades (emblem C+/B-, banner D): Blender 3D (`render.py`, prints from `box_print.py`). Emblem img `cerealpunch2`: a real cardboard box, fist punched out the front, torn flaps with raw cardboard backs, oat rings spilling. Banner `whohurtyou2.jpg` + `whohurtyou2-r.png` (`cls: 'cereal'`, Ultra): the box's red stock with cream bands is the whole banner, the 3D fist bursts out the right end (`BANNER=1 python render.py …` then `banner3d.py`). The comic versions are kept as `*_comic_old.py`.
 - 2026-12-22 · #30 Nine Lives, Zero Strikes (`nineLives`, five first-ball 9s in one game; emblem `emNineLives` "Nine Lives", woodblock print of a black cat holding the 10 pin; banner = woodblock paper with indigo bokashi, 猫に九生 cartouche left, the cat's tail curling past a red sun right, `cls: 'ukiyo'`, Zen Antique). Scripts: art-src/nineLives/

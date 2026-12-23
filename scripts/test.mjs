@@ -234,6 +234,15 @@ eq([E.frameStats(E.parseFrames('-9 5- -/ 1- F3 X 11 11 11 X-1')).gutters, E.fram
     const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null));
     ok(uz.ben.nineLives?.n === 1 && !uz.amy.nineLives, 'nine lives: five first-ball 9s in one game');
   }
+  { // Dec 23 2026: Last Place Has a Pool (last in a finished month, made half its nights) and Sleeping on the Couch (beat your partner)
+    const z = base(); z.teamPairs = [['amy', 'ben', 3]];
+    z.events.push({ date: '2026-10-21', status: 'completed', scores: { amy: [150, 150, 150], ben: [100, 100, 100], cal: [120, 120, 120], dee: [90, 90, 90] } },
+      { date: '2026-10-28', status: 'completed', scores: { amy: [150, 150, 150], ben: [100, 100, 100], cal: [120, 120, 120], dee: [130, 130, 130] } },
+      { date: '2026-11-04', status: 'completed', scores: { amy: [100, 100, 100], ben: [150, 150, 150], cal: [120, 120, 120], dee: [90, 90, 90] } });
+    const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null));
+    ok(uz.ben.poolParty?.n === 1 && uz.ben.poolParty.date === '2026-10-28' && uz.dee.poolParty?.date === '2026-11-04' && !uz.amy.poolParty, 'pool: last in each finished month');
+    ok(uz.amy.couchNight?.n === 2 && uz.ben.couchNight?.n === 1 && !uz.cal.couchNight, 'couch: beat your partner\'s series');
+  }
   eq(titleMoments(cc, { log: [{ date: 'a' }, { date: 'b' }, { date: 'c' }, { date: 'd' }] }).map(x => x.date + x.level), ['a1', 'b2', 'c3'], 'feed: unlock, then level-ups only');
 }
 

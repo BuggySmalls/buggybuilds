@@ -28,6 +28,8 @@ export const EMBLEMS = [
   { key: 'emBust', img: 'bust', name: 'Fallen Philosopher', feat: 'gutterLane' },  // Dec 21 2026
   { key: 'emBarberPole', img: 'barberpole', name: 'Just a Trim', feat: 'haircut' },
   { key: 'emNineLives', img: 'ninelives', name: 'Nine Lives', feat: 'nineLives' },  // Dec 22 2026: woodblock print
+  { key: 'emKiddiePool', img: 'pool', name: 'Shallow End', feat: 'poolParty' },  // Dec 23 2026: watercolor
+  { key: 'emCouch', img: 'couch', name: 'Den, 2 a.m.', feat: 'couchNight' },  // Dec 23 2026: 3D render
   // Lettered emblems (Nick's notes, Dec 17 2026): white bubble-letter 3/5, and live ones that show your running count
   { key: 'emThreeFifteen', text: '3/5', name: '3/5', feat: 'threeFifteen' },
   { key: 'emLiveStrikes', live: 'firstStrike', sub: 'STRIKES', name: 'Strike Counter', feat: 'firstStrike' },

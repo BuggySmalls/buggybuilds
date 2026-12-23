@@ -34,6 +34,9 @@ export const EMBLEMS = [
   { key: 'emLuggage', img: 'luggage', name: 'Carry-On', feat: 'luggage' },  // Dec 23 2026: a pin that's a rolling suitcase (3D)
   { key: 'emLunchPail', img: 'lunchpail', name: 'Lunch Pail', feat: 'honestWork' },  // Dec 23 2026: dented lunch pail + pin thermos (3D)
   { key: 'emLimp', img: 'limp', name: 'Limp', feat: 'happensToAll' },  // Nick's idea, Dec 23 2026: a pin standing on satin sheets, neck wilted over (3D)
+  { key: 'emIOUBall', img: 'iouball', name: 'IOU', feat: 'ballsDeep' },  // Dec 23 2026: marbled ball with a toe-tag IOU (3D)
+  { key: 'emMeltClock', img: 'meltclock', name: 'Persistence of Lateness', feat: 'feloniousLate' },  // Dec 23 2026: a soft clock melted over a fallen pin (3D, Dali)
+  { key: 'emCalendar', img: 'calendar', name: 'Every Wednesday', feat: 'nowhereElse' },  // Dec 23 2026: Swiss-style month, a red dot every Wednesday, the pin on the last
   { key: 'emCouch', img: 'couch', name: 'Den, 2 a.m.', feat: 'couchNight' },  // Dec 23 2026: 3D render
   // Lettered emblems (Nick's notes, Dec 17 2026): white bubble-letter 3/5, and live ones that show your running count
   { key: 'emThreeFifteen', text: '3/5', name: '3/5', feat: 'threeFifteen' },

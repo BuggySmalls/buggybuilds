@@ -135,6 +135,11 @@ export const UNLOCKS = [
   { key: 'honestWork', name: 'Honest Day\'s Work', g: 'odd', steps: HARD, desc: 'A game with no strikes and 6 or more spares', test: c => inGames(c, g => { const f = frs(g); const sp = f.filter(x => !x.strike && x.balls[1]?.ch === '/').length; return f.length === 10 && !f.some(x => x.strike || x.balls.some(b => b.ch === 'X')) && sp >= 6 && `${sp} spares, no strikes`; }) },
   // Nick greenlit #59 (Dec 23 2026, "S+ tier"): couldn't finish, three times in one night
   { key: 'happensToAll', name: 'She Said It Happens to Everyone', g: 'shame', steps: EASY, desc: 'An open 10th frame in all three games of a night', test: c => each(c, r => r.games.length === 3 && r.games.every(g => { const f = frs(g); return f.length === 10 && open(f[9]); })) },
+  // #61 (Nick: "DEFINITELY", Dec 23 2026): every 3 betchas lost inside one calendar month
+  { key: 'ballsDeep', name: 'Balls Deep in Debt', g: 'bet', steps: HARD, desc: 'Lose 3 betchas in one month', test: c => { const by = {}, out = []; for (const b of c.bets) if (!b.won) { const m = b.date.slice(0, 7); by[m] = (by[m] || 0) + 1; if (by[m] % 3 === 0) out.push({ date: b.date, detail: `${by[m]} lost in ${monthName(m)}` }); } return out; } },
+  // late check-ins come from the public games feed (attendance[date].yes[].late)
+  { key: 'feloniousLate', name: 'Fashionably Felonious', g: 'shame', steps: [3, 6, 10, 15, 25], unit: 'late check-ins', desc: 'Tap "Shit, I\'m late" 3 times', test: c => { const log = c.lates.map(date => ({ date })); return { n: log.length, log: log.filter((_, i) => [3, 6, 10, 15, 25].includes(i + 1)) }; } },
+  { key: 'nowhereElse', name: 'Nowhere Else to Be', g: 'career', steps: HARD, desc: 'Bowl every night of a season (4 nights or more)', test: c => c.seasons.filter(z => z.nights.every(n => n.byPid[c.pid])).map(z => ({ date: z.nights.at(-1).date, detail: `All ${z.nights.length} nights of ${z.name}` })) },
   { key: 'nineLives', name: 'Nine Lives, Zero Strikes', g: 'odd', steps: HARD, desc: 'Knock down 9 on the first ball 5 times in one game', test: c => inGames(c, g => { const k = frs(g).filter(f => f.balls[0]?.pins === 9).length; return k >= 5 && `${k} nines`; }) },
 ];
 const ordinalish = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');

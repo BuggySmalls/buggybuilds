@@ -31,5 +31,8 @@ export default {
   luggage: { full: 'luggage.jpg', bg: ['#2A2C31', '#6B6E74'], font: '"Barlow Condensed"', cls: 'carousel' },  // Dec 23 2026: baggage claim carousel, the pin-suitcase riding the belt
   honestWork: { full: 'honestwork.jpg', bg: ['#E9D6A8', '#C9AE78'], font: '"Stardos Stencil"', cls: 'timecard' },  // Dec 23 2026: a factory time card, the week's punches + OT stamp
   happensToAll: { full: 'happens.jpg', bg: ['#2A0008', '#5A0F22'], font: '"Yeseva One"', cls: 'satin' },  // Dec 23 2026: wine satin sheets, the nightstand with one blue pill
+  ballsDeep: { full: 'ballsdeep.jpg', bg: ['#3A1518', '#5A4A40'], font: '"Passion One"', cls: 'pawn' },  // Dec 23 2026: pawn shop at night, neon PAWN left, the tagged ball right
+  feloniousLate: { full: 'felonious.jpg', bg: ['#1B2A5C', '#A8743F'], font: '"Cormorant SC"', cls: 'dali' },  // Dec 23 2026: Dali dusk plain, dead branch left, the melted-clock pin right
+  nowhereElse: { full: 'nowhere.jpg', bg: ['#F1EEE6', '#111111'], font: '"Archivo Black"', cls: 'swiss' },  // Dec 23 2026: Swiss poster, one week with the red pin on Wednesday
   levelUp: { img: 'ghostsocks', bg: ['#26203A', '#6E6890'], font: 'Rye' },
 };

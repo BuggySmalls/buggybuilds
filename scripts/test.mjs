@@ -257,8 +257,8 @@ eq([E.frameStats(E.parseFrames('-9 5- -/ 1- F3 X 11 11 11 X-1')).gutters, E.fram
     const bet = { id: 1, from: 'amy', to: 'ben', date: '2026-10-07', status: 'accepted', stakes: '$20' };
     const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null), [bet], att);
     ok(uz.amy.honestWork?.n === 1 && !uz.cal.honestWork, 'honest work: 6 spares, no strikes');
-    // (pending art, art-src/_pending) ok(uz.amy.nowhereElse?.n === 1 && !uz.dee.nowhereElse, 'nowhere else: every night of a finished season');
-    // (pending art, art-src/_pending) ok(uz.cal.feloniousLate?.n === 3 && !uz.amy.feloniousLate, 'felonious: three late check-ins');
+    ok(uz.amy.nowhereElse?.n === 1 && !uz.dee.nowhereElse, 'nowhere else: every night of a finished season');
+    ok(uz.cal.feloniousLate?.n === 3 && !uz.amy.feloniousLate, 'felonious: three late check-ins');
     // (pending art, art-src/_pending) ok(uz.amy.betFarm?.n === 1 && !uz.ben.betFarm, 'bet the farm: lost a $20 betcha');
     // golden parachute: ben is 3rd after week 1, last after week 2
     const g = base(); g.league.championship.points = [10, 8, 6, 4, 2, 1]; g.players.push({ id: 'eve', name: 'eve', active: true }, { id: 'fay', name: 'fay', active: true });
@@ -272,6 +272,12 @@ eq([E.frameStats(E.parseFrames('-9 5- -/ 1- F3 X 11 11 11 X-1')).gutters, E.fram
     z.events[0].scores = { amy: [90, 90, 90], ben: [90, 90, 91] }; z.events[0].frames.amy[2] = '9- 9- 9- 9- 9- 9- 9- 9- 9- 9-'; z.events[0].frames.ben[2] = '9- 9- 9- 9- 9- 9- 9- 9- 9- 9/-'; z.events[0].scores.ben[2] = 91;
     const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null));
     ok(uz.amy.happensToAll?.n === 1 && !uz.ben.happensToAll, 'it happens to everyone: open 10th in all three');
+  }
+  { // #61: three betchas lost in one month
+    const z = base(); z.events.push({ date: '2026-10-21', status: 'completed', scores: { amy: [100, 100, 100], ben: [150, 150, 150] } }, { date: '2026-11-04', status: 'completed', scores: { amy: [100, 100, 100], ben: [150, 150, 150] } });
+    const bet = (i, d) => ({ id: i, from: 'amy', to: 'ben', date: d, status: 'accepted', stakes: 'a round' });
+    const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null), [bet(1, '2026-10-21'), bet(2, '2026-10-21'), bet(3, '2026-11-04'), bet(4, '2026-10-21')]);
+    ok(uz.amy.ballsDeep?.n === 1 && uz.amy.ballsDeep.date === '2026-10-21' && !uz.ben.ballsDeep, 'balls deep: three losses in October');
   }
   eq(titleMoments(cc, { log: [{ date: 'a' }, { date: 'b' }, { date: 'c' }, { date: 'd' }] }).map(x => x.date + x.level), ['a1', 'b2', 'c3'], 'feed: unlock, then level-ups only');
 }

@@ -34,5 +34,8 @@ export default {
   ballsDeep: { full: 'ballsdeep.jpg', bg: ['#3A1518', '#5A4A40'], font: '"Passion One"', cls: 'pawn' },  // Dec 23 2026: pawn shop at night, neon PAWN left, the tagged ball right
   feloniousLate: { full: 'felonious.jpg', bg: ['#1B2A5C', '#A8743F'], font: '"Cormorant SC"', cls: 'dali' },  // Dec 23 2026: Dali dusk plain, dead branch left, the melted-clock pin right
   nowhereElse: { full: 'nowhere.jpg', bg: ['#F1EEE6', '#111111'], font: '"Archivo Black"', cls: 'swiss' },  // Dec 23 2026: Swiss poster, one week with the red pin on Wednesday
+  justTheTip: { full: 'justthetip.jpg', bg: ['#0A0A0C', '#6A4A2A'], font: '"Big Shoulders Display"', cls: 'deck' },  // Dec 23 2026: the pin decks at the end of the lanes, one rack lit, its head pin tipped
+  morningWood: { full: 'morningwood.jpg', bg: ['#141110', '#EFE4CC'], font: '"Holtwood One SC"', cls: 'woodcut' },  // Dec 23 2026: woodcut night sky over the lane, the sun + rooster at the right end
+  gloryDays: { full: 'glorydays.jpg', bg: ['#0E2416', '#55503F'], font: 'Graduate', cls: 'hallway' },  // Dec 23 2026: school hallway lockers, the trophy case at the right end
   levelUp: { img: 'ghostsocks', bg: ['#26203A', '#6E6890'], font: 'Rye' },
 };

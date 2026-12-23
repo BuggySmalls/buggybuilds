@@ -45,14 +45,14 @@ Nick ranks every title and emblem. Aim for S/A only. If a piece looks like it be
 
 
 Nick, Dec 23 2026: "those are all weak" about #63-#72 (rejected, never reuse). Why: generic innuendo pasted onto a loose trigger. #59 works because it's a line people really say, and the bowling stat IS the joke (couldn't finish, three times).
-- **#73 Just the Tip** — first ball knocks down exactly 1 pin, 3 times in one game. Emblem: a full rack, untouched except the head pin tipped a few degrees, 3D.
 - **#74 It Kicked In Around the Eighth** — no strikes in frames 1-7, then strikes in 8, 9 and 10. Emblem: an amber pharmacy bottle, the label a bowling pin, 3D.
-- **#75 Morning Wood** — game 1 is 40+ pins better than both later games. Emblem: a rooster on a lane board at sunrise, woodcut.
-- **#76 Hasn't Scored Since High School** — your high game is still from your first league night, 8+ nights later. Emblem: a pin in a dusty letterman jacket, 3D.
 - **#77 Sloppy Seconds** — 7 or more spares in one game. Emblem: a second-place ribbon with a mustard stain, 3D.
 - **#78 Shrinkage** — your lowest series ever, after 5+ nights. Emblem: a pin standing in a bucket of ice water, 3D.
 
 ## Done
+- 2026-12-23 (run 4) · #73 Just the Tip (`justTheTip`, first ball knocks down exactly 1 pin, 3 times in a game; emblem `emTip` "Barely Touched" = a full rack on the maple deck, head pin tipped 15 degrees, Blender; banner = the dark pit end of the lanes, one deck lit with the rack and its tipped head pin, `cls: 'deck'`, Big Shoulders Display). Scripts: art-src/justTheTip/ (+ art-src/pinkit.py, a shared Blender pin with stripes that follow bends)
+- 2026-12-23 (run 4) · #75 Morning Wood (`morningWood`, game 1 beats both later games by 40+; emblem `emRooster` "Cock-a-Doodle" = relief woodcut, rooster with a paper halo crowing at a vermilion sun rising behind the rack at the end of the lane; banner = woodcut night sky over the boards, sun + rooster right, `cls: 'woodcut'`, Holtwood One SC). Scripts: art-src/morningWood/
+- 2026-12-23 (run 4) · #76 Hasn't Scored Since High School (`gloryDays`, running title: held while your best game is still from your first league night, steps 8/12/16/24/36 nights since; beat it and it's gone; emblem `emLetterman` "Varsity" = a pin in a green letterman jacket with a chenille K and a tarnished trophy, Blender; banner = school hallway of green lockers, the lit trophy case right, `cls: 'hallway'`, Graduate). Scripts: art-src/gloryDays/
 - 2026-12-23 (run 3) · #61 Balls Deep in Debt (`ballsDeep`, every 3 betchas lost in one calendar month; emblem `emIOUBall` "IOU" = marbled purple ball with a manila IOU tag tied through a finger hole, Blender; banner = pawn shop at night, neon PAWN / BUY·SELL·LOAN left, the tagged ball on the glass counter right, `cls: 'pawn'`, Passion One). Scripts: art-src/ballsDeep/
 - 2026-12-23 (run 3) · #45 Fashionably Felonious (`feloniousLate`, every "Shit, I'm late" tap from /api/games attendance; emblem `emMeltClock` "Persistence of Lateness" = a soft clock melted over a fallen pin, hands at 7:47, Blender; banner = Dali dusk plain, dead branch + mesa left, the clock-pin right, `cls: 'dali'`, Cormorant SC). Scripts: art-src/feloniousLate/
 - 2026-12-23 (run 3) · #46 Nowhere Else to Be (`nowhereElse`, every night of a finished season with 4+ nights; emblem `emCalendar` "Every Wednesday" = Swiss-style DEC 26 month, red dot every Wednesday, red pin on the 30th; banner = stock with black rules, one week S-S with the pin on Wednesday, `cls: 'swiss'`, Archivo Black). Scripts: art-src/nowhereElse/

@@ -279,6 +279,16 @@ eq([E.frameStats(E.parseFrames('-9 5- -/ 1- F3 X 11 11 11 X-1')).gutters, E.fram
     const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null), [bet(1, '2026-10-21'), bet(2, '2026-10-21'), bet(3, '2026-11-04'), bet(4, '2026-10-21')]);
     ok(uz.amy.ballsDeep?.n === 1 && uz.amy.ballsDeep.date === '2026-10-21' && !uz.ben.ballsDeep, 'balls deep: three losses in October');
   }
+  { // #73 #75 #76
+    const z = base(); const ev = (d, sc, fr) => z.events.push({ date: d, status: 'completed', scores: sc, ...(fr ? { frames: fr } : {}) });
+    ev('2026-10-07', { amy: [150, 100, 100], ben: [200, 100, 100] }, { amy: ['1- 1- 1- 9- 9- 9- 9- 9- 9- 9-', null, null] });
+    z.events[0].scores.amy = [66, 100, 100];
+    for (let i = 1; i <= 8; i++) ev(`2026-${String(10 + Math.floor((7 + i * 7) / 31)).padStart(2, '0')}-${String(((7 + i * 7 - 1) % 31) + 1).padStart(2, '0')}`, { amy: [120, 120, 120], ben: [150, 150, 150] });
+    const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null));
+    ok(uz.amy.justTheTip?.n === 1 && !uz.ben.justTheTip, 'just the tip: three 1-pin first balls');
+    ok(uz.ben.morningWood?.n === 1 && !uz.amy.morningWood, 'morning wood: game 1 by 40+');
+    ok(uz.ben.gloryDays?.n === 8 && !uz.amy.gloryDays, 'glory days: still holding the first-night high game 8 nights later');
+  }
   eq(titleMoments(cc, { log: [{ date: 'a' }, { date: 'b' }, { date: 'c' }, { date: 'd' }] }).map(x => x.date + x.level), ['a1', 'b2', 'c3'], 'feed: unlock, then level-ups only');
 }
 

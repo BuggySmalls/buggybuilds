@@ -1928,8 +1928,8 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .ttl.tban.full.greek{--art:url(/img/titles/gutterlane-r.png) right .3em center/auto min(100%,2.7em) no-repeat padding-box,}
 .ttl.tban.full.barber{--art: }
 .ttl.tban.full.ukiyo{--art:url(/img/titles/ninelives-l.png) left .25em center/auto 100% no-repeat padding-box,url(/img/titles/ninelives-r.png) right .15em center/auto 100% no-repeat padding-box,}
-.ttl.tban.full:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch){background:var(--art) var(--bimg) center/100% 100% no-repeat padding-box,var(--lv,#4A4060) border-box;justify-content:center;text-align:center}
-.ttl.tban.full.off:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch){background:linear-gradient(rgba(42,35,64,.6),rgba(42,35,64,.6)) padding-box,var(--art) var(--bimg) center/100% 100% no-repeat padding-box,#4A4060 border-box}
+.ttl.tban.full:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin){background:var(--art) var(--bimg) center/100% 100% no-repeat padding-box,var(--lv,#4A4060) border-box;justify-content:center;text-align:center}
+.ttl.tban.full.off:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin){background:linear-gradient(rgba(42,35,64,.6),rgba(42,35,64,.6)) padding-box,var(--art) var(--bimg) center/100% 100% no-repeat padding-box,#4A4060 border-box}
 .ttl.tban.full.whiskey{padding:.5em 2.9em .5em 1.4em} .ttl.tban.full.whiskey>span{text-transform:none;letter-spacing:.02em;color:#2A1408;text-shadow:0 1px 0 rgba(255,246,220,.8)}
 .ttl.tban.full.greek{padding:.62em 2.7em .62em 1em} .ttl.tban.full.greek>span{font-weight:900;letter-spacing:.03em;color:#190D08;text-shadow:0 1px 0 rgba(255,190,130,.55)}
 .ttl.tban.full.ukiyo{padding:.62em 3.1em .62em 2.6em} .ttl.tban.full.ukiyo>span{text-transform:none;letter-spacing:.03em;color:#17141A;text-shadow:0 1px 0 rgba(255,250,235,.7)}
@@ -1938,7 +1938,17 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .ttl.tban.full.couch{--art: }
 .ttl.tban.full.pool{padding:.62em 2.8em .62em 1.6em} .ttl.tban.full.pool>span{text-transform:none;letter-spacing:.02em;color:#0C2452;text-shadow:0 1px 0 rgba(235,250,255,.75)}
 .ttl.tban.full.couch{padding:.66em 1.6em} .ttl.tban.full.couch>span{letter-spacing:.06em;color:#F2F4FF;text-shadow:0 0 5px rgba(190,210,255,.75),0 0 1px #fff}
-.ttl.tban.full.off:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch)>span{color:#D9D2E8;text-shadow:0 1px 2px #000}
+.ttl.tban.full.lineup{--art:url(/img/titles/triplets-r.png) right center/auto 100% no-repeat padding-box,}
+.ttl.tban.full.lineup{padding:.62em 3.9em .62em 1.6em} .ttl.tban.full.lineup>span{font-weight:700;letter-spacing:.05em;color:#14160F;text-shadow:0 1px 0 rgba(235,240,225,.8)}
+.ttl.tban.full.chute{--art:url(/img/titles/goldenchute-r.png) right center/auto 100% no-repeat padding-box,}
+.ttl.tban.full.chute{padding:.62em 2.8em .62em 1.2em} .ttl.tban.full.chute>span{font-weight:700;text-transform:none;letter-spacing:.02em;color:#F6DFA0;text-shadow:0 1px 0 #3A2400,0 0 8px rgba(255,200,90,.45)}
+.ttl.tban.full.carousel{--art:url(/img/titles/luggage-r.png) right center/auto 100% no-repeat padding-box,}
+.ttl.tban.full.carousel{padding:.45em 3.9em .8em 1.2em} .ttl.tban.full.carousel>span{font-weight:700;letter-spacing:.06em;color:#FFC72C;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.6)}
+.ttl.tban.full.timecard{--art:url(/img/titles/honestwork-l.png) left center/auto 100% no-repeat padding-box,url(/img/titles/honestwork-r.png) right center/auto 100% no-repeat padding-box,}
+.ttl.tban.full.timecard{padding:.62em 3.4em .62em 1.6em} .ttl.tban.full.timecard>span{font-weight:700;letter-spacing:.06em;color:#24170A;text-shadow:0 1px 0 rgba(255,244,214,.7)}
+.ttl.tban.full.satin{--art:url(/img/titles/happens-r.png) right center/auto 100% no-repeat padding-box,}
+.ttl.tban.full.satin{padding:.62em 2.6em .62em 1.2em} .ttl.tban.full.satin>span{text-transform:none;letter-spacing:.02em;color:#F7E3D6;text-shadow:0 1px 2px #1A0004,0 0 8px rgba(255,120,150,.35)}
+.ttl.tban.full.off:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin)>span{color:#D9D2E8;text-shadow:0 1px 2px #000}
 /* "Hey <name>!" add-your-photo card (Nick, Dec 21 2026) */
 .nudge{display:flex;flex-direction:column;gap:14px;padding:16px;border:4px solid #111;border-radius:22px;box-shadow:var(--pop-lg);background:var(--red);color:#111}
 .nudge-top{display:flex;align-items:center;gap:14px} .nudge-top>div{min-width:0}

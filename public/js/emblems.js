@@ -29,6 +29,11 @@ export const EMBLEMS = [
   { key: 'emBarberPole', img: 'barberpole', name: 'Just a Trim', feat: 'haircut' },
   { key: 'emNineLives', img: 'ninelives', name: 'Nine Lives', feat: 'nineLives' },  // Dec 22 2026: woodblock print
   { key: 'emKiddiePool', img: 'pool', name: 'Shallow End', feat: 'poolParty' },  // Dec 23 2026: watercolor
+  { key: 'emTriplets', img: 'triplets', name: 'Who Did It', feat: 'triplets' },  // Nick's idea, Dec 23 2026: the pointing meme, three pins (3D)
+  { key: 'emGoldChute', img: 'goldchute', name: 'Golden Parachute', feat: 'goldenChute' },  // Dec 23 2026: the artist's Ripped Parachute, gilded
+  { key: 'emLuggage', img: 'luggage', name: 'Carry-On', feat: 'luggage' },  // Dec 23 2026: a pin that's a rolling suitcase (3D)
+  { key: 'emLunchPail', img: 'lunchpail', name: 'Lunch Pail', feat: 'honestWork' },  // Dec 23 2026: dented lunch pail + pin thermos (3D)
+  { key: 'emLimp', img: 'limp', name: 'Limp', feat: 'happensToAll' },  // Nick's idea, Dec 23 2026: a pin standing on satin sheets, neck wilted over (3D)
   { key: 'emCouch', img: 'couch', name: 'Den, 2 a.m.', feat: 'couchNight' },  // Dec 23 2026: 3D render
   // Lettered emblems (Nick's notes, Dec 17 2026): white bubble-letter 3/5, and live ones that show your running count
   { key: 'emThreeFifteen', text: '3/5', name: '3/5', feat: 'threeFifteen' },

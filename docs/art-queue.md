@@ -2,7 +2,7 @@
 
 The daily art run (a scheduled task) works top to bottom: **at least 2 new titles and 2 new emblems every day**, built, checked and live on cerealbowlers.org. Nick greenlights every idea before it goes on this list (Dec 19 2026 list of 50); never build something that isn't here.
 
-When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #58), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
+When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #63), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
 
 ## Artist notes (Nick, Dec 19 2026 — follow every one)
 - Title jokes in the voice of Norm Macdonald, Shane Gillis, Dave Chappelle or Mitch Hedberg: dry, edgy, a little sideways. Names below are approved; don't rename.
@@ -26,13 +26,11 @@ Nick ranks every title and emblem. Aim for S/A only. If a piece looks like it be
 - Before shipping, grade each piece against this list honestly in your message to Nick ("I'd put this at A because…"). Anything below A gets reworked first.
 
 ## Up next (greenlit, in order)
-1. **#36 Golden Parachute** — fall 3+ spots in the standings in a week. Emblem: a gold version of the existing Ripped Parachute emblem.
-2. **#38 Carried Like Luggage** — lowest score on the winning team (team nights). Emblem: a rolling suitcase, 3D Blender render.
-3. **#43 Bet the Farm, Lost the Cow** — lose a $20+ betcha. Emblem: the existing cow walking off with a suitcase.
-4. **#45 Fashionably Felonious** — use "Shit, I'm Late" 3 times. Emblem: a melting clock with a pin, surrealist. (Late check-ins live on the account server; if the site can't see them in results, use the closest computable trigger and tell Nick.)
-5. **#46 Nowhere Else to Be** — perfect attendance for a season. Emblem: an empty calendar, Swiss modernist poster.
-6. **#49 Foreign Exchange Student** — a Charlotte bowler on top of the mixed (Both leagues) standings. Emblem: a passport stamp in rubber-stamp ink.
-7. **#53 Honest Day's Work** — title + emblem. Trigger: a game with no strikes and 6 or more spares. Emblem: a dented steel lunch pail with a pin-shaped thermos, Blender render. Banner: a factory time-card rack, punched card, stencil lettering. (greenlit by Nick Dec 22 2026)
+1. **#43 Bet the Farm, Lost the Cow** — lose a $20+ betcha. (Trigger written and tested, waiting in art-src/_pending/triggers.js.) Emblem: the existing cow walking off with a suitcase.
+2. **#45 Fashionably Felonious** — use "Shit, I'm Late" 3 times. Emblem: a melting clock with a pin, surrealist. (Late check-ins live on the account server; if the site can't see them in results, use the closest computable trigger and tell Nick.) (Computable: /api/games attendance carries `late`; trigger written, waiting in art-src/_pending/triggers.js.)
+3. **#46 Nowhere Else to Be** — perfect attendance for a season. (Trigger written, waiting in art-src/_pending/triggers.js: every night of a finished season with 4+ nights.) Emblem: an empty calendar, Swiss modernist poster.
+4. **#49 Foreign Exchange Student** — a Charlotte bowler on top of the mixed (Both leagues) standings. BLOCKED: Charlotte nights live only on the account server (`/api/lg`), not in what unlocks() sees; needs `/api/lg` passed in first. Emblem: a passport stamp in rubber-stamp ink.
+5. **#61 Balls Deep in Debt** — lose 3 betchas in one month. Emblem: a bowling ball with a toe-tag IOU, 3D. (greenlit by Nick Dec 23 2026: "DEFINITELY")
 
 ## Pitched (waiting on Nick)
 - **#51 Morning Person** — title + emblem, the day half of a day/night pair. Trigger: the league's highest game 1 of the night, and it's your own best game that night. Emblem: a blazing gold sun rising behind a lane, stained glass. Banner: sunburst gold, theater-poster lettering.
@@ -43,7 +41,17 @@ Nick ranks every title and emblem. Aim for S/A only. If a piece looks like it be
 - **#56 The Witness Moved to Ohio** — title + emblem. Trigger: a strike in the 1st frame, then not one more strike or spare all game. Emblem: a motel room key on a big plastic diamond fob stamped OHIO, bold ink with one flat color. Banner: a wood-paneled motel hallway, door numbers, one door slightly open.
 - **#57 Bought the Extended Warranty** — title + emblem. Trigger: win a betcha by 5 pins or fewer. Emblem: a thick warranty booklet with a gold foil seal and a pin on the cover, Blender render. Banner: fine-print legal paper, guilloche border like a stock certificate, engraved serif lettering.
 
+- **#58 Nice Rack** — pick up a spare after 3 or fewer on the first ball. Emblem: a full 10-pin rack in a velvet jewelry case, 3D.
+- **#60 Pulled Out Early** — leading after two games, then skip game 3. Emblem: an EXIT sign with a pin running out the door. (Nick: "has potential")
+- **#62 Third Marriage, Same Result** — the same score in game 1 and game 3. Emblem: three wedding rings stacked on a pin's neck, bold ink.
+- Nick, Dec 23 2026: wants more racy/edgy titles like #59 ("S+ tier"). Pitch filthier, Gillis/Norm register.
+
 ## Done
+- 2026-12-23 (run 2) · Nick's own idea: Identical Triplets, Separate Lawyers (`triplets`, three or more bowlers on the exact same 3-game series in one night; emblem `emTriplets` "Who Did It" = the pointing meme as three plain pins on a round of lane wood, Blender; banner = a police lineup wall with the height chart in inches, pins 1 2 3 pointing, `cls: 'lineup'`, Oswald). Name is Claude's; offered Nick "Three Dads, One Paternity Test". Scripts: art-src/triplets/
+- 2026-12-23 (run 2) · #36 Golden Parachute (`goldenChute`, drop 3+ places in the season standings in one week; emblem `emGoldChute` = the artist's Ripped Parachute with the canopy gilded, gold.py; banner = dusk skyline, gold canopy with a pin drifting down, Blender layer, `cls: 'chute'`, Bodoni Moda). Scripts: art-src/goldenChute/
+- 2026-12-23 (run 2) · #38 Carried Like Luggage (`luggage`, lowest series on the winning team, 3 games, 2+ teammates; emblem `emLuggage` "Carry-On" = a pin that's a rolling suitcase: wheels, telescoping handle, bag tag; banner = it riding a baggage-claim carousel, `cls: 'carousel'`, Barlow Condensed in airport yellow). Scripts: art-src/luggage/
+- 2026-12-23 (run 2) · #53 Honest Day's Work (`honestWork`, a game with no strikes and 6+ spares; emblem `emLunchPail` = dented green lunch pail + a pin thermos with a red cup, Blender; banner = a manila factory time card, the week's purple punches + red OT stamp, `cls: 'timecard'`, Stardos Stencil). Scripts: art-src/honestWork/
+- 2026-12-23 (run 2) · #59 She Said It Happens to Everyone (`happensToAll`, an open 10th frame in all three games of a night, EASY steps since it's common; emblem `emLimp` "Limp" = Nick's idea: a pin standing on wine satin sheets, its neck wilted over, velvet headboard, Blender; banner = wine satin sheets, the nightstand with one blue pill, `cls: 'satin'`, Yeseva One). Scripts: art-src/happensToAll/
 - 2026-12-23 · #34 Last Place Has a Pool (`poolParty`, last in a finished monthly title race among bowlers who made at least half its nights; emblem `emKiddiePool` "Shallow End", watercolor kiddie pool on the lawn with one pin floating; banner = looking straight down into a long kiddie pool, ring top and bottom, rounded ends + floating pin as layers, `cls: 'pool'`, DM Serif Display). Scripts: art-src/poolParty/ (`wc.py` = watercolor kit)
 - 2026-12-23 · #35 Sleeping on the Couch (`couchNight`, a higher series than your partner from `teamPairs` on a night you both bowl all three; emblem `emCouch` "Den, 2 a.m.", Blender: pin asleep under a plaid blanket on a corduroy couch, head on a pillow, blue TV glow; banner = the color bars on an old CRT after sign-off, tag 3:12 AM, `cls: 'couch'`, Limelight). Scripts: art-src/couchNight/ (couch.py also has unused banner/top room views)
 - 2026-12-22 · #25 Who Hurt You — PULLED the same day (Nick: "kinda weak, we don't need that title and emblem"); keys `whoHurtYou` and `emCerealPunch` are retired, never reuse. Was: (`whoHurtYou`, a game 50+ over your average coming in; emblem `emCerealPunch` "Part of a Balanced Breakfast", comic-ink fist through a cereal box; banner = red comic-print cereal box with the hole already punched, `cls: 'comic'`, Titan One). Scripts: art-src/whoHurtYou/

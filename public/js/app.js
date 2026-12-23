@@ -64,7 +64,7 @@ async function load() {
   S.next = E.nextNight(data, new Date());
   S.cache = {};
   S.games = S.apiDown ? null : await fetchGames();
-  S.unlocks = unlocks(data, S.nights, S.achievements, S.games?.bets);
+  S.unlocks = unlocks(data, S.nights, S.achievements, S.games?.bets, S.games?.attendance);
   S.fact ??= randomFact();
 }
 

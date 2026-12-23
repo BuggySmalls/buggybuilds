@@ -4,7 +4,7 @@
 // Only add to the list: bowlers' picks are saved by key, so never rename or reuse a key. Retired keys: comboMeal, allYouCanEat, slingshot,
 // jekyllHyde, spareChange, podiumRegular, kingslayer, dejaVu, heavyHitter, spareParts, solidGold,
 // whoHurtYou (pulled by Nick Dec 22 2026).
-import { BADGES, LEVELS, badgeLevel, teamResults, sum, parseFrames, betWinnerFix, betSettled, betPurse, months, monthName } from './engine.js';
+import { BADGES, LEVELS, badgeLevel, teamResults, sum, parseFrames, betWinnerFix, betSettled, betPurse, betAmount, months, monthName, standings, seasonOf } from './engine.js';
 
 const shameKeys = new Set(BADGES.filter(b => b.tone === 'shame').map(b => b.key));
 const EASY = [1, 3, 5, 10, 25], HARD = [1, 2, 3, 5, 10], COMMON = [5, 10, 25, 50, 100];
@@ -124,8 +124,20 @@ export const UNLOCKS = [
   { key: 'poolParty', name: 'Last Place Has a Pool', g: 'shame', steps: HARD, desc: 'Finish last in a monthly title race (bowling at least half its nights)', test: c => c.months.flatMap(m => m.lastId === c.pid ? [{ date: m.nights.at(-1).date, detail: `Last in ${monthName(m.key)}` }] : []) },
   // league.json teamPairs = the couples; a higher series than your partner on a night you both bowled all three games
   { key: 'couchNight', name: 'Sleeping on the Couch', g: 'win', steps: EASY, desc: 'Beat your partner’s series on a night you both bowl', test: c => each(c, (r, n) => { const o = c.partners.map(p => n.byPid[p]).find(o => o && o.n === 3 && r.n === 3 && r.series > o.series); return o && `${r.series} to ${o.series}`; }) },
+  // Nick's idea, Dec 23 2026: the pointing meme with three pins. Three or more bowlers with the exact same 3-game series on one night
+  { key: 'triplets', name: 'Identical Triplets, Separate Lawyers', g: 'odd', steps: HARD, desc: 'Three bowlers roll the exact same series on one night', test: c => each(c, (r, n) => r.n === 3 && n.rows.filter(o => o.n === 3 && o.series === r.series).length >= 3 && `${r.series} series, three ways`) },
+  // Dec 23 2026 run 2 (greenlit #36, #38, #43, #45, #46, #53)
+  { key: 'goldenChute', name: 'Golden Parachute', g: 'shame', steps: HARD, desc: 'Drop 3 or more places in the season standings in one week', test: c => c.falls },
+  { key: 'luggage', name: 'Carried Like Luggage', g: 'shame', steps: EASY, desc: 'Lowest series on the winning team on team night', test: c => each(c, (r, n) => {
+    const t = teamResults(n, n.raw.teams); if (!t || r.n !== 3) return false;
+    const best = Math.max(...t.map(x => x.wins)), won = t.filter(x => x.wins === best); if (won.length !== 1 || !won[0].pids.includes(r.pid)) return false;
+    const mates = won[0].pids.map(p => n.byPid[p]).filter(x => x && x.n === 3); return mates.length >= 2 && mates.every(x => x.series >= r.series) && `${r.series} series for ${won[0].name}`; }) },
+  { key: 'honestWork', name: 'Honest Day\'s Work', g: 'odd', steps: HARD, desc: 'A game with no strikes and 6 or more spares', test: c => inGames(c, g => { const f = frs(g); const sp = f.filter(x => !x.strike && x.balls[1]?.ch === '/').length; return f.length === 10 && !f.some(x => x.strike || x.balls.some(b => b.ch === 'X')) && sp >= 6 && `${sp} spares, no strikes`; }) },
+  // Nick greenlit #59 (Dec 23 2026, "S+ tier"): couldn't finish, three times in one night
+  { key: 'happensToAll', name: 'She Said It Happens to Everyone', g: 'shame', steps: EASY, desc: 'An open 10th frame in all three games of a night', test: c => each(c, r => r.games.length === 3 && r.games.every(g => { const f = frs(g); return f.length === 10 && open(f[9]); })) },
   { key: 'nineLives', name: 'Nine Lives, Zero Strikes', g: 'odd', steps: HARD, desc: 'Knock down 9 on the first ball 5 times in one game', test: c => inGames(c, g => { const k = frs(g).filter(f => f.balls[0]?.pins === 9).length; return k >= 5 && `${k} nines`; }) },
 ];
+const ordinalish = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 // → { n, level: 0-5, name, next: {name, at} | null } for one unlock entry from unlocks()
 export function titleLevel(u, got) {
   if (!got) return { n: 0, level: 0, name: '', next: u.once ? null : { name: LEVELS[0], at: u.steps[0] } };
@@ -135,18 +147,27 @@ export function titleLevel(u, got) {
 }
 
 // → { pid: { key: { n, date (first time), detail, log } } }, only titles that are at least Silver
-export function unlocks(data, nights, achievements, bets = []) {
+export function unlocks(data, nights, achievements, bets = [], attendance = {}) {
   const out = {}, byDate = Object.fromEntries(nights.map(n => [n.date, n])), won = {};
   // who won each betcha: Nick's fix, else the higher series that night; ties and no-shows don't count
   const settled = bets.filter(b => b.status === 'accepted').sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id).flatMap(b => {
     const x = byDate[b.date]?.byPid[b.from], y = byDate[b.date]?.byPid[b.to], fix = betWinnerFix(b, data); if (!x || !y || (!fix && x.series === y.series)) return [];
     const w = fix || (x.series > y.series ? b.from : b.to); if (betSettled(b, data)) won[w] = (won[w] || 0) + betPurse(b);
-    return [{ date: b.date, w, l: w === b.from ? b.to : b.from, m: fix ? null : Math.abs(x.series - y.series) }]; });
+    return [{ date: b.date, w, l: w === b.from ? b.to : b.from, m: fix ? null : Math.abs(x.series - y.series), amt: betAmount(b) }]; });
   const most = Math.max(0, ...Object.values(won));
   // finished title races: who was last (Last Place Has a Pool)
   const today = new Date().toISOString().slice(0, 10), races = nights.length ? months(data, nights, today).filter(m => m.done).map(m => {
     const need = Math.ceil(m.nights.length / 2), q = m.table.filter(r => r.nights >= need);
     return { ...m, lastId: q.length >= 4 ? q.at(-1).id : null }; }) : [];
+  // Golden Parachute: place in the season standings (points) after each night vs the night before
+  const falls = {};
+  { const bySeason = {}; for (const n of nights) { const z = seasonOf(data, n.date); if (z) (bySeason[z.start] ||= []).push(n); }
+    for (const ns of Object.values(bySeason)) { let prev = null;
+      ns.forEach((n, i) => { const rank = Object.fromEntries(standings(data, ns.slice(0, i + 1)).filter(r => r.nights).map((r, k) => [r.id, k + 1]));
+        if (prev) for (const [pid, was] of Object.entries(prev)) if (rank[pid] && rank[pid] - was >= 3) (falls[pid] ||= []).push({ date: n.date, detail: `${ordinalish(was)} to ${ordinalish(rank[pid])}` });
+        prev = rank; }); } }
+  // finished seasons for Nowhere Else to Be
+  const doneSeasons = (data.league?.seasons || []).filter(z => z.end && z.end < today).map(z => ({ name: z.name, nights: nights.filter(n => n.date >= z.start && n.date <= z.end) })).filter(z => z.nights.length >= 4);
   const pairs = (data.teamPairs || []).filter(x => Array.isArray(x) && x[0] !== x[1]);
   for (const p of data.players) {
     const ach = achievements[p.id] || {}, byNight = {};
@@ -155,7 +176,7 @@ export function unlocks(data, nights, achievements, bets = []) {
       const r = n.byPid[p.id];
       return { n, r, badges: byNight[n.date] || new Map(), last: n.rows.length >= 4 && r.place === Math.max(...n.rows.map(q => q.place)) };
     });
-    const c = { bets: settled.filter(b => b.w === p.id || b.l === p.id).map(b => ({ date: b.date, won: b.w === p.id, m: b.m })), betWon: won[p.id] || 0, topEarner: most > 0 && won[p.id] === most, pid: p.id, months: races, partners: pairs.flatMap(x => x[0] === p.id ? [x[1]] : x[1] === p.id ? [x[0]] : []), golf: data.athletes?.golf?.[p.id], nights: mine, all: nights, ach, keys: Object.keys(ach), lv: k => badgeLevel(k, ach[k]).level };
+    const c = { bets: settled.filter(b => b.w === p.id || b.l === p.id).map(b => ({ date: b.date, won: b.w === p.id, m: b.m, amt: b.amt })), betWon: won[p.id] || 0, topEarner: most > 0 && won[p.id] === most, pid: p.id, months: races, falls: falls[p.id] || [], seasons: doneSeasons, lates: Object.keys(attendance || {}).sort().filter(d => attendance[d]?.yes?.some(y => y.pid === p.id && y.late)), partners: pairs.flatMap(x => x[0] === p.id ? [x[1]] : x[1] === p.id ? [x[0]] : []), golf: data.athletes?.golf?.[p.id], nights: mine, all: nights, ach, keys: Object.keys(ach), lv: k => badgeLevel(k, ach[k]).level };
     out[p.id] = {};
     // golfers with no bowling nights yet only get the golf titles (the rest assume at least one night)
     if (mine.length || c.golf) for (const u of UNLOCKS) {

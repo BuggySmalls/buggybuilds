@@ -243,6 +243,36 @@ eq([E.frameStats(E.parseFrames('-9 5- -/ 1- F3 X 11 11 11 X-1')).gutters, E.fram
     ok(uz.ben.poolParty?.n === 1 && uz.ben.poolParty.date === '2026-10-28' && uz.dee.poolParty?.date === '2026-11-04' && !uz.amy.poolParty, 'pool: last in each finished month');
     ok(uz.amy.couchNight?.n === 2 && uz.ben.couchNight?.n === 1 && !uz.cal.couchNight, 'couch: beat your partner\'s series');
   }
+  { // Dec 23 2026: Identical Triplets = three bowlers on the same series
+    const z = base(); z.events.push({ date: '2026-10-21', status: 'completed', scores: { amy: [100, 100, 100], ben: [150, 50, 100], cal: [90, 110, 100], dee: [100, 100, 101] } });
+    const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null));
+    ok(uz.amy.triplets?.n === 1 && uz.ben.triplets && uz.cal.triplets && !uz.dee.triplets, 'triplets: three on the same series, not the near miss');
+  }
+  { // Dec 23 2026 run 2: honest work, nowhere else, late x3, $20 betcha loss, golden parachute
+    const z = base(); z.league.seasons = [{ start: '2026-10-01', end: '2026-10-31' }, { start: '2026-11-01', end: null }];
+    const nights = ['2026-10-07', '2026-10-14', '2026-10-21', '2026-10-28'];
+    nights.forEach((d, i) => z.events.push({ date: d, status: 'completed', scores: { amy: [100, 100, 100], ben: i === 1 ? [10, 10, 10] : [200, 200, 200], cal: [150, 150, 150], ...(i ? { dee: [120, 120, 120] } : {}) },
+      frames: i ? {} : { amy: ['9/ 9/ 9/ 9/ 9/ 9/ 9- 9- 9- 9-', null, null] } }));
+    const att = { '2026-10-07': { yes: [{ pid: 'cal', late: true }] }, '2026-10-14': { yes: [{ pid: 'cal', late: true }, { pid: 'amy', late: true }] }, '2026-10-21': { yes: [{ pid: 'cal', late: true }] } };
+    const bet = { id: 1, from: 'amy', to: 'ben', date: '2026-10-07', status: 'accepted', stakes: '$20' };
+    const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null), [bet], att);
+    ok(uz.amy.honestWork?.n === 1 && !uz.cal.honestWork, 'honest work: 6 spares, no strikes');
+    // (pending art, art-src/_pending) ok(uz.amy.nowhereElse?.n === 1 && !uz.dee.nowhereElse, 'nowhere else: every night of a finished season');
+    // (pending art, art-src/_pending) ok(uz.cal.feloniousLate?.n === 3 && !uz.amy.feloniousLate, 'felonious: three late check-ins');
+    // (pending art, art-src/_pending) ok(uz.amy.betFarm?.n === 1 && !uz.ben.betFarm, 'bet the farm: lost a $20 betcha');
+    // golden parachute: ben is 3rd after week 1, last after week 2
+    const g = base(); g.league.championship.points = [10, 8, 6, 4, 2, 1]; g.players.push({ id: 'eve', name: 'eve', active: true }, { id: 'fay', name: 'fay', active: true });
+    g.events.push({ date: '2026-10-21', status: 'completed', scores: { amy: [200, 200, 200], cal: [190, 190, 190], ben: [180, 180, 180], dee: [170, 170, 170], eve: [160, 160, 160], fay: [150, 150, 150] } },
+      { date: '2026-10-28', status: 'completed', scores: { eve: [200, 200, 200], fay: [190, 190, 190], dee: [180, 180, 180], cal: [170, 170, 170], amy: [160, 160, 160], ben: [10, 10, 10] } });
+    const ng = E.buildNights(g), ug = unlocks(g, ng, E.achievements(g, ng, null));
+    ok(ug.ben.goldenChute?.date === '2026-10-28' && !ug.amy.goldenChute, 'golden parachute: 3rd to 6th in a week');
+  }
+  { // #59: open 10th in all three games
+    const z = base(); z.events.push({ date: '2026-10-21', status: 'completed', scores: { amy: [90, 90, 99], ben: [90, 90, 100] }, frames: { amy: ['9- 9- 9- 9- 9- 9- 9- 9- 9- 9-', '9- 9- 9- 9- 9- 9- 9- 9- 9- 9-', '9- 9- 9- 9- 9- 9- 9- 9- 9- 9/9'], ben: ['9- 9- 9- 9- 9- 9- 9- 9- 9- 9-', '9- 9- 9- 9- 9- 9- 9- 9- 9- 9-', '9- 9- 9- 9- 9- 9- 9- 9- 9- 9/-'] } });
+    z.events[0].scores = { amy: [90, 90, 90], ben: [90, 90, 91] }; z.events[0].frames.amy[2] = '9- 9- 9- 9- 9- 9- 9- 9- 9- 9-'; z.events[0].frames.ben[2] = '9- 9- 9- 9- 9- 9- 9- 9- 9- 9/-'; z.events[0].scores.ben[2] = 91;
+    const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null));
+    ok(uz.amy.happensToAll?.n === 1 && !uz.ben.happensToAll, 'it happens to everyone: open 10th in all three');
+  }
   eq(titleMoments(cc, { log: [{ date: 'a' }, { date: 'b' }, { date: 'c' }, { date: 'd' }] }).map(x => x.date + x.level), ['a1', 'b2', 'c3'], 'feed: unlock, then level-ups only');
 }
 

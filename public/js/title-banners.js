@@ -26,5 +26,10 @@ export default {
   nineLives: { full: 'ninelives.jpg', bg: ['#F1E6CC', '#1F3A68'], font: '"Zen Antique"', cls: 'ukiyo' },  // Dec 22 2026: woodblock print, the cat already left
   poolParty: { full: 'poolparty.jpg', bg: ['#4FC0D8', '#2F6FC4'], font: '"DM Serif Display"', cls: 'pool' },  // Dec 23 2026: watercolor, looking down into the kiddie pool
   couchNight: { full: 'couchnight.jpg', bg: ['#101010', '#3A3A3A'], font: 'Limelight', cls: 'couch', tag: '3:12 AM' },  // Dec 23 2026: color bars, what's on the TV after the station signs off
+  triplets: { full: 'triplets.jpg', bg: ['#B7BCAE', '#8E9386'], font: 'Oswald', cls: 'lineup' },  // Dec 23 2026: police lineup, height chart in inches, pins 1 2 3 pointing
+  goldenChute: { full: 'goldenchute.jpg', bg: ['#0E1433', '#B3546A'], font: '"Bodoni Moda"', cls: 'chute' },  // Dec 23 2026: dusk skyline, a gold canopy drifting down (Blender)
+  luggage: { full: 'luggage.jpg', bg: ['#2A2C31', '#6B6E74'], font: '"Barlow Condensed"', cls: 'carousel' },  // Dec 23 2026: baggage claim carousel, the pin-suitcase riding the belt
+  honestWork: { full: 'honestwork.jpg', bg: ['#E9D6A8', '#C9AE78'], font: '"Stardos Stencil"', cls: 'timecard' },  // Dec 23 2026: a factory time card, the week's punches + OT stamp
+  happensToAll: { full: 'happens.jpg', bg: ['#2A0008', '#5A0F22'], font: '"Yeseva One"', cls: 'satin' },  // Dec 23 2026: wine satin sheets, the nightstand with one blue pill
   levelUp: { img: 'ghostsocks', bg: ['#26203A', '#6E6890'], font: 'Rye' },
 };

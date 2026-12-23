@@ -154,6 +154,8 @@ export const UNLOCKS = [
     return r.place === 1 && n.rows.length >= 3 && two(r) != null && two(r) === Math.min(...t) && `${two(r)} after two, won with ${r.series}`; }) },
   { key: 'secondBase', name: 'Never Made It Past Second Base', g: 'shame', steps: HARD, desc: 'Finish 2nd three of your nights in a row', test: c => runs(c.nights, 3, x => x.r.place === 2) },
   { key: 'powerBottom', name: 'Power Bottom', g: 'odd', steps: HARD, desc: 'Finish last on a night you rolled its highest single game', test: c => each(c, (r, n, x) => { const hi = Math.max(...n.rows.flatMap(o => played(o))); return x.last && played(r).includes(hi) && `${hi} game, last place`; }) },
+  // Nick, Dec 23 2026: comes with the hand-given Lubed Up badge (a slip on the lane), one level per slip
+  { key: 'diddyParty', name: 'Diddy Party!', g: 'shame', steps: HARD, desc: 'Slip on the lane (comes with the Lubed Up badge)', test: c => (c.ach.lubedUp?.log || []).map(x => ({ date: x.date || null, detail: x.detail || null })) },
   { key: 'nineLives', name: 'Nine Lives, Zero Strikes', g: 'odd', steps: HARD, desc: 'Knock down 9 on the first ball 5 times in one game', test: c => inGames(c, g => { const k = frs(g).filter(f => f.balls[0]?.pins === 9).length; return k >= 5 && `${k} nines`; }) },
 ];
 const ordinalish = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');

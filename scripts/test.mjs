@@ -302,6 +302,11 @@ eq([E.frameStats(E.parseFrames('-9 5- -/ 1- F3 X 11 11 11 X-1')).gutters, E.fram
     ok(uz.cal.secondBase?.n === 1, 'second base: 2nd three nights running');
     ok(uz.dee.powerBottom?.n === 1 && !uz.amy.powerBottom, 'power bottom: high game, last place');
   }
+  { // Diddy Party! comes with Lubed Up
+    const z = base(); z.events.push({ date: '2026-10-21', status: 'completed', scores: { amy: [100, 100, 100], ben: [90, 90, 90] } }); z.badges = [{ pid: 'ben', key: 'lubedUp', date: '2026-10-21' }];
+    const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null));
+    ok(uz.ben.diddyParty?.n === 1 && !uz.amy.diddyParty, 'diddy party: comes with Lubed Up');
+  }
   eq(titleMoments(cc, { log: [{ date: 'a' }, { date: 'b' }, { date: 'c' }, { date: 'd' }] }).map(x => x.date + x.level), ['a1', 'b2', 'c3'], 'feed: unlock, then level-ups only');
 }
 

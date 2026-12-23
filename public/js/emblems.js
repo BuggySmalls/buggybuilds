@@ -46,6 +46,7 @@ export const EMBLEMS = [
   { key: 'emMassage', img: 'massage', name: 'Hot Stones', feat: 'happyEnding' },  // Dec 23 2026: pin face-down on a massage table (3D)
   { key: 'emSecondBase', img: 'secondbase', name: 'Second Base', feat: 'secondBase' },  // Dec 23 2026: a pin standing on second base (3D)
   { key: 'emBattery', img: 'battery', name: 'Fully Charged', feat: 'powerBottom' },  // Dec 23 2026: a battery shaped like a pin, needle on FULL (3D)
+  { key: 'emBabyOil', img: 'babyoil', name: 'Baby Oil', feat: 'diddyParty' },  // Nick, Dec 23 2026: a generic, unbranded bottle (no real brand or its lettering)
   { key: 'emCouch', img: 'couch', name: 'Den, 2 a.m.', feat: 'couchNight' },  // Dec 23 2026: 3D render
   // Lettered emblems (Nick's notes, Dec 17 2026): white bubble-letter 3/5, and live ones that show your running count
   { key: 'emThreeFifteen', text: '3/5', name: '3/5', feat: 'threeFifteen' },

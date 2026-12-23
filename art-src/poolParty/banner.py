@@ -35,7 +35,7 @@ def paint(ENDS):
   p.wash(inner*RES,'4FC0D8',.5,edge=1.0,gran=.3,bloom=.25,amp=.8,seed=6)
   p.wash(inner*RES*np.clip(.5+p.noise(80,7)*.6,0,1),'1D7FA6',.25,edge=.2,amp=.8,seed=8)
   n=np.abs(p.noise(16,9)+.6*p.noise(7,10)); p.lift(cv2.GaussianBlur(np.clip(1-n/.15,0,1)*inner*RES,(0,0),1),.5)
-  p.wash(p.mask(lambda c:(pin(c,18,30),c.fill()),6)*RES*inner,'14507A',.55,edge=.5,amp=1,seed=11)
+  p.wash(p.mask(lambda c:(pin(c,18,30),c.fill()),6)*RES*inner*(1 if ENDS else 0),'14507A',.55,edge=.5,amp=1,seed=11)
   X,Y=np.meshgrid(np.arange(W,dtype='f4'),np.arange(H,dtype='f4')); ca,sa=math.cos(ANG),math.sin(ANG)
   lu=-((X-PX)*ca+(Y-PY)*sa)/U+7.5; lv=(-(X-PX)*sa+(Y-PY)*ca)/(U*SY)
   rr=np.interp(lu,[h for h,_ in P[::-1]],[r for _,r in P[::-1]]); t=np.clip(lv/np.maximum(rr,.3),-1,1)
@@ -50,7 +50,7 @@ def paint(ENDS):
       for s_ in(1.14,1.36,1.62):
           for a0 in np.arange(0,2*math.pi,math.pi/3):
               c.save(); c.translate(PX,PY+3); c.rotate(ANG); c.scale(8.3*U*s_,2.0*U*s_*SY); c.arc(0,0,1,a0+r.uniform(0,.3),a0+r.uniform(.4,.85)); c.restore(); c.new_sub_path()
-  rp=p.mask(lambda c:(c.set_line_width(2.4),ripples(c),c.stroke()),.8)*inner*(1-cv2.GaussianBlur(pm,(0,0),6)*1.6).clip(0,1)
+  rp=p.mask(lambda c:(c.set_line_width(2.4),ripples(c),c.stroke()),.8)*inner*(1 if ENDS else 0)*(1-cv2.GaussianBlur(pm,(0,0),6)*1.6).clip(0,1)
   p.wash(np.roll(rp,2,0)*.8,'1D7FA6',.45,edge=0,amp=.8,seed=15); p.lift(cv2.GaussianBlur(rp,(0,0),.7),.6)
   p.pencil(lambda c:(stadium(c,-1),stadium(c,T+1)),.25,1.2)
   return p.out()

@@ -38,5 +38,10 @@ export default {
   morningWood: { full: 'morningwood.jpg', bg: ['#141110', '#EFE4CC'], font: '"Holtwood One SC"', cls: 'woodcut' },  // Dec 23 2026: woodcut night sky over the lane, the sun + rooster at the right end
   gloryDays: { full: 'glorydays.jpg', bg: ['#0E2416', '#55503F'], font: 'Graduate', cls: 'hallway' },  // Dec 23 2026: school hallway lockers, the trophy case at the right end
   monthChamp: { full: 'champion.jpg', bg: ['#101C3E', '#D9A93A'], font: 'Bevan', cls: 'champ' },  // Nick, Dec 23 2026: rafter championship banner, the cereal-bowl trophy, live SZN tag
+  blueBalls: { full: 'blueballs.jpg', bg: ['#0B1F4A', '#123873'], font: '"Russo One"', cls: 'frost' },  // Dec 23 2026: frosted freezer glass, the frozen ball right
+  rawDog: { full: 'rawdog.jpg', bg: ['#B5141A', '#F1EBE0'], font: '"Rammetto One"', cls: 'deli' },  // Dec 23 2026: checkered deli paper, the plain dog right
+  happyEnding: { full: 'massage.jpg', bg: ['#1C1512', '#6A3A1A'], font: '"Marcellus SC"', cls: 'spa' },  // Dec 23 2026: candle-lit spa slate, the table right
+  secondBase: { full: 'secondbase.jpg', bg: ['#6A3618', '#51290F'], font: '"Squada One"', cls: 'infield' },  // Dec 23 2026: raked infield dirt, the bag + pin right
+  powerBottom: { full: 'battery.jpg', bg: ['#F2B705', '#111111'], font: '"Chakra Petch"', cls: 'volt' },  // Dec 23 2026: the battery's own yellow label, the battery-pin right
   levelUp: { img: 'ghostsocks', bg: ['#26203A', '#6E6890'], font: 'Rye' },
 };

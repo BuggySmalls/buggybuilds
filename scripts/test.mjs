@@ -289,6 +289,19 @@ eq([E.frameStats(E.parseFrames('-9 5- -/ 1- F3 X 11 11 11 X-1')).gutters, E.fram
     ok(uz.ben.morningWood?.n === 1 && !uz.amy.morningWood, 'morning wood: game 1 by 40+');
     ok(uz.ben.gloryDays?.n === 8 && !uz.amy.gloryDays, 'glory days: still holding the first-night high game 8 nights later');
   }
+  { // #79 #81 #82 #83 #84
+    const z = base(); const ev = (d, sc, fr) => z.events.push({ date: d, status: 'completed', scores: sc, ...(fr ? { frames: fr } : {}) });
+    ev('2026-10-07', { amy: [90, 90, 90], ben: [100, 100, 100], cal: [80, 80, 160], dee: [200, 30, 30] }, { amy: ['9- 9- 9- 9- 9- 9- 9- 9- 9- 9-', '9- 9- 9- 9- 9- 9- 9- 9- 9- 9-', '9- 9- 9- 9- 9- 9- 9- 9- 9- 9-'] });
+    ev('2026-10-14', { amy: [100, 100, 100], ben: [150, 150, 150], cal: [120, 120, 120], dee: [90, 90, 90] });
+    ev('2026-10-21', { amy: [100, 100, 100], ben: [150, 150, 150], cal: [120, 120, 120], dee: [90, 90, 90] });
+    ev('2026-10-28', { amy: [100, 100, 100], ben: [150, 150, 150], cal: [120, 120, 120], dee: [90, 90, 90] });
+    const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null));
+    ok(uz.amy.blueBalls?.n === 3 && !uz.ben.blueBalls, 'blue balls: 9 then a miss, 3 times a game');
+    ok(uz.amy.rawDog?.n === 1, 'raw dog: no strikes or spares all night');
+    ok(uz.cal.happyEnding?.n === 1 && !uz.ben.happyEnding, 'happy ending: last after two, won the night');
+    ok(uz.cal.secondBase?.n === 1, 'second base: 2nd three nights running');
+    ok(uz.dee.powerBottom?.n === 1 && !uz.amy.powerBottom, 'power bottom: high game, last place');
+  }
   eq(titleMoments(cc, { log: [{ date: 'a' }, { date: 'b' }, { date: 'c' }, { date: 'd' }] }).map(x => x.date + x.level), ['a1', 'b2', 'c3'], 'feed: unlock, then level-ups only');
 }
 

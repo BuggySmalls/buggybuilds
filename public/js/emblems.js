@@ -41,6 +41,11 @@ export const EMBLEMS = [
   { key: 'emRooster', img: 'rooster', name: 'Cock-a-Doodle', feat: 'morningWood' },  // Dec 23 2026: woodcut, a rooster crowing at the sun rising behind the rack
   { key: 'emLetterman', img: 'letterman', name: 'Varsity', feat: 'gloryDays' },  // Dec 23 2026: a pin in a letterman jacket with a tarnished trophy (3D)
   { key: 'emChampion', img: 'champion', name: 'Breakfast of Champions', feat: 'monthChamp', tag: true },  // Nick, Dec 23 2026: gold cereal-bowl trophy, SZN tag on top
+  { key: 'emBlueBalls', img: 'blueballs', name: 'Frostbite', feat: 'blueBalls' },  // Dec 23 2026: a cobalt ball frosted over (3D)
+  { key: 'emRawDog', img: 'rawdog', name: 'Plain', feat: 'rawDog' },  // Dec 23 2026: a raw pink frank in a plain bun, nothing on it (3D)
+  { key: 'emMassage', img: 'massage', name: 'Hot Stones', feat: 'happyEnding' },  // Dec 23 2026: pin face-down on a massage table (3D)
+  { key: 'emSecondBase', img: 'secondbase', name: 'Second Base', feat: 'secondBase' },  // Dec 23 2026: a pin standing on second base (3D)
+  { key: 'emBattery', img: 'battery', name: 'Fully Charged', feat: 'powerBottom' },  // Dec 23 2026: a battery shaped like a pin, needle on FULL (3D)
   { key: 'emCouch', img: 'couch', name: 'Den, 2 a.m.', feat: 'couchNight' },  // Dec 23 2026: 3D render
   // Lettered emblems (Nick's notes, Dec 17 2026): white bubble-letter 3/5, and live ones that show your running count
   { key: 'emThreeFifteen', text: '3/5', name: '3/5', feat: 'threeFifteen' },

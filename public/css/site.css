@@ -1928,8 +1928,8 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .ttl.tban.full.greek{--art:url(/img/titles/gutterlane-r.png) right .3em center/auto min(100%,2.7em) no-repeat padding-box,}
 .ttl.tban.full.barber{--art: }
 .ttl.tban.full.ukiyo{--art:url(/img/titles/ninelives-l.png) left .25em center/auto 100% no-repeat padding-box,url(/img/titles/ninelives-r.png) right .15em center/auto 100% no-repeat padding-box,}
-.ttl.tban.full:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin,.pawn,.dali,.swiss,.deck,.woodcut,.hallway,.champ){background:var(--art) var(--bimg) center/100% 100% no-repeat padding-box,var(--lv,#4A4060) border-box;justify-content:center;text-align:center}
-.ttl.tban.full.off:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin,.pawn,.dali,.swiss,.deck,.woodcut,.hallway,.champ){background:linear-gradient(rgba(42,35,64,.6),rgba(42,35,64,.6)) padding-box,var(--art) var(--bimg) center/100% 100% no-repeat padding-box,#4A4060 border-box}
+.ttl.tban.full:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin,.pawn,.dali,.swiss,.deck,.woodcut,.hallway,.champ,.frost,.deli,.spa,.infield,.volt){background:var(--art) var(--bimg) center/100% 100% no-repeat padding-box,var(--lv,#4A4060) border-box;justify-content:center;text-align:center}
+.ttl.tban.full.off:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin,.pawn,.dali,.swiss,.deck,.woodcut,.hallway,.champ,.frost,.deli,.spa,.infield,.volt){background:linear-gradient(rgba(42,35,64,.6),rgba(42,35,64,.6)) padding-box,var(--art) var(--bimg) center/100% 100% no-repeat padding-box,#4A4060 border-box}
 .ttl.tban.full.whiskey{padding:.5em 2.9em .5em 1.4em} .ttl.tban.full.whiskey>span{text-transform:none;letter-spacing:.02em;color:#2A1408;text-shadow:0 1px 0 rgba(255,246,220,.8)}
 .ttl.tban.full.greek{padding:.62em 2.7em .62em 1em} .ttl.tban.full.greek>span{font-weight:900;letter-spacing:.03em;color:#190D08;text-shadow:0 1px 0 rgba(255,190,130,.55)}
 .ttl.tban.full.ukiyo{padding:.62em 3.1em .62em 2.6em} .ttl.tban.full.ukiyo>span{text-transform:none;letter-spacing:.03em;color:#17141A;text-shadow:0 1px 0 rgba(255,250,235,.7)}
@@ -1968,7 +1968,17 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .ttl.tban.full.champ:has(.ttag){padding-bottom:.62em;padding-right:4.2em}
 .emb .eszn{display:none;position:absolute;left:50%;bottom:9%;transform:translateX(-50%);padding:0 3px;border-radius:2px;background:linear-gradient(#E9BF52,#A8791C);color:#101C3E;font:400 calc(var(--s)*.12)/1.25 'Bowlby One SC',var(--display);letter-spacing:.06em;white-space:nowrap}
 .emb.big .eszn,.tile .emb .eszn{display:block}
-.ttl.tban.full.off:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin,.pawn,.dali,.swiss,.deck,.woodcut,.hallway,.champ)>span{color:#D9D2E8;text-shadow:0 1px 2px #000}
+.ttl.tban.full.frost{--art:url(/img/titles/blueballs-r.png) right center/auto 100% no-repeat padding-box,}
+.ttl.tban.full.frost{padding:.62em 3.6em .62em 1.2em} .ttl.tban.full.frost>span{letter-spacing:.05em;color:#EAF4FF;text-shadow:0 0 6px rgba(140,200,255,.8),0 1px 1px #061430}
+.ttl.tban.full.deli{--art:url(/img/titles/rawdog-r.png) right center/auto 100% no-repeat padding-box,}
+.ttl.tban.full.deli{padding:.62em 4.6em .62em 1em} .ttl.tban.full.deli>span{text-transform:none;letter-spacing:.02em;color:#FFF8EC;text-shadow:-1.5px -1.5px 0 #5A0608,1.5px -1.5px 0 #5A0608,-1.5px 1.5px 0 #5A0608,1.5px 1.5px 0 #5A0608,0 2px 0 #5A0608}
+.ttl.tban.full.spa{--art:url(/img/titles/massage-r.png) right center/auto 100% no-repeat padding-box,}
+.ttl.tban.full.spa{padding:.62em 4.4em .62em 1.1em} .ttl.tban.full.spa>span{letter-spacing:.08em;color:#F3E2C8;text-shadow:0 1px 2px #000,0 0 8px rgba(255,170,90,.35)}
+.ttl.tban.full.infield{--art:url(/img/titles/secondbase-r.png) right center/auto 100% no-repeat padding-box,}
+.ttl.tban.full.infield{padding:.7em 3em .7em 1.1em} .ttl.tban.full.infield>span{letter-spacing:.05em;color:#F6F2EA;text-shadow:0 1px 0 #2A1206,0 0 6px rgba(0,0,0,.55)}
+.ttl.tban.full.volt{--art:url(/img/titles/battery-r.png) right center/auto 100% no-repeat padding-box,}
+.ttl.tban.full.volt{padding:.5em 2.4em .85em 1.1em} .ttl.tban.full.volt>span{font-weight:700;letter-spacing:.04em;color:#111;text-shadow:none}
+.ttl.tban.full.off:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin,.pawn,.dali,.swiss,.deck,.woodcut,.hallway,.champ,.frost,.deli,.spa,.infield,.volt)>span{color:#D9D2E8;text-shadow:0 1px 2px #000}
 /* "Hey <name>!" add-your-photo card (Nick, Dec 21 2026) */
 .nudge{display:flex;flex-direction:column;gap:14px;padding:16px;border:4px solid #111;border-radius:22px;box-shadow:var(--pop-lg);background:var(--red);color:#111}
 .nudge-top{display:flex;align-items:center;gap:14px} .nudge-top>div{min-width:0}

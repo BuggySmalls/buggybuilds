@@ -1948,7 +1948,11 @@
   "liveAdd": [
     {"date": "2026-12-23", "pid": "buggy", "game": 1, "lane": 1, "score": 152, "frames": "31 8/ 3/ X 81 6/ 9/ X 9- X6/"},
     {"date": "2026-12-23", "pid": "liam", "game": 1, "lane": 1, "score": 105, "frames": "9- 9- 9- 6- 71 16 8- 9/ 9- XX1"},
-    {"date": "2026-12-23", "pid": "james", "game": 1, "lane": 1, "score": 85, "frames": "7/ 9- 54 44 S8- 71 5- 3- 81 7-"}
+    {"date": "2026-12-23", "pid": "james", "game": 1, "lane": 1, "score": 85, "frames": "7/ 9- 54 44 S8- 71 5- 3- 81 7-"},
+    {"date": "2026-12-23", "pid": "curran", "game": 1, "lane": 2, "score": 177, "frames": "7/ X 8- 6- 7- X 8/ 9/ X XX9"},
+    {"date": "2026-12-23", "pid": "poopbird", "game": 1, "lane": 2, "score": 113, "frames": "9/ 71 7- X 44 81 81 7/ 9- 81"},
+    {"date": "2026-12-23", "pid": "queue", "game": 1, "lane": 2, "score": 105, "frames": "8- S8- 6/ 6- 8- 9/ 42 1- X -/8"},
+    {"date": "2026-12-23", "pid": "nick", "game": 1, "lane": 2, "score": 94, "frames": "71 S8/ 7- -5 1/ 7/ -8 -2 7- 9/3"}
   ],
   "athletes": {
     "note": "Cereal Athletes (Nick, Dec 21 2026). Golf pulled from 18Birdies; 9-hole rounds double, two same-day nines on one course add up; status scramble/partial rounds don't count.",

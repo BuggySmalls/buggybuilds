@@ -1958,7 +1958,11 @@
     {"date": "2026-12-23", "pid": "curran", "game": 1, "lane": 2, "score": 177, "frames": "7/ X 8- 6- 7- X 8/ 9/ X XX9"},
     {"date": "2026-12-23", "pid": "poopbird", "game": 1, "lane": 2, "score": 113, "frames": "9/ 71 7- X 44 81 81 7/ 9- 81"},
     {"date": "2026-12-23", "pid": "queue", "game": 1, "lane": 2, "score": 105, "frames": "8- S8- 6/ 6- 8- 9/ 42 1- X -/8"},
-    {"date": "2026-12-23", "pid": "nick", "game": 1, "lane": 2, "score": 94, "frames": "71 S8/ 7- -5 1/ 7/ -8 -2 7- 9/3"}
+    {"date": "2026-12-23", "pid": "nick", "game": 1, "lane": 2, "score": 94, "frames": "71 S8/ 7- -5 1/ 7/ -8 -2 7- 9/3"},
+    {"date": "2026-12-23", "pid": "curran", "game": 2, "lane": 2, "score": 144, "frames": "S7- 5/ 61 81 81 9- X X 7/ X8/"},
+    {"date": "2026-12-23", "pid": "poopbird", "game": 2, "lane": 2, "score": 141, "frames": "72 81 X 62 X X 81 9/ 43 5/X"},
+    {"date": "2026-12-23", "pid": "queue", "game": 2, "lane": 2, "score": 91, "frames": "7- 36 X 8- 71 X 32 8/ -3 71"},
+    {"date": "2026-12-23", "pid": "nick", "game": 2, "lane": 2, "score": 72, "frames": "5- 8/ 63 S6- 18 -3 3- 3- 54 9-"}
   ],
   "athletes": {
     "note": "Cereal Athletes (Nick, Dec 21 2026). Golf pulled from 18Birdies; 9-hole rounds double, two same-day nines on one course add up; status scramble/partial rounds don't count.",

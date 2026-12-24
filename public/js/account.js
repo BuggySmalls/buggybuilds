@@ -172,7 +172,7 @@ function afterJoin() {
   f.onsubmit = e => {
     e.preventDefault();
     const username = f.username.value.trim();
-    if (username.length < 2) { msg('Usernames are at least 2 characters.'); return; }
+    if (!username.length) { msg('Pick a username.'); return; }
     if (!/^[A-Za-z0-9][A-Za-z0-9 ._-]*$/.test(username)) { msg('Use letters, numbers, spaces, dots, dashes or underscores.'); return; }
     msg('');
     f.hidden = true;

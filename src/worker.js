@@ -151,7 +151,7 @@ function checkSecret(method, secret) {
 function checkUsername(u) {
   if (typeof u !== 'string') return 'Pick a username.';
   const t = u.trim();
-  if (t.length < 2 || t.length > 20) return 'Usernames are 2 to 20 characters.';
+  if (t.length < 1 || t.length > 20) return 'Usernames are 1 to 20 characters.';
   if (!/^[A-Za-z0-9][A-Za-z0-9 ._-]*$/.test(t)) return 'Use letters, numbers, spaces, dots, dashes or underscores.';
   if (!slug(t)) return 'Use at least one letter or number.';
   return null;

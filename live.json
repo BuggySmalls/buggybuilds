@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-24T01:36:38Z",
+  "fetchedAt": "2026-12-24T01:44:45Z",
   "live": [
     {
       "date": "2026-12-16",
@@ -200,6 +200,66 @@
       "ok": true,
       "at": 1798075123717,
       "sheet": 23
+    },
+    {
+      "date": "2026-12-23",
+      "pid": "buggy",
+      "game": 3,
+      "lane": 1,
+      "score": 111,
+      "ok": true,
+      "at": 1798076187283,
+      "sheet": 24
+    },
+    {
+      "date": "2026-12-23",
+      "pid": "liam",
+      "game": 3,
+      "lane": 1,
+      "score": 121,
+      "ok": true,
+      "at": 1798076187283,
+      "sheet": 24
+    },
+    {
+      "date": "2026-12-23",
+      "pid": "james",
+      "game": 3,
+      "lane": 1,
+      "score": 79,
+      "ok": true,
+      "at": 1798076187283,
+      "sheet": 24
+    },
+    {
+      "date": "2026-12-23",
+      "pid": "n8",
+      "game": 2,
+      "lane": 4,
+      "score": 110,
+      "ok": true,
+      "at": 1798075011230,
+      "sheet": 22
+    },
+    {
+      "date": "2026-12-23",
+      "pid": "natehasboobs",
+      "game": 2,
+      "lane": 4,
+      "score": 98,
+      "ok": true,
+      "at": 1798075011230,
+      "sheet": 22
+    },
+    {
+      "date": "2026-12-23",
+      "pid": "kayleigh",
+      "game": 2,
+      "lane": 4,
+      "score": 72,
+      "ok": true,
+      "at": 1798075011230,
+      "sheet": 22
     }
   ],
   "teams": {
@@ -857,6 +917,23 @@
   ],
   "sheets": [
     {
+      "id": 24,
+      "date": "2026-12-23",
+      "lane": 1,
+      "game": 3,
+      "pids": [
+        "buggy",
+        "liam",
+        "james"
+      ],
+      "scores": {
+        "buggy": 111,
+        "liam": 121,
+        "james": 79
+      },
+      "status": "approved"
+    },
+    {
       "id": 21,
       "date": "2026-12-23",
       "lane": 2,
@@ -891,6 +968,23 @@
         "poopbird": 141,
         "queue": 91,
         "nick": 72
+      },
+      "status": "approved"
+    },
+    {
+      "id": 22,
+      "date": "2026-12-23",
+      "lane": 4,
+      "game": 2,
+      "pids": [
+        "n8",
+        "natehasboobs",
+        "kayleigh"
+      ],
+      "scores": {
+        "n8": 110,
+        "natehasboobs": 98,
+        "kayleigh": 72
       },
       "status": "approved"
     },

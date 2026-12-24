@@ -259,7 +259,7 @@ eq([E.frameStats(E.parseFrames('-9 5- -/ 1- F3 X 11 11 11 X-1')).gutters, E.fram
     ok(uz.amy.honestWork?.n === 1 && !uz.cal.honestWork, 'honest work: 6 spares, no strikes');
     ok(uz.amy.nowhereElse?.n === 1 && !uz.dee.nowhereElse, 'nowhere else: every night of a finished season');
     ok(uz.cal.feloniousLate?.n === 3 && !uz.amy.feloniousLate, 'felonious: three late check-ins');
-    // (pending art, art-src/_pending) ok(uz.amy.betFarm?.n === 1 && !uz.ben.betFarm, 'bet the farm: lost a $20 betcha');
+    ok(uz.amy.betFarm?.n === 1 && !uz.ben.betFarm, 'bet the farm: lost a $20 betcha');
     // golden parachute: ben is 3rd after week 1, last after week 2
     const g = base(); g.league.championship.points = [10, 8, 6, 4, 2, 1]; g.players.push({ id: 'eve', name: 'eve', active: true }, { id: 'fay', name: 'fay', active: true });
     g.events.push({ date: '2026-10-21', status: 'completed', scores: { amy: [200, 200, 200], cal: [190, 190, 190], ben: [180, 180, 180], dee: [170, 170, 170], eve: [160, 160, 160], fay: [150, 150, 150] } },

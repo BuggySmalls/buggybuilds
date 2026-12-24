@@ -1928,8 +1928,8 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .ttl.tban.full.greek{--art:url(/img/titles/gutterlane-r.png) right .3em center/auto min(100%,2.7em) no-repeat padding-box,}
 .ttl.tban.full.barber{--art: }
 .ttl.tban.full.ukiyo{--art:url(/img/titles/ninelives-l.png) left .25em center/auto 100% no-repeat padding-box,url(/img/titles/ninelives-r.png) right .15em center/auto 100% no-repeat padding-box,}
-.ttl.tban.full:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin,.pawn,.dali,.swiss,.deck,.woodcut,.hallway,.champ,.frost,.deli,.spa,.infield,.volt,.party){background:var(--art) var(--bimg) center/100% 100% no-repeat padding-box,var(--lv,#4A4060) border-box;justify-content:center;text-align:center}
-.ttl.tban.full.off:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin,.pawn,.dali,.swiss,.deck,.woodcut,.hallway,.champ,.frost,.deli,.spa,.infield,.volt,.party){background:linear-gradient(rgba(42,35,64,.6),rgba(42,35,64,.6)) padding-box,var(--art) var(--bimg) center/100% 100% no-repeat padding-box,#4A4060 border-box}
+.ttl.tban.full:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin,.pawn,.dali,.swiss,.deck,.woodcut,.hallway,.champ,.frost,.deli,.spa,.infield,.volt,.party,.farm){background:var(--art) var(--bimg) center/100% 100% no-repeat padding-box,var(--lv,#4A4060) border-box;justify-content:center;text-align:center}
+.ttl.tban.full.off:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin,.pawn,.dali,.swiss,.deck,.woodcut,.hallway,.champ,.frost,.deli,.spa,.infield,.volt,.party,.farm){background:linear-gradient(rgba(42,35,64,.6),rgba(42,35,64,.6)) padding-box,var(--art) var(--bimg) center/100% 100% no-repeat padding-box,#4A4060 border-box}
 .ttl.tban.full.whiskey{padding:.5em 2.9em .5em 1.4em} .ttl.tban.full.whiskey>span{text-transform:none;letter-spacing:.02em;color:#2A1408;text-shadow:0 1px 0 rgba(255,246,220,.8)}
 .ttl.tban.full.greek{padding:.62em 2.7em .62em 1em} .ttl.tban.full.greek>span{font-weight:900;letter-spacing:.03em;color:#190D08;text-shadow:0 1px 0 rgba(255,190,130,.55)}
 .ttl.tban.full.ukiyo{padding:.62em 3.1em .62em 2.6em} .ttl.tban.full.ukiyo>span{text-transform:none;letter-spacing:.03em;color:#17141A;text-shadow:0 1px 0 rgba(255,250,235,.7)}
@@ -1981,7 +1981,10 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .ttl.tban.full.party{--art:url(/img/titles/diddyparty-r.png) right center/auto 100% no-repeat padding-box,}
 /* pink neon tube lettering glowing off the velvet */
 .ttl.tban.full.party{padding:.62em 4.6em .62em 1.2em} .ttl.tban.full.party>span{text-transform:none;letter-spacing:.04em;color:#FFE3F1;text-shadow:0 0 2px #fff,0 0 6px #FF4FA8,0 0 12px #FF2E93,0 0 20px rgba(255,46,147,.6)}
-.ttl.tban.full.off:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin,.pawn,.dali,.swiss,.deck,.woodcut,.hallway,.champ,.frost,.deli,.spa,.infield,.volt,.party)>span{color:#D9D2E8;text-shadow:0 1px 2px #000}
+.ttl.tban.full.off:is(.whiskey,.greek,.barber,.ukiyo,.pool,.couch,.lineup,.chute,.carousel,.timecard,.satin,.pawn,.dali,.swiss,.deck,.woodcut,.hallway,.champ,.frost,.deli,.spa,.infield,.volt,.party,.farm)>span{color:#D9D2E8;text-shadow:0 1px 2px #000}
+/* Dec 24 2026: Bet the Farm, Lost the Cow. Screenprint dusk, the cow walking off up the road into the sun (layer pinned right) */
+.ttl.tban.full.farm{--art:url(/img/titles/betfarm-r.png) right center/auto 100% no-repeat padding-box,}
+.ttl.tban.full.farm{padding:.5em 5.4em .75em 1.1em;justify-content:flex-start;text-align:left} .ttl.tban.full.farm>span{text-transform:none;letter-spacing:.03em;color:#FFE7B8;text-shadow:0 1px 0 #140A14,0 0 6px rgba(20,10,30,.7)}
 /* "Hey <name>!" add-your-photo card (Nick, Dec 21 2026) */
 .nudge{display:flex;flex-direction:column;gap:14px;padding:16px;border:4px solid #111;border-radius:22px;box-shadow:var(--pop-lg);background:var(--red);color:#111}
 .nudge-top{display:flex;align-items:center;gap:14px} .nudge-top>div{min-width:0}

@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-17T02:37:50Z",
+  "fetchedAt": "2026-12-24T00:11:08Z",
   "poll": {
     "id": "champ-scoring-2026-11",
     "voters": 3,
@@ -479,9 +479,54 @@
         {
           "pid": "buggy",
           "at": 1797474826070
+        },
+        {
+          "pid": "queue",
+          "at": 1797510220992
+        },
+        {
+          "pid": "natehasboobs",
+          "at": 1797529087296
+        },
+        {
+          "pid": "poopbird",
+          "at": 1797543537998
+        },
+        {
+          "pid": "n8",
+          "at": 1797809678296
+        },
+        {
+          "pid": "curran",
+          "at": 1797862184560
+        },
+        {
+          "pid": "james",
+          "at": 1798034845625
+        },
+        {
+          "pid": "kayleigh",
+          "at": 1798038778036
+        },
+        {
+          "pid": "nick",
+          "at": 1798056137078
+        },
+        {
+          "pid": "n8-has-saggy-boobs",
+          "at": 1798059421260
+        },
+        {
+          "pid": "n8hashairynip",
+          "at": 1798069591367
         }
       ],
-      "no": [],
+      "no": [
+        {
+          "pid": "deedra",
+          "at": 1798057632001
+        }
+      ],
       "mine": null
     }
   }

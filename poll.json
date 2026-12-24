@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-24T00:11:08Z",
+  "fetchedAt": "2026-12-24T00:18:52Z",
   "poll": {
     "id": "champ-scoring-2026-11",
     "voters": 3,
@@ -473,8 +473,8 @@
       "mine": null
     },
     "2026-12-23": {
-      "lockAt": 1798071300000,
-      "drawAt": null,
+      "lockAt": 1798071600000,
+      "drawAt": 1798071600000,
       "yes": [
         {
           "pid": "buggy",
@@ -519,6 +519,16 @@
         {
           "pid": "n8hashairynip",
           "at": 1798069591367
+        },
+        {
+          "pid": "liam",
+          "at": 1798071304545,
+          "late": true
+        },
+        {
+          "pid": "kara",
+          "at": 0,
+          "guest": true
         }
       ],
       "no": [

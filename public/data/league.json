@@ -267,6 +267,13 @@
       "guest": true
     },
     {
+      "id": "kara",
+      "name": "Kara",
+      "joined": "2026-12-23",
+      "active": true,
+      "guest": true
+    },
+    {
       "id": "the-machine",
       "name": "The Machine",
       "joined": "2026-11-25",
@@ -1924,6 +1931,9 @@
     "2026-12-02": [
       "sydney",
       "timmy"
+    ],
+    "2026-12-23": [
+      "kara"
     ]
   },
   "liveAdd": [],

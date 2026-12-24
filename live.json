@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-24T01:52:44Z",
+  "fetchedAt": "2026-12-24T01:59:52Z",
   "live": [
     {
       "date": "2026-12-16",
@@ -260,6 +260,46 @@
       "ok": true,
       "at": 1798075011230,
       "sheet": 22
+    },
+    {
+      "date": "2026-12-23",
+      "pid": "curran",
+      "game": 3,
+      "lane": 2,
+      "score": 123,
+      "ok": true,
+      "at": 1798076874886,
+      "sheet": 25
+    },
+    {
+      "date": "2026-12-23",
+      "pid": "poopbird",
+      "game": 3,
+      "lane": 2,
+      "score": 146,
+      "ok": true,
+      "at": 1798076874886,
+      "sheet": 25
+    },
+    {
+      "date": "2026-12-23",
+      "pid": "queue",
+      "game": 3,
+      "lane": 2,
+      "score": 117,
+      "ok": true,
+      "at": 1798076874886,
+      "sheet": 25
+    },
+    {
+      "date": "2026-12-23",
+      "pid": "nick",
+      "game": 3,
+      "lane": 2,
+      "score": 131,
+      "ok": true,
+      "at": 1798076874886,
+      "sheet": 25
     }
   ],
   "teams": {
@@ -968,6 +1008,25 @@
         "poopbird": 141,
         "queue": 91,
         "nick": 72
+      },
+      "status": "approved"
+    },
+    {
+      "id": 25,
+      "date": "2026-12-23",
+      "lane": 2,
+      "game": 3,
+      "pids": [
+        "curran",
+        "poopbird",
+        "queue",
+        "nick"
+      ],
+      "scores": {
+        "curran": 123,
+        "poopbird": 146,
+        "queue": 117,
+        "nick": 131
       },
       "status": "approved"
     },

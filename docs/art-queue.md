@@ -2,7 +2,7 @@
 
 The daily art run (a scheduled task) works top to bottom: **at least 2 new titles and 2 new emblems every day**, built, checked and live on cerealbowlers.org. Nick greenlights every idea before it goes on this list (Dec 19 2026 list of 50); never build something that isn't here.
 
-When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #94), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
+When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #97), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
 
 ## Artist notes (Nick, Dec 19 2026 — follow every one)
 - Title jokes in the voice of Norm Macdonald, Shane Gillis, Dave Chappelle or Mitch Hedberg: dry, edgy, a little sideways. Names below are approved; don't rename.
@@ -60,6 +60,11 @@ Dec 24 2026 (queue down to the blocked #49, so a bigger batch):
 - **#91 It's Not the Size** — win a night with the lightest ball weight on your profile among that night's bowlers (needs profile ball weights passed into unlocks). Emblem: a pink 6-lb kids' ball on a velvet pillow like the crown jewels, 3D.
 - **#92 Wrote a Check He Couldn't Cash** — lose a call-out you started by 50+ pins. Emblem: a bounced check stamped NSF in red, pinned to a corkboard, bold ink.
 - **#93 Hall Pass** — your best series ever, on a night your `teamPairs` partner didn't bowl. Emblem: a laminated school hall pass on a lanyard, a pin drawn on it in marker, 3D.
+
+Dec 25 2026 (queue still only the blocked #49, so nothing shipped):
+- **#94 Sorry, It's Been a While** — your first strike after 30+ frames in a row without one (across nights). Emblem: a pin under a dust sheet in a cobwebbed attic, one corner of the sheet pulled back, Blender.
+- **#95 Lost Interest Halfway Through** — frames 1-5 all strikes or spares, frames 6-10 all open, same game. Emblem: a still life of a soggy bowl of cereal, a pin left lying in it like an abandoned spoon, watercolor.
+- **#96 Married Into Money** — your `teamPairs` partner wins the night while you finish in the bottom half. Emblem: a plain black metal credit card (no brand), "+1" embossed, a small pin engraved on it, Blender material study.
 
 ## Done
 - 2026-12-24 · #43 Bet the Farm, Lost the Cow (`betFarm`, lose a betcha worth $20+, HARD steps; emblem `emMovingOut` "Moving Out" = the artist's cow, unchanged, now holding a tan leather suitcase with brass corners and a $20 luggage tag, drawn in her line weight (art-src/betFarm/suitcase.py composites onto cow.png); banner = screenprint dusk: flat indigo-to-orange sky bands, the dirt road running straight into a low sun, the cow a silhouette from behind walking off with the suitcase, `cls: 'farm'`, Ultra). Scripts: art-src/betFarm/. Also fixed index.html's Google Fonts link: ten families added since Dec 23 (Chakra Petch, Squada One, Marcellus SC, Rammetto One, Russo One, Graduate, Holtwood One SC, Big Shoulders Display, Cormorant SC, Passion One) were missing `family=` and never loaded.

@@ -45,5 +45,6 @@ export default {
   powerBottom: { full: 'battery.jpg', bg: ['#F2B705', '#111111'], font: '"Chakra Petch"', cls: 'volt' },  // Dec 23 2026: the battery's own yellow label, the battery-pin right
   diddyParty: { full: 'diddyparty.jpg', bg: ['#1A0610', '#4A1030'], font: '"Rubik Mono One"', cls: 'party' },  // Dec 23 2026: dim velvet lounge, a table of generic baby oil bottles right (Blender)
   betFarm: { full: 'betfarm.jpg', bg: ['#1B1838', '#D2583A'], font: 'Ultra', cls: 'farm' },  // Dec 24 2026: screenprint dusk, the cow walking off up the road into the sun with her suitcase
+  foreignExchange: { full: 'foreignexchange.jpg', bg: ['#E3EEE2', '#1D2B4F'], font: '"Playfair Display SC"', cls: 'visa' },  // Dec 26 2026: a passport visa page, security print, faded old stamps, the fresh ADMITTED R.I. stamp at the right
   levelUp: { img: 'ghostsocks', bg: ['#26203A', '#6E6890'], font: 'Rye' },
 };

@@ -49,6 +49,7 @@ export const EMBLEMS = [
   { key: 'emBabyOil', img: 'babyoil', name: 'Baby Oil', feat: 'diddyParty' },  // Nick, Dec 23 2026: a generic, unbranded bottle (no real brand or its lettering)
   { key: 'emCouch', img: 'couch', name: 'Den, 2 a.m.', feat: 'couchNight' },  // Dec 23 2026: 3D render
   { key: 'emMovingOut', img: 'movingout', name: 'Moving Out', feat: 'betFarm' },  // Dec 24 2026: the artist's cow, packed, a suitcase with a $20 tag in her fist
+  { key: 'emPassport', img: 'passport', name: 'Admitted', feat: 'foreignExchange' },  // Dec 26 2026: a passport visa page, the blue CLT exit stamp under a fresh violet-red ADMITTED R.I. entry stamp, real rubber-stamp ink
   // Lettered emblems (Nick's notes, Dec 17 2026): white bubble-letter 3/5, and live ones that show your running count
   { key: 'emThreeFifteen', text: '3/5', name: '3/5', feat: 'threeFifteen' },
   { key: 'emLiveStrikes', live: 'firstStrike', sub: 'STRIKES', name: 'Strike Counter', feat: 'firstStrike' },

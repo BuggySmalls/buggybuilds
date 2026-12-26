@@ -63,8 +63,11 @@ async function load() {
   S.purse = E.purse(data, S.nights);
   S.next = E.nextNight(data, new Date());
   S.cache = {};
+  // Charlotte nights (account server) for Foreign Exchange Student; leagues.js reuses them. A failure just leaves the title locked.
+  const lg = S.apiDown ? null : fetch('api/lg', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
   S.games = S.apiDown ? null : await fetchGames();
-  S.unlocks = unlocks(data, S.nights, S.achievements, S.games?.bets, S.games?.attendance);
+  const lgN = (await lg)?.nights; if (Array.isArray(lgN)) S.lgNights = lgN;
+  S.unlocks = unlocks(data, S.nights, S.achievements, S.games?.bets, S.games?.attendance, S.lgNights);
   S.fact ??= randomFact();
 }
 

@@ -228,6 +228,15 @@ eq([E.frameStats(E.parseFrames('-9 5- -/ 1- F3 X 11 11 11 X-1')).gutters, E.fram
     ok(uz.amy.haircut?.n === 2 && !uz.ben.wildNeat && uz.ben.gutterLane?.n === 1 && !uz.amy.gutterLane, 'haircut, gutter lane, and no neat pour without the win');
     z.events[0].scores.amy = [20, 20, 20]; const n2 = E.buildNights(z); ok(unlocks(z, n2, E.achievements(z, n2, null)).ben.wildNeat?.n === 1, 'neat pour with the win');
   }
+  { // #49 Dec 26 2026: Foreign Exchange Student = a Charlotte bowler tops the Both leagues board (6+ games, approved CLT nights only)
+    const z = base(); z.players.push({ id: 'zed', name: 'zed', active: true }); z.leagues = { clt: { members: ['zed'] } };
+    z.events.push({ date: '2026-10-21', status: 'completed', scores: { amy: [150, 150, 150], ben: [100, 100, 100] } }, { date: '2026-10-28', status: 'completed', scores: { amy: [150, 150, 150] } });
+    const lg = [{ lg: 'clt', date: '2026-10-22', mix: true, rows: [{ pid: 'zed', scores: [180, 180, 180] }, { name: 'Walk In', scores: [250, 250, 250] }] },
+      { lg: 'clt', date: '2026-10-29', mix: true, rows: [{ pid: 'zed', scores: [170, 170, 170] }] }, { lg: 'clt', date: '2026-11-05', mix: false, rows: [{ pid: 'zed', scores: [300, 300, 300] }] }];
+    const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null), [], {}, lg);
+    ok(uz.zed.foreignExchange?.date === '2026-10-29' && uz.zed.foreignExchange.n === 1 && !uz.amy.foreignExchange, 'foreign exchange: CLT bowler #1 once they have 6 games; unapproved nights and typed names skipped');
+    ok(!unlocks(z, nz, E.achievements(z, nz, null)).zed.foreignExchange, 'foreign exchange: no Charlotte nights, no title');
+  }
   { // Dec 22 2026: Nine Lives = five 9s on the first ball in one game
     const z = base(); z.events.push({ date: '2026-10-21', status: 'completed', scores: { amy: [100, 100, 100], ben: [46, 36, 90], cal: [80, 80, 80] }, frames: { ben: ['9- 9- 9- 9- 9/ -- -- -- -- --', '9- 9- 9- 9- -- -- -- -- -- --', null] } },
       { date: '2026-10-28', status: 'completed', scores: { amy: [100, 160, 149], ben: [90, 90, 90], cal: [80, 80, 80] } });

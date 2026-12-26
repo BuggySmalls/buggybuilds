@@ -157,6 +157,9 @@ export const UNLOCKS = [
   { key: 'powerBottom', name: 'Power Bottom', g: 'odd', steps: HARD, desc: 'Finish last on a night you rolled its highest single game', test: c => each(c, (r, n, x) => { const hi = Math.max(...n.rows.flatMap(o => played(o))); return x.last && played(r).includes(hi) && `${hi} game, last place`; }) },
   // Nick, Dec 23 2026: comes with the hand-given Lubed Up badge (a slip on the lane), one level per slip
   { key: 'diddyParty', name: 'Diddy Party!', g: 'shame', steps: HARD, desc: 'Slip on the lane (comes with the Lubed Up badge)', test: c => (c.ach.lubedUp?.log || []).map(x => ({ date: x.date || null, detail: x.detail || null })) },
+  // #49 (Dec 26 2026): a Charlotte bowler is #1 on the Both leagues board (#/both: all-time average, 6+ games, RI events + the
+  // Charlotte nights Nick approved). One per league night they're on top after it. Charlotte nights come from /api/lg (c.lgTops).
+  { key: 'foreignExchange', name: 'Foreign Exchange Student', g: 'win', steps: EASY, lg: true, desc: 'Charlotte bowler on top of the Both leagues standings', test: c => c.lgTops },
   { key: 'nineLives', name: 'Nine Lives, Zero Strikes', g: 'odd', steps: HARD, desc: 'Knock down 9 on the first ball 5 times in one game', test: c => inGames(c, g => { const k = frs(g).filter(f => f.balls[0]?.pins === 9).length; return k >= 5 && `${k} nines`; }) },
 ];
 const ordinalish = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -169,7 +172,23 @@ export function titleLevel(u, got) {
 }
 
 // → { pid: { key: { n, date (first time), detail, log } } }, only titles that are at least Silver
-export function unlocks(data, nights, achievements, bets = [], attendance = {}) {
+// Both leagues board after each league night (same rule as #/both in leagues.js) → [{date, pid, avg}] for nights a Charlotte bowler led it
+export function bothTops(data, lgNights = []) {
+  const clt = data.leagues?.clt, isClt = pid => !!pid && ((clt?.members || []).includes(pid) || data.players.find(p => p.id === pid)?.league === 'clt');
+  const entries = [
+    ...(data.events || []).filter(e => e.scores).flatMap(e => Object.entries(e.scores).map(([pid, scores]) => ({ key: pid, pid, scores, date: e.date }))),
+    ...(lgNights || []).filter(n => n.lg === 'clt' && n.mix).flatMap(n => (n.rows || []).map(r => ({ key: r.pid || 'n:' + String(r.name).toLowerCase(), pid: r.pid, scores: r.scores || [], date: n.date }))),
+  ];
+  const by = {}, out = [];
+  for (const date of [...new Set(entries.map(e => e.date))].sort()) {
+    for (const e of entries.filter(x => x.date === date)) { const g = e.scores.filter(v => v != null); if (!g.length) continue; const b = by[e.key] ||= { pid: e.pid, pins: 0, games: 0 }; b.pins += sum(g); b.games += g.length; }
+    const top = Object.values(by).filter(b => b.games >= 6).map(b => ({ ...b, avg: Math.floor(b.pins / b.games) })).sort((a, b) => b.avg - a.avg || b.games - a.games)[0];
+    if (top && isClt(top.pid)) out.push({ date, pid: top.pid, avg: top.avg });
+  }
+  return out;
+}
+export function unlocks(data, nights, achievements, bets = [], attendance = {}, lgNights = []) {
+  const tops = bothTops(data, lgNights);
   const out = {}, byDate = Object.fromEntries(nights.map(n => [n.date, n])), won = {};
   // who won each betcha: Nick's fix, else the higher series that night; ties and no-shows don't count
   const settled = bets.filter(b => b.status === 'accepted').sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id).flatMap(b => {
@@ -199,11 +218,11 @@ export function unlocks(data, nights, achievements, bets = [], attendance = {}) 
       const r = n.byPid[p.id];
       return { n, r, badges: byNight[n.date] || new Map(), last: n.rows.length >= 4 && r.place === Math.max(...n.rows.map(q => q.place)) };
     });
-    const c = { bets: settled.filter(b => b.w === p.id || b.l === p.id).map(b => ({ date: b.date, won: b.w === p.id, m: b.m, amt: b.amt })), betWon: won[p.id] || 0, topEarner: most > 0 && won[p.id] === most, pid: p.id, months: races, falls: falls[p.id] || [], seasons: doneSeasons, lates: Object.keys(attendance || {}).sort().filter(d => attendance[d]?.yes?.some(y => y.pid === p.id && y.late)), partners: pairs.flatMap(x => x[0] === p.id ? [x[1]] : x[1] === p.id ? [x[0]] : []), golf: data.athletes?.golf?.[p.id], nights: mine, all: nights, ach, keys: Object.keys(ach), lv: k => badgeLevel(k, ach[k]).level };
+    const c = { bets: settled.filter(b => b.w === p.id || b.l === p.id).map(b => ({ date: b.date, won: b.w === p.id, m: b.m, amt: b.amt })), betWon: won[p.id] || 0, topEarner: most > 0 && won[p.id] === most, pid: p.id, months: races, falls: falls[p.id] || [], seasons: doneSeasons, lates: Object.keys(attendance || {}).sort().filter(d => attendance[d]?.yes?.some(y => y.pid === p.id && y.late)), partners: pairs.flatMap(x => x[0] === p.id ? [x[1]] : x[1] === p.id ? [x[0]] : []), golf: data.athletes?.golf?.[p.id], lgTops: tops.filter(t => t.pid === p.id).map(t => ({ date: t.date, detail: `#1 in Both leagues · ${t.avg} average` })), nights: mine, all: nights, ach, keys: Object.keys(ach), lv: k => badgeLevel(k, ach[k]).level };
     out[p.id] = {};
-    // golfers with no bowling nights yet only get the golf titles (the rest assume at least one night)
-    if (mine.length || c.golf) for (const u of UNLOCKS) {
-      if (!mine.length && u.g !== 'golf') continue;
+    // golfers with no bowling nights yet only get the golf titles (the rest assume at least one night); Charlotte bowlers also get `lg` ones
+    if (mine.length || c.golf || c.lgTops.length) for (const u of UNLOCKS) {
+      if (!mine.length && u.g !== 'golf' && !u.lg) continue;
       const hit = u.test(c), log = hit.log || hit, n = hit.n ?? log.length;
       if (n && titleLevel(u, { n }).level) out[p.id][u.key] = { n, date: log[0]?.date || null, detail: log[0]?.detail || null, log, ...(u.tag && { tag: u.tag(c) }) };
     }

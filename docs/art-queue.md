@@ -2,7 +2,7 @@
 
 The daily art run (a scheduled task) works top to bottom: **at least 2 new titles and 2 new emblems every day**, built, checked and live on cerealbowlers.org. Nick greenlights every idea before it goes on this list (Dec 19 2026 list of 50); never build something that isn't here.
 
-When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #103), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
+When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #106), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
 
 ## Artist notes (Nick, Dec 19 2026 — follow every one)
 - Title jokes in the voice of Norm Macdonald, Shane Gillis, Dave Chappelle or Mitch Hedberg: dry, edgy, a little sideways. Names below are approved; don't rename.
@@ -75,6 +75,11 @@ Dec 27 2026 (queue still empty, nothing shipped):
 - **#100 It's Never Done This Before** — a full 3-game night with zero strikes, right after 5+ of your nights in a row with at least one. Emblem: a tin wind-up toy pin tipped on its side, key run down, chipped enamel paint, Blender material study.
 - **#101 Wait, Who's Driving?** — game 3 is your best game of the night and beats game 1 by 40+ (the third round kicked in). Emblem: a set of car keys sunk in a half-drunk pint glass, a little pin keychain floating, Blender glass/beer study.
 - **#102 Doesn't Call, Doesn't Write** — said Yes on attendance, then no scores that night (uses the stored attendance). Emblem: a rotary wall phone off the hook, the receiver dangling on its coiled cord, a pin for the handset, Blender.
+
+Dec 28 2026 (queue still empty, nothing shipped):
+- **#103 Through the Glory Hole** — pick up a split (an `S` frame converted to a spare). The ball really did have to thread the gap. Emblem: a plywood partition lit by one cold fluorescent tube, a single round hole, a bowling ball halfway through it, Blender material study (chipped paint, pencil graffiti).
+- **#104 Doctor Says It's Normal at My Age** — your season average goes down three of your nights in a row. Emblem: a pin sitting on the end of an exam table in a paper gown, crinkly table paper, a blood-pressure cuff on the wall, Blender.
+- **#105 Bought Her Dinner, Got a Handshake** — lose a betcha whose stakes are food or drinks ("dinner", "beer", "a round", "wings"...). Emblem: a leather check presenter open on a white tablecloth, a long receipt, one after-dinner mint, a pin lying where the card should be, Blender.
 
 ## Done
 - 2026-12-26 · #49 Foreign Exchange Student (`foreignExchange`, a Charlotte bowler is #1 on the Both leagues board after a league night, same rule as #/both: all-time average, 6+ games, RI events + Charlotte nights Nick approved; EASY steps, one per night on top). Unblocked: app.js now fetches `/api/lg` at boot and passes it as `unlocks(…, lgNights)` (`bothTops()` in unlocks.js; `lg: true` lets Charlotte bowlers with no RI nights earn it). Emblem `emPassport` "Admitted" = a passport visa page (guilloche security print), a blue round DEPARTED CHARLOTTE N.C. stamp under a fresh violet-red ADMITTED R.I. / KINGSTOWN BOWL entry stamp with the pin, real rubber-stamp ink (pressure falloff, starved streaks, pooled edges). Banner = the visa page itself: binding stitches at the left, faded old stamps, machine-readable line along the bottom, the fresh stamps pinned right, `cls: 'visa'`, Playfair Display SC in passport navy. Scripts: art-src/foreignExchange/stamp.py

@@ -145,9 +145,13 @@ function joinPage() {
   const { S, esc } = C;
   if (S.apiDown) return offline();
   if (S.me) { location.replace('#/me'); return ''; }
-  return shell('Join the league', 'Make your bowler profile. Pick a username and a code or pattern. No email, no phone number.', `
+  return shell('Join the league', 'Make your bowler profile. Pick a username, your league, and a code or pattern. No email, no phone number.', `
     <form class="acct-form" id="joinForm" autocomplete="off">
       <label class="field">Username<input class="txt" name="username" maxlength="20" autocapitalize="off" autocorrect="off" spellcheck="false" required placeholder="What you go by"></label>
+      <div class="field"><span id="joinLeagueLabel">Which league are you in?</span><div class="seg" role="group" id="joinLeague" aria-labelledby="joinLeagueLabel">
+        <button type="button" data-league="ri" aria-pressed="false">Rhode Island</button>
+        <button type="button" data-league="clt" aria-pressed="false">North Carolina</button>
+      </div></div>
       <div id="claimBox" hidden>
         <p class="small muted">Already bowled with us? Pick yourself so your scores come with you.</p>
         <div class="chip-list" id="claimList"></div>
@@ -160,9 +164,19 @@ function joinPage() {
 function afterJoin() {
   const f = document.getElementById('joinForm'); if (!f) return;
   let claim = qparams().claim || '';
+  // League (Nick, Dec 29 2026): new bowlers pick RI or NC, nothing preselected. The "already bowled" names are all
+  // Rhode Island's, so they only show for RI (and a claim link means RI).
+  let league = claim ? 'ri' : '', claimable = false;
+  const seg = document.getElementById('joinLeague');
+  const paintLeague = () => {
+    seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.league === league));
+    document.getElementById('claimBox').hidden = !(claimable && league === 'ri');
+  };
+  seg.onclick = e => { const b = e.target.closest('[data-league]'); if (!b) return; league = b.dataset.league; msg(''); paintLeague(); };
+  paintLeague();
   api('/claimable').then(list => {
     if (!list.length) return;
-    document.getElementById('claimBox').hidden = false;
+    claimable = true; paintLeague();
     const box = document.getElementById('claimList');
     const paint = () => box.innerHTML = list.map(p => `<button type="button" class="chip" data-claim="${C.esc(p.id)}" aria-pressed="${p.id === claim}"><i></i>${C.esc(p.name)}</button>`).join('') + `<button type="button" class="chip" data-claim="" aria-pressed="${!claim}">I’m new</button>`;
     paint();
@@ -174,17 +188,18 @@ function afterJoin() {
     const username = f.username.value.trim();
     if (!username.length) { msg('Pick a username.'); return; }
     if (!/^[A-Za-z0-9][A-Za-z0-9 ._-]*$/.test(username)) { msg('Use letters, numbers, spaces, dots, dashes or underscores.'); return; }
+    if (!league) { msg('Pick your league: Rhode Island or North Carolina.'); return; }
     msg('');
     f.hidden = true;
     const step = document.getElementById('codeStep'); step.hidden = false;
     const head = document.createElement('div');
-    head.innerHTML = `<p class="acct-who">Signing up as <b>${C.esc(username)}</b> · <button type="button" class="linkish">change</button></p>`;
+    head.innerHTML = `<p class="acct-who">Signing up as <b>${C.esc(username)}</b> in ${league === 'clt' ? 'North Carolina' : 'Rhode Island'} · <button type="button" class="linkish">change</button></p>`;
     head.querySelector('button').onclick = () => { step.hidden = true; f.hidden = false; msg(''); };
     const pads = document.createElement('div');
     step.replaceChildren(head, pads);
     const onSet = async (method, secret) => {
       try {
-        const r = await api('/signup', { method: 'POST', body: { username, method, secret, claim: claim || undefined } });
+        const r = await api('/signup', { method: 'POST', body: { username, method, secret, league, claim: (league === 'ri' && claim) || undefined } });
         try { localStorage.setItem('cb_user', r.user.username); } catch { }
         C.S.me = r.user; await C.reload(); location.hash = '#/me?welcome=1';
       } catch (err) {

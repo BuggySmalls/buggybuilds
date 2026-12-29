@@ -1480,7 +1480,7 @@ export class Accounts extends DurableObject {
 
   async signup(request, url) {
     const body = await request.json().catch(() => ({}));
-    const { username, method, secret, claim } = body;
+    const { username, method, secret, claim, league } = body;
     let err = checkUsername(username) || checkSecret(method, String(secret || ''));
     if (err) return fail(400, err);
     const ukey = keyOf(username);
@@ -1504,7 +1504,7 @@ export class Accounts extends DurableObject {
       for (let i = 2; used.has(pid); i++) pid = `${base}-${i}`;
     }
     const salt = randHex(16), t = now();
-    const profile = cleanProfile({ name: claim ? (L.players.find(p => p.id === claim).name) : username.trim() });
+    const profile = cleanProfile({ name: claim ? (L.players.find(p => p.id === claim).name) : username.trim(), league }); // league: 'clt' = North Carolina, anything else = Rhode Island
     this.sql.exec('INSERT INTO accounts (ukey, username, player_id, method, salt, hash, cred_set_at, created_at, profile) VALUES (?,?,?,?,?,?,?,?,?)',
       ukey, username.trim(), pid, method, salt, await hashSecret(String(secret), salt), t, t, JSON.stringify(profile));
     this.sql.exec('INSERT INTO signups (ip, at) VALUES (?, ?)', ip, t);

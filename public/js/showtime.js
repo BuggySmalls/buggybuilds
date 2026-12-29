@@ -115,6 +115,7 @@ export function drawShow(c, W, H, t, { when = 'TONIGHT', where = '' } = {}) {
 /* Full-screen stage shared by the cut scene and the team draw (teamdraw.js). draw(ctx, W, H, t) paints one moment. */
 let up = false;
 export const stageBusy = () => up;
+export const claimStage = () => !up && (up = true), freeStage = () => { up = false; }; // the hype video (hype.js) takes the same turn
 export async function stage(draw, length, { tapSkips = true, ready, cues = [] } = {}) {
   if (up) return; up = true;
   const el = document.createElement('div'); el.className = 'showtime'; el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#07040E;transition:opacity .35s;touch-action:manipulation';

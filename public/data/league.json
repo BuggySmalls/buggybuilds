@@ -2221,5 +2221,6 @@
       ] }
     }
   },
-  "wear": { "natehasboobs": { "titleBadge": "diddyParty" } }
+  "wear": { "natehasboobs": { "titleBadge": "diddyParty" } },
+  "hype": { "id": "dec30", "src": "video/hype-dec-30.mp4", "poster": "video/hype-dec-30.jpg", "title": "The Dec 30 hype video", "length": "60 sec", "auto": ["2026-12-29"], "until": "2026-12-30T19:15" }
 }

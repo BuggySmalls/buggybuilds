@@ -2017,3 +2017,8 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .nav-more[open] summary,.nav-more[data-active] summary{background:#111;color:var(--maple);border-color:#111}
 .nav-drop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;gap:2px;min-width:210px;padding:8px;background:#111;border:3px solid var(--maple);border-radius:14px;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
 .pq-opts .pq-sub{flex:0 0 100%;font:600 12px var(--body);color:var(--muted);margin-top:4px}
+
+/* Hype video player (hype.js) */
+.hype [hidden]{display:none!important}
+.hype button:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.hype-strip b{background:var(--lime);color:#111}

@@ -11,6 +11,7 @@ import { installIdeas, renderIdeas } from './ideas.js';
 import { installReact } from './react.js';
 import { installShowtime } from './showtime.js';
 import { installTeamDraw } from './teamdraw.js';
+import { installHype, hypeStrip } from './hype.js';
 import { installNudge, photoNudge } from './nudge.js';
 import { installRecap, homeRecap, recapLink } from './recap.js';
 import { installCliques, profileCliques, badgeCliques, allCliques } from './cliques.js';
@@ -506,6 +507,7 @@ pages.home = () => {
   ${photoNudge({ avg: table.find(r => r.id === me && r.games)?.avg, teamNight: !!next && E.isTeamNight(S.data, next.date) && S.active.some(p => p.id === me) })}
   <div class="home-top">${meCard(table)}${strip}</div>
   ${homeRecap()}
+  ${hypeStrip(S, esc)}
   ${pollStrip}
   ${homeGoalBoard()}
   ${homeTeamBoard()}
@@ -1518,7 +1520,7 @@ Promise.all([load(), fetchMe().then(u => { S.me = u; })]).then(() => {
   try { const h = localStorage.getItem('cb_home'); if ((h === 'clt' || h === 'both') && (!location.hash || location.hash === '#/' || location.hash === '#')) history.replaceState(null, '', '#/' + h); } catch {}
   lastPath = location.hash.split('?')[0];
   route();
-  try { installShowtime({ S }); installTeamDraw({ S, P, colorOf, initials, fetchGames, route }); } catch (e) { console.error(e); }
+  try { installShowtime({ S }); installTeamDraw({ S, P, colorOf, initials, fetchGames, route }); installHype({ S }); } catch (e) { console.error(e); }
 }).catch(err => {
   console.error(err);
   $('#app').innerHTML = empty('The league data didn’t load', 'Refresh the page to try again.');

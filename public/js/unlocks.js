@@ -161,6 +161,14 @@ export const UNLOCKS = [
   // Charlotte nights Nick approved). One per league night they're on top after it. Charlotte nights come from /api/lg (c.lgTops).
   { key: 'foreignExchange', name: 'Foreign Exchange Student', g: 'win', steps: EASY, lg: true, desc: 'Charlotte bowler on top of the Both leagues standings', test: c => c.lgTops },
   { key: 'nineLives', name: 'Nine Lives, Zero Strikes', g: 'odd', steps: HARD, desc: 'Knock down 9 on the first ball 5 times in one game', test: c => inGames(c, g => { const k = frs(g).filter(f => f.balls[0]?.pins === 9).length; return k >= 5 && `${k} nines`; }) },
+  // Nick greenlit #106-#109 (Dec 29 2026)
+  { key: 'rockBottom', name: 'Hit Rock Bottom, Started Digging', g: 'shame', steps: HARD, desc: 'Bowl a new career-low game, then go lower later the same night', test: c => { let low = null; const out = [];
+    for (const { r, n } of c.nights) { let hit = null; r.totals.forEach(t => { if (t == null) return; if (low != null && t < low) { if (hit != null && t < hit) out.push({ date: n.date, detail: `${hit}, then ${t}` }); hit = t; } }); for (const t of played(r)) low = Math.min(low ?? t, t); }
+    return out.filter((x, i, a) => !i || a[i - 1].date !== x.date); } },
+  { key: 'midlifeCrisis', name: 'Mid-Life Crisis', g: 'career', steps: HARD, desc: 'A career-best game after your 20th league night', test: c => { let hg = null; const out = [];
+    c.nights.forEach(({ r, n }, i) => { const best = Math.max(...played(r)); if (i >= 20 && hg != null && best > hg) out.push({ date: n.date, detail: `${best}, night ${i + 1}` }); hg = Math.max(hg ?? best, best); }); return out; } },
+  { key: 'tenRounds', name: 'Went All Ten Rounds', g: 'night', steps: HARD, desc: 'A strike or spare in every frame of a game (comes with the Clean Game badge)', test: c => inGames(c, g => { const f = frs(g); return f.length === 10 && !f.some(open) && `scored ${g.total}`; }) },
+  { key: 'lickedBowl', name: 'Licked the Bowl', g: 'night', steps: EASY, desc: 'All three games over your average coming in (comes with the Hat Trick badge)', test: c => each(c, (r, n, x) => x.badges.has('hatTrick') && games(r)) },
 ];
 const ordinalish = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 // → { n, level: 0-5, name, next: {name, at} | null } for one unlock entry from unlocks()

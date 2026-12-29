@@ -237,6 +237,16 @@ eq([E.frameStats(E.parseFrames('-9 5- -/ 1- F3 X 11 11 11 X-1')).gutters, E.fram
     ok(uz.zed.foreignExchange?.date === '2026-10-29' && uz.zed.foreignExchange.n === 1 && !uz.amy.foreignExchange, 'foreign exchange: CLT bowler #1 once they have 6 games; unapproved nights and typed names skipped');
     ok(!unlocks(z, nz, E.achievements(z, nz, null)).zed.foreignExchange, 'foreign exchange: no Charlotte nights, no title');
   }
+  { // #106-#109 Dec 29 2026: Rock Bottom (new low, then lower the same night), Mid-Life Crisis (career best after night 20), Ten Rounds (clean game), Licked the Bowl (hat trick)
+    const z = base(); z.events.push({ date: '2026-09-02', status: 'completed', scores: { amy: [120, 130, 140], ben: [150, 150, 150] }, frames: { ben: ['X X X X X X X X X 9/X', '9- 9- 9- 9- 9- 9- 9- 9- 9- 9-', null] } },
+      { date: '2026-09-09', status: 'completed', scores: { amy: [110, 100, 150], ben: [100, 150, 150] } });
+    for (let k = 0; k < 20; k++) z.events.push({ date: `2027-0${1 + Math.floor(k / 4)}-${String(1 + (k % 4) * 7).padStart(2, '0')}`, status: 'completed', scores: { amy: [140, 140, 140] } });
+    z.events.push({ date: '2027-06-02', status: 'completed', scores: { amy: [155, 120, 120] } });
+    const nz = E.buildNights(z), uz = unlocks(z, nz, E.achievements(z, nz, null));
+    ok(uz.amy.rockBottom?.n === 1 && uz.amy.rockBottom.date === '2026-09-09' && !uz.ben.rockBottom, 'rock bottom: a new low, then lower again that night (ben only tied his low)');
+    ok(uz.amy.midlifeCrisis?.n === 1 && uz.amy.midlifeCrisis.date === '2027-06-02', 'mid-life crisis: a career best after the 20th night');
+    ok(uz.ben.tenRounds?.n === 1 && !uz.amy.tenRounds, 'ten rounds: a mark in every frame');
+  }
   { // Dec 22 2026: Nine Lives = five 9s on the first ball in one game
     const z = base(); z.events.push({ date: '2026-10-21', status: 'completed', scores: { amy: [100, 100, 100], ben: [46, 36, 90], cal: [80, 80, 80] }, frames: { ben: ['9- 9- 9- 9- 9/ -- -- -- -- --', '9- 9- 9- 9- -- -- -- -- -- --', null] } },
       { date: '2026-10-28', status: 'completed', scores: { amy: [100, 160, 149], ben: [90, 90, 90], cal: [80, 80, 80] } });

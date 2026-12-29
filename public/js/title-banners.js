@@ -46,5 +46,9 @@ export default {
   diddyParty: { full: 'diddyparty.jpg', bg: ['#1A0610', '#4A1030'], font: '"Rubik Mono One"', cls: 'party' },  // Dec 23 2026: dim velvet lounge, a table of generic baby oil bottles right (Blender)
   betFarm: { full: 'betfarm.jpg', bg: ['#1B1838', '#D2583A'], font: 'Ultra', cls: 'farm' },  // Dec 24 2026: screenprint dusk, the cow walking off up the road into the sun with her suitcase
   foreignExchange: { full: 'foreignexchange.jpg', bg: ['#E3EEE2', '#1D2B4F'], font: '"Playfair Display SC"', cls: 'visa' },  // Dec 26 2026: a passport visa page, security print, faded old stamps, the fresh ADMITTED R.I. stamp at the right
+  rockBottom: { full: 'rockbottom.jpg', bg: ['#E9DCC0', '#4A3A2C'], font: '"IM Fell English SC"', cls: 'strata' },  // Dec 29 2026: a survey plate's cross-section, the title on a cleared label like ROCK BOTTOM's, the shaft at the right
+  midlifeCrisis: { full: 'midlife.jpg', bg: ['#0A0B12', '#3A2422'], font: 'Michroma', cls: 'lot' },  // Dec 29 2026: a used-car lot at night, pennants, wet asphalt, the red convertible at the right (Blender)
+  tenRounds: { full: 'tenrounds.jpg', bg: ['#E4CDA4', '#B21E22'], font: 'Staatliches', cls: 'fight' },  // Dec 29 2026: a letterpress fight poster, MAIN EVENT 10 ROUNDS + the corner photo in halftone
+  lickedBowl: { full: 'lickedbowl.jpg', bg: ['#140C06', '#3A2614'], font: 'Gloock', cls: 'oil' },  // Dec 29 2026: a Dutch still life, dark ledge, the empty Delft bowl lit at the right
   levelUp: { img: 'ghostsocks', bg: ['#26203A', '#6E6890'], font: 'Rye' },
 };

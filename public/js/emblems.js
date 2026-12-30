@@ -53,6 +53,7 @@ export const EMBLEMS = [
   { key: 'emRockBottom', img: 'rockbottom', name: 'Fig. 9', feat: 'rockBottom' },  // Dec 29 2026: hand-tinted survey engraving, the shaft keeps going under ROCK BOTTOM, pin + shovel at the bottom, the ladder stops at the bedrock
   { key: 'emMidlife', img: 'midlife', name: 'Top Down', feat: 'midlifeCrisis' },  // Dec 29 2026: Blender, a cherry-red wedge convertible, tan leather, the pin behind the wheel
   { key: 'emTenRounds', img: 'tenrounds', name: 'Between Rounds', feat: 'tenRounds' },  // Dec 29 2026: a 1950s press photo, the pin in its corner in a satin robe, gloves hung on the ropes
+  { key: 'emPinkStink', img: 'pinkstink', name: 'Custom Drilled', feat: 'pinkStink' },  // Dec 30 2026: Blender macro, a ball-ad studio shot of the grip: glossy pink finger inserts, a crusted brown thumb slug
   { key: 'emLickedBowl', img: 'lickedbowl', name: 'Still Life With Empty Bowl', feat: 'lickedBowl' },  // Dec 29 2026: old-master oil, an empty Delft bowl, the spoon's handle a pin, gilt frame
   // Lettered emblems (Nick's notes, Dec 17 2026): white bubble-letter 3/5, and live ones that show your running count
   { key: 'emThreeFifteen', text: '3/5', name: '3/5', feat: 'threeFifteen' },

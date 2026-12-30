@@ -49,6 +49,7 @@ export default {
   rockBottom: { full: 'rockbottom.jpg', bg: ['#E9DCC0', '#4A3A2C'], font: '"IM Fell English SC"', cls: 'strata' },  // Dec 29 2026: a survey plate's cross-section, the title on a cleared label like ROCK BOTTOM's, the shaft at the right
   midlifeCrisis: { full: 'midlife.jpg', bg: ['#0A0B12', '#3A2422'], font: 'Michroma', cls: 'lot' },  // Dec 29 2026: a used-car lot at night, pennants, wet asphalt, the red convertible at the right (Blender)
   tenRounds: { full: 'tenrounds.jpg', bg: ['#E4CDA4', '#B21E22'], font: 'Staatliches', cls: 'fight' },  // Dec 29 2026: a letterpress fight poster, MAIN EVENT 10 ROUNDS + the corner photo in halftone
+  pinkStink: { full: 'pinkstink.jpg', bg: ['#EEE9DB', '#D8DEE4'], font: '"Saira Condensed"', cls: 'drill' },  // Dec 30 2026: a pro-shop drilling spec sheet, navy ink on vellum, the grip drawn to scale at the right, DO NOT CLEAN stamp
   lickedBowl: { full: 'lickedbowl.jpg', bg: ['#140C06', '#3A2614'], font: 'Gloock', cls: 'oil' },  // Dec 29 2026: a Dutch still life, dark ledge, the empty Delft bowl lit at the right
   // Dec 30 2026: every blank nameplate redone (art-src/dec30, written by wire.py)
   topOfTheBox: { full: 'topofthebox.webp', bg: ['#EFE6CF', '#C9B98F'], font: '"Special Elite"', cls: 'w topofthebox' },  // a booking card: prints of the three fingers that go in the ball

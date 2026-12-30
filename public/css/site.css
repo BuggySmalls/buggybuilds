@@ -2208,3 +2208,5 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 /* Badge popup: the emblem art up top instead of the letters (Dec 30 2026) */
 .bd-pic{position:relative;flex:none;padding:4px} .bd-pic .emb.big{--s:84px} .bd-pic.locked .emb{filter:grayscale(1) brightness(.6);opacity:.75}
 .bd-pic>b{position:absolute;right:-4px;bottom:0;padding:2px 7px;border-radius:99px;background:#111;color:var(--lime);font:400 16px/1.1 var(--pixel)}
+/* team board projections (Dec 30 2026) */
+.tb-proj{display:block;margin-top:6px;font-weight:700;font-size:.86rem}.tb-proj b{font-size:1.15em}.tb-who.tb-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:2px 18px;width:100%;opacity:1;margin-top:4px}.tb-pl{display:flex;justify-content:space-between;gap:8px;min-width:0}.tb-pl .plink{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb-pl b{font-weight:800}

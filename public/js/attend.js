@@ -133,11 +133,13 @@ export function homeTeamBoard(where = 'top') {
   const live = fin ? null : liveCalc(st.date);
   const res = fin ? C.E.teamResults(fin.n, teams) : live ? C.E.teamResults(live.night, teams) : null;
   const by = res ? Object.fromEntries(res.map(r => [r.name, r])) : {};
+  const pj = fin || (live && liveDone(st.date, live)) ? null : C.E.projectTeams(C.S.data, C.S.nights || [], teams, live?.night, C.S.data.teamNights?.[st.date]?.avgs), pin = n => n.toLocaleString('en-US'); // projections, until the night is final
   const side = (t, i) => { const r = by[t.name]; return `<div class="tb-side" style="--tc:${teamColor(t, i)}">
       <span class="tb-name">${esc(t.name)}</span>
       <span class="tb-stats"><span><b>${r ? r.wins : 0}</b>Team wins</span><span><b>${r ? r.series : 0}</b>Total points</span></span>
       <span class="tb-games">${[0, 1, 2].map(k => `<i>G${k + 1} <b>${r?.games[k] ?? '–'}</b></i>`).join('')}</span>
-      <span class="tb-who">${t.pids.map(pid => C.pl(pid)).join(' · ')}</span></div>`; };
+      ${pj ? `<span class="tb-proj">Projected <b>${pin(pj[i].total)}</b></span>` : ''}
+      ${pj ? `<span class="tb-who tb-list">${t.pids.map(pid => `<span class="tb-pl">${C.pl(pid)}<b>${pj[i].bowlers[pid].series}</b></span>`).join('')}</span>` : `<span class="tb-who">${t.pids.map(pid => C.pl(pid)).join(' · ')}</span>`}</div>`; };
   let lead = 'Waiting on game 1 scores';
   if (res && res.some(r => r.series > 0)) {
     const top = (f) => { const m = Math.max(...res.map(f)), w = res.filter(r => f(r) === m); return w.length > 1 ? 'tied' : esc(w[0].name); };
@@ -148,7 +150,7 @@ export function homeTeamBoard(where = 'top') {
   return `<section class="team-board${teams.length === 2 ? ' two' : ''}" id="teamboard">
     <div class="tb-head"><span class="tb-live">${fin ? 'FINAL · ' + esc(day) : live && liveDone(st.date, live) ? 'FINAL' : '● LIVE'}</span><b>${teams.map(t => esc(t.name)).join(' vs ')}</b><span class="tb-lead">${lead}</span></div>
     <div class="tb-row">${vs}</div>
-    <p class="tb-foot small">Team wins = games won. Total points = all handicap pins. ${fin ? `Final, from the official scoresheets. <a href="#/night/${fin.n.date}">Full night</a>` : 'Live as Nick approves scores from the lanes. <a href="#/scores">Add your score</a>'}${fin ? '' : ' · <a href="#/?teamdraw">Watch the draw</a>'} · <a href="#/faq">How team scoring works</a></p></section>`;
+    <p class="tb-foot small">Team wins = games won. Total points = all handicap pins. ${pj ? 'Projected: each bowler’s recent average × 3 games, no handicap (new bowlers get the league average); team totals add handicap. It updates as scores come in. ' : ''}${fin ? `Final, from the official scoresheets. <a href="#/night/${fin.n.date}">Full night</a>` : 'Live as Nick approves scores from the lanes. <a href="#/scores">Add your score</a>'}${fin ? '' : ' · <a href="#/?teamdraw">Watch the draw</a>'} · <a href="#/faq">How team scoring works</a></p></section>`;
 }
 
 /* Goal night (Nick, Nov 18 2026: "we're all going for one goal"): everyone is one team chasing a pin target.

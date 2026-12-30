@@ -5,7 +5,7 @@
 // Plays at the draw time (7:00) if the site is open, else when a phone first opens it in the next 20 minutes. Once per phone.
 // Replay: #/?teamdraw   Rehearsal with made-up teams, any time before the draw: #/?teamdrawtest   Song upload (Nick): #/?song
 import { stage, stageBusy } from './showtime.js';
-import { nextNight, teamsFor, zonedTime, aggregate } from './engine.js';
+import { nextNight, teamsFor, zonedTime, aggregate, projectTeams } from './engine.js';
 import { teamColor, drawTimeStr } from './attend.js';
 import { emblemArt, titleArt } from './titles.js';
 
@@ -191,6 +191,7 @@ export function installTeamDraw({ S, P, colorOf, fetchGames, route, leader = () 
       const m = await import('./teamdraw-move.js'), L = S.data.league, clock = hm => { const [h, mm] = String(hm).split(':').map(Number); return `${h % 12 || 12}:${String(mm).padStart(2, '0')}`; };
       const files = m.caseFiles(aggregate(S.data, S.nights || []), d.line.map(l => l.pid), new Set(d.line.map(l => l.pid).filter(id => P(id).guest)), P, d.late, d.top = leader()); for (const id in d.people) { d.people[id].file = files[id]; d.people[id].hasPhoto = !!P(id).photo; }
       d.line = m.lineup(d, seeded('move' + date));
+      try { d.proj = projectTeams(S.data, (S.nights || []).filter(n => n.date !== night), d.teams, null, S.data.teamNights?.[night]?.avgs); } catch (e) { console.warn('No projections', e); } // on the final board
       d.where = String(L.venue || 'Kingstown Bowl').toUpperCase(); d.when = `${new Date(night + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}, ${clock(drawTimeStr(night))} PM`; d.first = clock(L.startTime || '19:15');
       const tryout = document.createElement('canvas'); tryout.width = 60; tryout.height = 100; const cut = d.cut = m.plan(d); for (const t of [2, 9, 17, 22].map(cut.at).concat([46, 50, 62, 70].map(cut.when))) m.drawMove(tryout.getContext('2d'), 60, 100, t, { ...d });
       const arrows = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') m.call(d, e.key === 'ArrowLeft' ? 0 : 1); }; addEventListener('keydown', arrows);

@@ -1034,6 +1034,27 @@ export function teamResults(night, teams) {
   return rows;
 }
 
+// Projections for a team night (Nick, Dec 30 2026: "projections for each team and each bowler on each team"). A bowler's
+// projection = their average over the last handicap.games games x 3, scratch; no league games yet = the league average.
+// A team's = all its bowlers plus handicap, and a blind for every spot it's short, so it lines up with the team board's
+// Total points. `live` (tonight's provisional night) swaps in real games as they come in. `given` = averages set by hand.
+export function projectTeams(data, nights, teams, live = null, given = {}) {
+  if (!teams || teams.length < 2) return null;
+  const cfg = data.league?.handicap || {}, all = nights.flatMap(n => Object.values(n.byPid).flatMap(r => r.totals.filter(t => t != null)));
+  const fill = all.length ? sum(all) / all.length : 115, last = cfg.games || 9, size = Math.max(...teams.map(t => t.pids.length));
+  const out = teams.map(t => {
+    const bowlers = {};
+    for (const pid of t.pids) {
+      const mine = nights.flatMap(n => (n.byPid[pid]?.totals || []).filter(x => x != null)).slice(-last), avg = Number.isFinite(+given[pid]) && given[pid] != null ? +given[pid] : mine.length ? sum(mine) / mine.length : fill;
+      const row = live?.byPid?.[pid], games = [0, 1, 2].map(k => row?.totals[k] ?? avg), hdcp = row ? row.hdcp : handicapFor(Math.floor(avg), cfg);
+      bowlers[pid] = { avg, hdcp, isNew: !mine.length, series: Math.round(sum(games)), in: row ? row.totals.filter(x => x != null).length : 0 };
+    }
+    const got = Object.values(bowlers), pins = sum(got.map(b => b.series + 3 * b.hdcp));
+    return { name: t.name, bowlers, total: got.length ? Math.round(pins + pins / got.length * (size - got.length)) : 0 };
+  });
+  return out;
+}
+
 // Team record (Nick, Dec 30 2026: "display a bowlers Team W/L record on their profile"): one W, L or T for every team
 // game the bowler bowled in, the same team wins the results page counts. teamsOf(night) gives that night's teams.
 export function teamRecord(nights, pid, teamsOf) {

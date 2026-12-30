@@ -2,7 +2,7 @@
 // Drawn in code on a canvas (no video file). Plays once per phone per league night, any time that day. Tap anywhere to skip.
 // Never plays with reduced motion on, over typing, or over a dialog. See it any time at #/?showtime
 import { nextNight } from './engine.js';
-import { audioOn, audioOff, audioEnd, playCue } from './sound.js';
+import { audioOn, audioOff, audioEnd, playCue, songOn } from './sound.js';
 export const LENGTH = 7.6; // seconds
 const HIT = 2.15, PK = '#FF2E93', CY = '#00E5E8', YL = '#FFE347', VI = '#9A5CFF', OR = '#FF7A1A', LM = '#7CFF4F';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -116,7 +116,8 @@ export function drawShow(c, W, H, t, { when = 'TONIGHT', where = '' } = {}) {
 let up = false;
 export const stageBusy = () => up;
 export const claimStage = () => !up && (up = true), freeStage = () => { up = false; }; // the hype video (hype.js) takes the same turn
-export async function stage(draw, length, { tapSkips = true, ready, cues = [] } = {}) {
+// song: a promise of a clip (ArrayBuffer or null) that starts with SONG_LEAD of silence and runs the length of the scene. With one, the `music` cues stay quiet.
+export async function stage(draw, length, { tapSkips = true, ready, cues = [], song } = {}) {
   if (up) return; up = true;
   const el = document.createElement('div'); el.className = 'showtime'; el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#07040E;transition:opacity .35s;touch-action:manipulation';
   el.innerHTML = '<canvas aria-hidden="true" style="display:block;width:100%;height:100%"></canvas><button type="button" style="position:absolute;right:26px;bottom:max(26px,env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border:2px solid #FFE347;border-radius:12px;background:#0B0714;color:#FFE347;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer">Skip</button><button type="button" data-sound aria-pressed="false" style="position:absolute;right:26px;top:max(26px,env(safe-area-inset-top));min-height:44px;padding:0 14px;display:flex;align-items:center;gap:8px;border:2px solid #FFE347;border-radius:12px;background:#0B0714;color:#FFE347;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer"></button>';
@@ -128,13 +129,14 @@ export async function stage(draw, length, { tapSkips = true, ready, cues = [] } 
   const fit = () => { W = innerWidth; H = innerHeight; const d = Math.min(devicePixelRatio || 1, 2, 1600 / Math.max(W, H)); cv.width = Math.round(W * d); cv.height = Math.round(H * d); };
   fit(); addEventListener('resize', fit);
   return new Promise(done => {
-    let over = false, t0 = null, now2 = 0; const fired = new Set();
-    snd.addEventListener('click', e => { e.stopPropagation(); loud = !loud && audioOn(); if (!loud) audioOff(); face(); if (loud) for (const q of cues) if (/^(groove|music)$/.test(q[1]) && q[0] < now2 && q[0] + q[2] > now2) { fired.add(q); playCue(q, now2 - q[0]); } });
+    let over = false, t0 = null, now2 = 0, clip = null, onClip = false; const fired = new Set(); song?.then?.(b => { clip = b; }, () => {});
+    const playSong = () => { onClip = !!clip; if (onClip) songOn(clip, () => (performance.now() - t0) / 1000).then(ok => { if (!ok && loud) onClip = false; }); };
+    snd.addEventListener('click', e => { e.stopPropagation(); loud = !loud && audioOn(); if (!loud) { audioOff(); onClip = false; } face(); if (loud && t0 != null) playSong(); if (loud && !onClip) for (const q of cues) if (/^(groove|music)$/.test(q[1]) && q[0] < now2 && q[0] + q[2] > now2) { fired.add(q); playCue(q, now2 - q[0]); } });
     const end = () => { if (over) return; over = true; up = false; audioEnd(); removeEventListener('resize', fit); document.removeEventListener('keydown', key); document.documentElement.style.overflow = was; el.style.opacity = 0; el.style.pointerEvents = 'none'; setTimeout(() => { el.remove(); done(); }, 350); };
     const key = e => { if (e.key === 'Escape') end(); };
     (tapSkips ? el : el.children[1]).addEventListener('click', end); document.addEventListener('keydown', key);
-    const tick = now => { if (over) return; t0 ??= now; const t = (now - t0) / 1000; if (t >= length) return end(); now2 = t; for (const q of cues) if (t >= q[0] && !fired.has(q)) { fired.add(q); if (loud) playCue(q, t - q[0]); } try { draw(c, W, H, t); } catch (e) { console.error(e); return end(); } requestAnimationFrame(tick); };
-    const fonts = Promise.all([document.fonts.load('40px Bungee'), document.fonts.load('40px VT323'), document.fonts.load('700 20px Rubik'), ready]).catch(() => {});
+    const tick = now => { if (over) return; if (t0 == null) { t0 = now; if (loud) playSong(); } const t = (now - t0) / 1000; if (t >= length) return end(); now2 = t; for (const q of cues) if (t >= q[0] && !fired.has(q)) { fired.add(q); if (loud && !(onClip && q[1] === 'music')) playCue(q, t - q[0]); } try { draw(c, W, H, t); } catch (e) { console.error(e); return end(); } requestAnimationFrame(tick); };
+    const fonts = Promise.all([document.fonts.load('40px Bungee'), document.fonts.load('40px VT323'), document.fonts.load('700 20px Rubik'), ready, song]).catch(() => {});
     Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).then(() => { requestAnimationFrame(tick); setTimeout(end, (length + 4) * 1000); }); // never trap anyone behind it
   });
 }

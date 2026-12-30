@@ -62,6 +62,10 @@ const SHEET_MAX = 1500 * 1024; // scoresheet photos are resized in the browser f
 // Chit Chat pictures + GIFs (Nick, Oct 31 2026). Photos are shrunk to JPEG in the browser; GIFs go up as-is.
 // A Durable Object SQLite value tops out at 2 MB, so that's the ceiling.
 const MEDIA_MAX = 1900 * 1024;
+// Songs under the full-screen scenes (Nick, Dec 30 2026). Nick uploads his own clip; it's kept here, never in the public repo or public/,
+// and only signed-in bowlers can load it.
+const SONG_KEYS = ['move'];
+const songType = b => b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70 ? 'audio/mp4' : (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) ? 'audio/mpeg' : null;
 // Other leagues (Nick, Dec 17 2026: Charlotte, run by its own commissioner). RI stays league.json's events.
 const LEAGUE_IDS = ['clt'];
 const mediaType = b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? 'image/jpeg'
@@ -210,6 +214,7 @@ export class Accounts extends DurableObject {
       CREATE TABLE IF NOT EXISTS ideas (id INTEGER PRIMARY KEY AUTOINCREMENT, ukey TEXT, name TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL, msg TEXT NOT NULL, at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS cliques (id INTEGER PRIMARY KEY AUTOINCREMENT, ukey TEXT NOT NULL, name TEXT NOT NULL, icon TEXT NOT NULL, motto TEXT NOT NULL DEFAULT '', badge TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS clique_members (clique INTEGER NOT NULL, ukey TEXT NOT NULL, status TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (clique, ukey));
+      CREATE TABLE IF NOT EXISTS scene_songs (k TEXT PRIMARY KEY, mime TEXT NOT NULL, data BLOB NOT NULL, at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS media (id INTEGER PRIMARY KEY AUTOINCREMENT, ukey TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL, created_at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS bets (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, from_ukey TEXT NOT NULL, to_pid TEXT NOT NULL, stakes TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', created_at INTEGER NOT NULL, answered_at INTEGER);
     `);
@@ -561,6 +566,21 @@ export class Accounts extends DurableObject {
 
       const me = await this.me(request);
       if (!me) return fail(401, 'Sign in first.');
+      if (path === '/scene-song') {
+        const k = url.searchParams.get('k') || ''; if (!SONG_KEYS.includes(k)) return fail(404, 'No such song.');
+        if (method === 'GET') {
+          const x = this.sql.exec('SELECT mime, data FROM scene_songs WHERE k = ?', k).toArray()[0]; if (!x) return fail(404, 'No song yet.');
+          return new Response(x.data, { headers: { 'content-type': x.mime, 'cache-control': 'private, no-store' } });
+        }
+        const L = await this.league(url.origin); if (me.player_id !== L.league?.commissioner) return fail(403, 'Only the commissioner can do that.');
+        if (method === 'DELETE') { this.sql.exec('DELETE FROM scene_songs WHERE k = ?', k); return json({ ok: true }); }
+        if (method === 'POST') {
+          const buf = new Uint8Array(await request.arrayBuffer()); if (!buf.length) return fail(400, 'Pick the clip first.');
+          if (buf.length > MEDIA_MAX) return fail(413, 'That one’s too big. Use the short clip, not the full song.');
+          const mime = songType(buf); if (!mime) return fail(415, 'That has to be an m4a or mp3.');
+          this.sql.exec('INSERT OR REPLACE INTO scene_songs (k, mime, data, at) VALUES (?,?,?,?)', k, mime, buf, now()); return json({ ok: true, bytes: buf.length }, 201);
+        }
+      }
       // Post a night for another league: scoreboard photo (raw JPEG body) + ?lg=&date=&rows=[{pid, name, scores:[g1,g2,g3]}]
       // Only that league's commissioner or Nick. Posting is the approval; it shows on that league's page right away.
       if (method === 'POST' && path === '/lg/night') {

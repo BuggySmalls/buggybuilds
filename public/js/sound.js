@@ -1,13 +1,26 @@
 // Sound for the full-screen scenes (Nick, Dec 16 2026). Music and effects are synthesized here, no audio files. No computer voices (Nick tried them Dec 16 2026 and hated them). Scenes start muted, since phones
 // only allow sound after a tap: the speaker button in the corner turns it on. A cue is [seconds, name, ...args].
-let ac = null, out = null, noise = null;
+let ac = null, out = null, noise = null, post = null, song = null, songId = 0;
 export function audioOn() {
-  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; ac = new A(); out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = 1.35; out.connect(g); g.connect(ac.destination);
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; ac = new A(); out = ac.createDynamicsCompressor(); post = ac.createGain(); post.gain.value = 1.35; out.connect(post); post.connect(ac.destination);
     noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   ac.resume?.(); return true;
 }
-export function audioOff() { ac?.suspend?.(); }
-export function audioEnd() { try { ac?.close?.(); } catch { /* already closed */ } ac = out = noise = null; } // cuts off anything still ringing
+export function audioOff() { songOff(); ac?.suspend?.(); }
+export function audioEnd() { songOff(); try { ac?.close?.(); } catch { /* already closed */ } ac = out = noise = post = null; } // cuts off anything still ringing
+/* A real song under a scene (Nick, Dec 30 2026: "Move Move Move" for the team draw). `bytes` is the clip, `clock()` the scene's time right now.
+   Clips start with SONG_LEAD seconds of pure silence: phones add their own few milliseconds when they decode, so the first sound shows how many. */
+export const SONG_LEAD = 0.25;
+export async function songOn(bytes, clock) {
+  if (!ac) return false; const id = ++songId;
+  try {
+    const buf = await ac.decodeAudioData(bytes.slice(0)); if (id !== songId || !ac) return false;
+    const d = buf.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < 0.004) i++; const first = i / buf.sampleRate, lead = Math.abs(first - SONG_LEAD) < 0.12 ? first : SONG_LEAD;
+    song = ac.createBufferSource(); song.buffer = buf; const g = ac.createGain(); g.gain.value = 0.8; song.connect(g); g.connect(ac.destination); post.gain.value = 0.42; // effects tuck in under the song
+    const t = clock(); song.start(ac.currentTime + Math.max(0, -t), Math.max(0, t) + lead); return true;
+  } catch (e) { console.error('song', e); return false; }
+}
+export function songOff() { songId++; try { song?.stop(); } catch { /* never started */ } song = null; if (post) post.gain.value = 1.35; }
 const env = (v, t, a, d, peak) => { v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(peak, t + a); v.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
 function tone(t, f, d, { to = f, type = 'sine', vol = 0.3, a = 0.005 } = {}) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + a + d); env(g, t, a, d, vol); o.connect(g); g.connect(out); o.start(t); o.stop(t + a + d + 0.05); return o; }
 function hiss(t, d, { f = 1000, to = f, q = 1, type = 'bandpass', vol = 0.3, a = 0.005 } = {}) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + a + d); env(g, t, a, d, vol); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + a + d + 0.05); }
@@ -20,11 +33,15 @@ const kick = (t, v = 0.55) => tone(t, 150, 0.2, { to: 42, vol: v, a: 0.002 }), c
 const _ = null, SONGS = {
   jam: { bpm: 128, bars: [[45, 1], [41, 0], [48, 0], [43, 0]], bass: [0, _, _, 0, _, _, 0, _, _, 0, _, 12, _, 0, 10, 12], stab: [1, _, _, 1, _, _, 1, _, _, _, 1, _, 1, _, _, _], lead: [12, _, _, 12, _, _, 7, _, 12, _, _, 15, _, 12, _, _], cut: 2600, four: true },
   space: { bpm: 108, bars: [[40, 1], [40, 1], [36, 0], [35, 0]], bass: [0, _, 12, _, 0, _, 12, _, 0, _, 12, _, 0, _, 11, 12], stab: [_, _, _, _, 1, _, _, _, _, _, _, _, 1, _, _, _], lead: [12, _, _, _, 19, _, _, _, 18, _, _, _, 15, _, _, _], cut: 1300, four: false },
+  // The Move Move Move draw's own tunes, for phones that don't get the song (lengths match the scene's bars)
+  sneak: { bpm: 132.8, bars: [[38, 1], [38, 1], [41, 0], [45, 1]], bass: [0, _, _, _, _, _, 0, _, _, _, 3, _, _, _, _, _], stab: [_, _, _, _, 1, _, _, _, _, _, _, _, 1, _, _, _], lead: [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _], cut: 1500, four: false, soft: true },
+  chase: { bpm: 134.3, bars: [[38, 1], [38, 1], [43, 1], [45, 0]], bass: [0, _, 0, _, 12, _, 10, _, 7, _, 7, 0, _, 5, 7, _], stab: [_, _, 1, _, _, _, 1, _, _, 1, _, _, _, _, 1, _], lead: [12, _, _, _, _, _, 15, _, 17, _, _, _, 19, _, _, _], cut: 3000, four: true },
+  chaseUp: { bpm: 137.4, bars: [[38, 1], [36, 0], [34, 0], [45, 0]], bass: [0, _, 0, 12, _, 0, _, 12, 0, _, 0, 12, _, 7, 10, 12], stab: [1, _, _, 1, _, _, 1, _, 1, _, _, 1, _, _, 1, _], lead: [12, _, 14, _, 15, _, 19, _, _, _, 17, _, 15, _, 14, _], cut: 3600, four: true },
   funk: { bpm: 112, bars: [[43, 0], [48, 0], [43, 0], [50, 0]], bass: [0, _, _, 0, _, 0, 10, 12, _, _, 0, _, 7, _, 9, 10], stab: [_, _, 1, _, _, _, 1, _, _, _, 1, _, _, 1, _, _], lead: [12, 16, 19, _, 16, _, 12, _, 21, _, 19, _, 16, _, _, _], cut: 3200, four: false },
 };
 const LIB = {
   music(t, secs, name = 'jam', vol = 1, lead = true) { const s = SONGS[name], q = 60 / s.bpm / 4; for (let i = 0; i * q < secs; i++) { const at = t + i * q, k = i % 16, bar = Math.floor(i / 16), [root, minor] = s.bars[bar % 4];
-    if (s.four ? k % 4 === 0 : k === 0 || k === 7 || k === 10) kick(at, 0.5 * vol); if (k === 4 || k === 12) clap(at, 0.24 * vol); hat(at, (k % 4 === 2 ? 0.11 : 0.045) * vol, k % 4 === 2 ? 0.07 : 0.025);
+    if (!s.soft) { if (s.four ? k % 4 === 0 : k === 0 || k === 7 || k === 10) kick(at, 0.5 * vol); if (k === 4 || k === 12) clap(at, 0.24 * vol); } hat(at, (k % 4 === 2 ? 0.11 : 0.045) * vol, k % 4 === 2 ? 0.07 : 0.025);
     if (s.bass[k] != null) synth(at, root - 12 + s.bass[k], q * 1.5, { vol: 0.24 * vol, cut: 900, q: 5 });
     if (s.stab[k]) for (const n of [12, minor ? 15 : 16, 19]) synth(at, root + n, q * 1.7, { vol: 0.055 * vol, cut: s.cut });
     if (lead && bar % 4 > 1 && s.lead[k] != null) synth(at, root + 12 + s.lead[k] - (minor ? 0 : s.lead[k] === 15 && name === 'jam' ? -1 : 0), q * 2, { vol: 0.07 * vol, cut: 3600, type: 'square' }); } },
@@ -50,6 +67,8 @@ const LIB = {
   ufo(t, d = 1.2) { const o = tone(t, 520, d, { to: 640, vol: 0.14, a: 0.15 }), l = ac.createOscillator(), g = ac.createGain(); l.frequency.value = 7; g.gain.value = 130; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t + d + 0.2); },
   zap(t) { for (let i = 0; i < 6; i++) tone(t + i * 0.05, 300 + i * 170, 0.07, { type: 'square', vol: 0.07 }); tone(t, 240, 0.4, { to: 1700, type: 'sawtooth', vol: 0.06 }); },
   splash(t) { hiss(t, 0.4, { f: 1500, to: 350, q: 0.6, vol: 0.4 }); for (let i = 0; i < 5; i++) tone(t + 0.05 + i * 0.05, 400 + Math.random() * 500, 0.07, { to: 1100, vol: 0.1 }); },
+  siren(t, d = 1.6) { const o = tone(t, 760, d, { to: 760, type: 'triangle', vol: 0.13, a: 0.08 }), l = ac.createOscillator(), g = ac.createGain(); l.frequency.value = 2.24; g.gain.value = 240; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t + d + 0.2); },
+  snapshot(t) { hiss(t, 0.05, { f: 4200, q: 0.7, vol: 0.4 }); hiss(t + 0.07, 0.05, { f: 3000, q: 0.7, vol: 0.3 }); tone(t, 95, 0.18, { to: 45, vol: 0.5 }); },
   gasp(t) { hiss(t, 0.35, { f: 800, to: 2100, q: 2, vol: 0.3, a: 0.2 }); },
   // a cheesy lane-monitor groove: bass + hat, `bars` long at 128 bpm
   groove(t, secs, root = 40, vol = 1) { const q = 60 / 128 / 2; for (let i = 0; i * q < secs; i++) { const n = root + [0, 0, 12, 0, 7, 0, 10, 12][i % 8] + [0, 0, 5, 3][Math.floor(i / 8) % 4]; tone(t + i * q, NOTE(n), q * 0.8, { type: 'square', vol: 0.055 * vol }); if (i % 2) hiss(t + i * q, 0.03, { f: 8000, q: 0.7, vol: 0.06 * vol }); if (i % 4 === 0) tone(t + i * q, 110, 0.1, { to: 45, vol: 0.28 * vol }); if (i % 8 === 4) hiss(t + i * q, 0.1, { f: 1800, q: 0.6, vol: 0.16 * vol }); } },

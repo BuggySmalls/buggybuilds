@@ -3,9 +3,9 @@
 // The teams are the server's fair draw (worker.js drawTeams: evens out everyone's recent average). The line is put in alternating
 // team order, so the count always lands on the real teams, and it's the same line on every phone.
 // Plays at the draw time (7:00) if the site is open, else when a phone first opens it in the next 20 minutes. Once per phone.
-// Replay: #/?teamdraw   Rehearsal with made-up teams, any time before the draw: #/?teamdrawtest
+// Replay: #/?teamdraw   Rehearsal with made-up teams, any time before the draw: #/?teamdrawtest   Song upload (Nick): #/?song
 import { stage, stageBusy } from './showtime.js';
-import { nextNight, teamsFor, zonedTime } from './engine.js';
+import { nextNight, teamsFor, zonedTime, aggregate } from './engine.js';
 import { teamColor, drawTimeStr } from './attend.js';
 
 const K = '#111';
@@ -46,21 +46,21 @@ function bubble(c, text, x, y, size, k, { max, fill = '#fff', ink = K, tail = 0,
   c.beginPath(); c.moveTo(tail - size * 0.3, -2); c.lineTo(tail, size * 0.55); c.lineTo(tail + size * 0.3, -2); c.fill(); line(c, 4); c.fillRect(tail - size * 0.3 + 1, -6, size * 0.6 - 2, 6);
   say(c, text, 0, -h / 2 + size * 0.06, size, ink, { edge: 0 }); c.restore();
 }
-function face(c, b, x, y, r, ring = K) {
+export function face(c, b, x, y, r, ring = K) {
   c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = b.color; c.fill(); c.clip();
   if (b.img) { const s = Math.max(2 * r / b.img.naturalWidth, 2 * r / b.img.naturalHeight), w = b.img.naturalWidth * s, h = b.img.naturalHeight * s; c.drawImage(b.img, x - w / 2, y - h / 2, w, h); }
   else say(c, b.initials, x, y + r * 0.06, r * 0.95, '#fff', { edge: 0.14, max: r * 1.5 });
   c.restore(); c.beginPath(); c.arc(x, y, r, 0, 7); line(c, Math.max(2.5, r * 0.11), ring);
 }
 // One bowler, feet at (x, y), s = pixels per unit (about 2.4 units tall)
-function person(c, b, x, y, s, { shirt = '#B9BBC6', num = 0, look = 0, hop = 0, run = 0, t = 0, dye = 0, you = false } = {}) {
+export function person(c, b, x, y, s, { shirt = '#B9BBC6', num = 0, look = 0, hop = 0, run = 0, t = 0, dye = 0, you = false, hands = false } = {}) {
   c.save(); c.translate(x, y); const lw = Math.max(1.6, s * 0.045);
   c.beginPath(); c.ellipse(0, 0, s * 0.4 * (1 - hop * 0.4), s * 0.08, 0, 0, 7); c.fillStyle = 'rgba(0,0,0,.28)'; c.fill();
   c.translate(0, -hop * s * 0.4); const sw = run ? Math.sin(t * 17 + b.phase) : 0;
   for (const side of [-1, 1]) { const fx = side * 0.15 * s + side * sw * 0.2 * s, fy = run ? -Math.max(0, side * sw) * 0.16 * s : 0;
     c.beginPath(); c.moveTo(side * 0.13 * s, -0.6 * s); c.lineTo(fx, fy - 0.08 * s); line(c, s * 0.2); line(c, s * 0.2 - lw * 1.6, '#3A3350');
     c.beginPath(); c.ellipse(fx + 0.04 * s, fy - 0.06 * s, 0.17 * s, 0.085 * s, 0, 0, 7); c.fillStyle = side < 0 ? '#E8173A' : '#F6E7CF'; c.fill(); line(c, lw); }
-  for (const side of [-1, 1]) { const up = hop > 0.05 ? 1 : 0, ax = side * (0.46 + up * 0.08) * s, ay = (-0.78 - up * 0.75 + (run ? side * sw * 0.22 : 0)) * s;
+  for (const side of [-1, 1]) { const up = hands || hop > 0.05 ? 1 : 0, ax = side * (0.46 + up * 0.08) * s, ay = (-0.78 - up * 0.75 + (run ? side * sw * 0.22 : 0)) * s;
     c.beginPath(); c.moveTo(side * 0.27 * s, -1.24 * s); c.lineTo(ax, ay); line(c, s * 0.2); line(c, s * 0.2 - lw * 1.6, shirt);
     c.beginPath(); c.arc(ax, ay, 0.11 * s, 0, 7); c.fillStyle = '#fff'; c.fill(); line(c, lw); }
   c.beginPath(); c.moveTo(-0.3 * s, -1.36 * s); c.quadraticCurveTo(0, -1.46 * s, 0.3 * s, -1.36 * s); c.lineTo(0.31 * s, -0.56 * s); c.lineTo(-0.31 * s, -0.56 * s); c.closePath(); c.fillStyle = shirt; c.fill(); line(c, lw);
@@ -173,7 +173,14 @@ export function installTeamDraw({ S, P, colorOf, initials, fetchGames, route }) 
     d.line.forEach((l, i) => { const p = P(l.pid); d.people[l.pid] = { name: p.name, initials: initials(p.name), color: colorOf(p), img: null, phase: i * 1.7 }; });
     const ready = Promise.all(d.line.map(async l => { const src = P(l.pid).photo; if (src) d.people[l.pid].img = await load(src); }));
     const key3 = S.data.teamNights?.[night]?.scene; // a 3D scene from teamdraw3d.js (ufo, bomb, bowl); the gym class is the default, and the backup on phones without 3D
-    if (key3 && key3 !== 'gym' && d.teams.length === 2) try {
+    if (key3 === 'move' && d.teams.length === 2) try { // Move Move Move: the 70s cop show (teamdraw-move.js), with its song for signed-in bowlers
+      const m = await import('./teamdraw-move.js'), L = S.data.league, clock = hm => { const [h, mm] = String(hm).split(':').map(Number); return `${h % 12 || 12}:${String(mm).padStart(2, '0')}`; };
+      const rap = m.rapSheets(aggregate(S.data, S.nights || []), d.line.map(l => l.pid), new Set(d.line.map(l => l.pid).filter(id => P(id).guest))); for (const id in d.people) d.people[id].rap = rap[id];
+      d.where = String(L.venue || 'Kingstown Bowl').toUpperCase(); d.when = `${new Date(night + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}, ${clock(drawTimeStr(night))} PM`; d.first = clock(L.startTime || '19:15');
+      const tryout = document.createElement('canvas'); tryout.width = 60; tryout.height = 100; for (const b of [2, 9, 17, 50, 62, 70]) m.drawMove(tryout.getContext('2d'), 60, 100, m.at(b), { ...d });
+      return await stage((c, W, H, t) => m.drawMove(c, W, H, t, d), m.END, { tapSkips: false, ready: Promise.all([ready, ...['"Bowlby One SC"', 'Anton'].map(f => document.fonts.load('40px ' + f))]), cues: m.moveCues(d), song: S.me ? getSong(m.SONG) : null });
+    } catch (e) { console.warn('Move Move Move scene unavailable, using the gym one', e); }
+    if (key3 && key3 !== 'gym' && key3 !== 'move' && d.teams.length === 2) try {
       const m = await import('./teamdraw3d.js'), T = m.SCENES[key3].timing(d.line.length), tryout = document.createElement('canvas'); tryout.width = 60; tryout.height = 100;
       const plain = { ...d, people: Object.fromEntries(Object.entries(d.people).map(([k, p]) => [k, { ...p }])) }; // its own copies, so faces aren't cached before the photos load
       m.SCENES[key3].draw(tryout.getContext('2d'), 60, 100, T.a + 1, plain);
@@ -181,11 +188,28 @@ export function installTeamDraw({ S, P, colorOf, initials, fetchGames, route }) 
     } catch (e) { console.warn('3D scene unavailable, using the gym one', e); }
     await stage((c, W, H, t) => drawTeamShow(c, W, H, t, d), timing(d.line.length).end, { tapSkips: false, ready, cues: drawCues(d) });
   }
+  const getSong = k => fetch('/api/scene-song?k=' + k).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  // #/?song (Nick only): put the clip in for tonight's draw. The clip is timed to the scene, so a file of any other length is turned away.
+  async function songBox() {
+    const boss = S.me && S.me.playerId === S.data.league.commissioner, has = boss && !!(await getSong('move')), dlg = document.createElement('dialog');
+    dlg.style.cssText = 'max-width:min(420px,calc(100vw - 32px));padding:20px;border:3px solid #111;border-radius:16px;background:#FFF8E6;color:#111;font:500 16px/1.45 Rubik,system-ui,sans-serif';
+    const btn = 'min-height:48px;padding:0 16px;border:2px solid #111;border-radius:12px;font:700 16px Rubik,system-ui,sans-serif;cursor:pointer';
+    dlg.innerHTML = `<h2 style="margin:0 0 8px;font:400 22px Bungee,Impact,sans-serif;color:#111;text-shadow:none">Team draw song</h2><p data-say role="status" style="margin:0 0 14px">${!boss ? 'Sign in as the commissioner first, then open this link again.' : has ? 'The song is in. Signed-in bowlers hear it when they tap “Tap for volume”.' : 'Pick move-move-move-clip.m4a. Only signed-in bowlers will hear it.'}</p>
+      <input type="file" accept="audio/*,.m4a,.mp3" hidden><div style="display:flex;flex-wrap:wrap;gap:10px">${boss ? `<button type="button" data-pick style="${btn};background:#FFE347">${has ? 'Change it' : 'Pick the clip'}</button><button type="button" data-try ${has ? '' : 'hidden'} style="${btn};background:#00E5E8">Watch the rehearsal</button><button type="button" data-off ${has ? '' : 'hidden'} style="${btn};background:#fff">Take it out</button>` : ''}<button type="button" data-shut style="${btn};background:#fff">Close</button></div>`;
+    const $ = q => dlg.querySelector(q), tell = t => { $('[data-say]').textContent = t; }, on = v => { $('[data-try]').hidden = $('[data-off]').hidden = !v; $('[data-pick]').textContent = v ? 'Change it' : 'Pick the clip'; }, file = $('input');
+    $('[data-shut]').onclick = () => dlg.close(); dlg.onclose = () => dlg.remove(); document.body.append(dlg); dlg.showModal(); if (!boss) return;
+    $('[data-pick]').onclick = () => file.click(); $('[data-try]').onclick = () => { dlg.close(); location.hash = '#/?teamdrawtest'; };
+    $('[data-off]').onclick = async () => { const r = await fetch('/api/scene-song?k=move', { method: 'DELETE' }).catch(() => null); if (r?.ok) { on(false); tell('Taken out. The draw plays its own tune instead.'); } else tell('That didn’t go through. Try again.'); };
+    file.onchange = async () => { const f = file.files[0]; file.value = ''; if (!f) return; tell('Checking the clip…');
+      try { const bytes = await f.arrayBuffer(), buf = await new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100).decodeAudioData(bytes.slice(0)); if (Math.abs(buf.duration - 38.45) > 0.6) return tell('That’s not the timed clip (it should be 38 seconds). Pick move-move-move-clip.m4a.');
+        tell('Sending…'); const r = await fetch('/api/scene-song?k=move', { method: 'POST', headers: { 'content-type': f.type || 'audio/mp4' }, body: bytes }), j = await r.json().catch(() => ({})); if (!r.ok) return tell(j.error || 'That didn’t go through. Try again.'); on(true); tell('The song is in for tonight. Watch the rehearsal to hear it.'); } catch (e) { console.error(e); tell('Your browser couldn’t read that file. Pick move-move-move-clip.m4a.'); } };
+  }
   const key = date => 'cb_draw_' + date;
   const typing = () => document.querySelector('dialog[open]') || document.activeElement?.matches?.('input,textarea,select');
   let asked = 0;
   async function check() {
     if (document.hidden || stageBusy() || S.sample || !S.data || S.apiDown) return;
+    if (/^#\/\?song/.test(location.hash)) { history.replaceState(null, '', '#/'); return songBox(); }
     const nn = nextNight(S.data, new Date()), date = nn?.date, test = /^#\/\?teamdrawtest/.test(location.hash), again = !test && /^#\/\?teamdraw/.test(location.hash);
     if (test) {
       history.replaceState(null, '', '#/');

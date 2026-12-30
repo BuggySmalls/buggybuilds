@@ -1520,7 +1520,7 @@ Promise.all([load(), fetchMe().then(u => { S.me = u; })]).then(() => {
   try { const h = localStorage.getItem('cb_home'); if ((h === 'clt' || h === 'both') && (!location.hash || location.hash === '#/' || location.hash === '#')) history.replaceState(null, '', '#/' + h); } catch {}
   lastPath = location.hash.split('?')[0];
   route();
-  try { installShowtime({ S }); installTeamDraw({ S, P, colorOf, fetchGames, route }); installHype({ S }); } catch (e) { console.error(e); }
+  try { installShowtime({ S }); installTeamDraw({ S, P, colorOf, fetchGames, route, leader: leaderId }); installHype({ S }); } catch (e) { console.error(e); }
 }).catch(err => {
   console.error(err);
   $('#app').innerHTML = empty('The league data didn’t load', 'Refresh the page to try again.');

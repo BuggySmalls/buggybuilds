@@ -1,15 +1,16 @@
 // Scoresheet photos (Nick, Oct 27 2026).
-// A bowler snaps the lane's scoring screen and tags the night, lane and game (and, optionally, who's on
-// the lane). Nick approves or rejects each one. Approved photos show on the site ("scores coming") and
-// Claude logs the numbers from them. Page: #/scores. Opened from the Scores button in the phone bar and the Add scores box on the home page.
+// A bowler snaps the lane's scoring screen (snap.js, the camera button). Nick approves or rejects each one here, on
+// #/scores, which he opens from his notification, the bell or the strip on Standings. Approved photos show on the
+// site ("scores coming") and Claude logs the numbers from them.
 import { api } from './account.js';
+import { fetchGames } from './games.js';
 
 let C; // { S, E, pages, esc, empty, who, pl, fmtDate, P, route }
 
 const allSheets = () => C.S.games?.sheets || [];
 const sheets = () => allSheets().filter(s => !s.test);
 const tests = () => allSheets().filter(s => s.test);
-const boss = () => !!C.S.me && C.S.me.playerId === C.S.data.league.commissioner;
+export const boss = () => !!C.S.me && C.S.me.playerId === C.S.data.league.commissioner;
 const lanes = () => C.S.data.scoresheets?.lanes || 24;
 const day = d => C.fmtDate(d, { weekday: 'short', month: 'short', day: 'numeric' });
 const img = s => `api/sheet/${s.id}.jpg`;
@@ -26,11 +27,19 @@ function nightChoices(test = false) {
   return all.length ? all : [today];
 }
 
+// The night a new photo is for: the latest league night, so a photo sent after midnight still lands on it
+export const snapNight = () => nightChoices()[0];
+// Standings: a one-line way to the approvals, only for Nick and only while something is waiting
+export function waitingOnNick() {
+  const n = boss() ? sheets().filter(s => s.status === 'pending').length : 0;
+  return n ? `<a class="poll-strip" href="#/scores"><b>Approve</b><span>${n === 1 ? 'A score photo is' : `${n} score photos are`} waiting on you</span><i>Open</i></a>` : '';
+}
+
 /* Small thumbnail grid of approved photos, used on the results page and home page */
 export function sheetThumbs(date, { title = 'Scoresheet photos', note = '', link = true } = {}) {
   const list = sheets().filter(s => s.date === date && s.status === 'approved').sort((a, b) => a.lane - b.lane || a.game - b.game);
   if (!list.length) return '';
-  return `<section class="panel sh-panel"><div class="panel-head"><h2>${C.esc(title)}</h2>${link ? '<a href="#/scores">Upload scores</a>' : ''}</div>
+  return `<section class="panel sh-panel"><div class="panel-head"><h2>${C.esc(title)}</h2>${link ? '<a href="#/standings?snap=1">Send yours</a>' : ''}</div>
     ${note ? `<p class="small muted">${note}</p>` : ''}
     <div class="sh-grid">${list.map(s => `<a class="sh-thumb" href="${img(s)}" target="_blank" rel="noopener"><img src="${img(s)}" alt="Lane ${s.lane} game ${s.game}" loading="lazy"><span>Lane ${s.lane} · Game ${s.game}</span></a>`).join('')}</div></section>`;
 }
@@ -72,7 +81,7 @@ function rowsOf(s) {
   if (drafts[s.id]) return drafts[s.id];
   const saved = Object.entries(s.scores || {});
   if (saved.length) return saved.map(([pid, score]) => ({ pid, score }));
-  const rd = (s.read?.rows || []).map(r => ({ pid: r.pid || '', score: r.total ?? '', seen: r.name, unsure: !!r.unsure }));
+  const rd = (s.read?.rows || []).map(r => ({ pid: r.pid || '', score: r.total ?? '', seen: r.name, unsure: !!r.unsure, out: !!r.out }));
   return rd.length ? rd : [{ pid: '', score: '' }];
 }
 function bowlerOptions(s, pid) {
@@ -87,8 +96,8 @@ function bowlerOptions(s, pid) {
 const rowHead = r => `${r.pid ? C.esc(C.P(r.pid).name) : 'Who is this?'} - ${r.score === '' || r.score == null ? '?' : C.esc(String(r.score))}`;
 function scoreRows(s) {
   const { esc } = C;
-  return `<div class="sc-rows" data-sc="${s.id}">${rowsOf(s).map((r, i) => `<div class="sc-row${r.pid && !r.unsure ? '' : ' check'}" data-seen="${esc(r.seen || '')}" data-unsure="${r.unsure ? 1 : ''}">
-      <b class="sc-head">${rowHead(r)}</b>${r.seen ? `<span class="small muted sc-seen">Screen says “${esc(r.seen)}”${r.unsure ? ' · not sure, check this one' : ''}</span>` : ''}
+  return `<div class="sc-rows" data-sc="${s.id}">${rowsOf(s).map((r, i) => `<div class="sc-row${r.pid && !r.unsure ? '' : ' check'}" data-seen="${esc(r.seen || '')}" data-unsure="${r.unsure ? 1 : ''}" data-out="${r.out ? 1 : ''}">
+      <b class="sc-head">${rowHead(r)}</b>${r.seen ? `<span class="small muted sc-seen">Screen says “${esc(r.seen)}”${r.unsure ? r.out ? ' · didn’t check in tonight, make sure' : ' · not sure, check this one' : ''}</span>` : ''}
       <span class="sc-edit"><select data-sc-pid aria-label="Bowler ${i + 1}">${bowlerOptions(s, r.pid)}</select>
       <input type="number" inputmode="numeric" min="0" max="300" value="${esc(String(r.score ?? ''))}" data-sc-score aria-label="Score ${i + 1}" placeholder="Score">
       <button type="button" class="btn small" data-sc-x aria-label="Remove this bowler">✕</button></span></div>`).join('')}
@@ -98,7 +107,7 @@ function confirmBox(s) {
   const rd = s.read;
   const note = !rd ? 'Reading the screen… this fills in by itself within a minute.'
     : rd.error || !rd.rows?.length ? 'Couldn’t read this one. Pick the bowlers and type the scores.'
-    : `Check each line against the photo. Nothing is live until you approve.${rd.game ? ` Header color says game ${rd.game}.` : ''}`;
+    : `Check each line against the photo. Nothing is live until you approve.${rd.game ? ` Looks like game ${rd.game}.` : ''}`;
   return `<div class="sh-confirm"><span class="small muted">${note}</span>
     <span class="sh-move-row"><label class="small">Lane<input type="number" inputmode="numeric" min="1" max="${lanes()}" value="${s.lane || ''}" data-cf-lane="${s.id}" placeholder="#"></label><label class="small">Game${gameSel('cf-game-' + s.id, s.game)}</label></span>
     ${scoreRows(s)}</div>`;
@@ -110,7 +119,7 @@ function fixScores(s) {
 // Read the lines back off the card. strict = about to post: every line needs a bowler and a score, no repeats.
 function readRows(id, strict = false) {
   const box = document.querySelector(`[data-sc="${id}"]`); if (!box) return [];
-  const rows = [...box.querySelectorAll('.sc-row')].map(el => ({ pid: el.querySelector('[data-sc-pid]').value, score: el.querySelector('[data-sc-score]').value.trim(), seen: el.dataset.seen, unsure: !!el.dataset.unsure }));
+  const rows = [...box.querySelectorAll('.sc-row')].map(el => ({ pid: el.querySelector('[data-sc-pid]').value, score: el.querySelector('[data-sc-score]').value.trim(), seen: el.dataset.seen, unsure: !!el.dataset.unsure, out: !!el.dataset.out }));
   if (!strict) return rows;
   const full = rows.filter(r => r.pid || r.score !== ''), seen = new Set();
   if (!full.length) throw new Error('Add at least one bowler and score first.');
@@ -201,7 +210,7 @@ function waitingStrip(date) {
   const nick = boss();
   // "Loading scores" (Nick, Oct 28 2026): approved photos are read automatically every few minutes on league night.
   return `<div class="lb-wait"><b class="lb-loading"><span class="lb-spin" aria-hidden="true"></span>Loading scores</b><ul>${w.map(s => `<li>${laneTxt(s)} · Game ${s.game}${s.status === 'pending' ? ' · waiting on Nick to confirm' : ' · reading the photo…'}</li>`).join('')}</ul>
-    <p class="small muted">Scores show up here once Nick approves them.${nick ? ' They’re waiting on you in <a href="#/scores">Upload scores</a>.' : ''}</p></div>`;
+    <p class="small muted">Scores show up here once Nick approves them.${nick ? ' They’re waiting on you on the <a href="#/scores">Scores page</a>.' : ''}</p></div>`;
 }
 export function liveBoard(date, { title } = {}) {
   const L = liveCalc(date);
@@ -238,7 +247,7 @@ export function liveBoard(date, { title } = {}) {
     <p class="small muted">Typed in from the lanes as games finish. Places and points are “if the night ended now,” counting only games bowled so far. * = Nick hasn’t checked that photo yet. Results turn official as soon as everyone’s game 3 is in.</p></section>`;
 }
 
-const slot = s => `${s.date}|${s.lane}|${s.game}`;
+const slot = s => s.lane ? `${s.date}|${s.lane}|${s.game}` : `id${s.id}`; // lane not known: can't call it a duplicate
 const gameSel = (name, v) => `<select name="${name}">${[1, 2, 3].map(g => `<option value="${g}"${+v === g ? ' selected' : ''}>Game ${g}</option>`).join('')}</select>`;
 
 /* Nick's review area for one set of photos (real or test): duplicate groups first, then single photos */
@@ -261,14 +270,19 @@ function review(list) {
     ${marked.length ? `<details class="sh-marked"><summary class="small muted">Duplicates and rejected (${marked.length})</summary><div class="sh-list">${marked.map(s => card(s, { actions: `<span class="sh-btns">${btn(s, 'restore', 'Put back in the queue')}<button type="button" class="btn small danger" data-sheet="${s.id}|delete" data-confirm="Delete this photo for good? It can't come back.">Delete forever</button></span>` })).join('')}</div></details>` : ''}` };
 }
 
-// Photo only (Nick, Nov 4 2026): no night, lane, game or names to fill in. Pick the photo and it sends.
-function formHTML({ date }) {
-  return `<form id="sheetForm" class="sh-form sh-snap" data-sheetform="real">
-    <input type="hidden" name="date" value="${C.esc(date)}">
-    <label class="sh-file sh-big"><input type="file" name="photo" accept="image/*" capture="environment"><span>📷 Snap the scoreboard</span></label>
-    <img class="sh-preview" alt="" hidden>
-    <span class="small muted" data-sheetmsg></span>
-  </form>`;
+// While a photo on Nick's screen is still being read, look every 5s so the names and scores fill in quickly
+let readTimer;
+function watchReads() {
+  clearTimeout(readTimer);
+  const sig = () => JSON.stringify(sheets().filter(s => s.status === 'pending').map(s => [s.id, s.read?.at || 0]));
+  if (!sheets().some(s => s.status === 'pending' && !s.read?.at && Date.now() - s.at < 4 * 6e4)) return;
+  readTimer = setTimeout(async () => {
+    if (!location.hash.startsWith('#/scores')) return;
+    if (document.hidden || document.activeElement?.matches?.('input,select,textarea')) return watchReads();
+    const was = sig(), g = await fetchGames().catch(() => null);
+    if (g && location.hash.startsWith('#/scores')) { C.S.games = g; if (sig() !== was) { const y = scrollY; C.route(); scrollTo(0, y); return; } }
+    watchReads();
+  }, 5000);
 }
 
 function page() {
@@ -276,27 +290,26 @@ function page() {
   if (S.apiDown) return empty('Uploads are down right now', 'The league server isn’t answering. Text Nick your photo instead.');
   const nights = nightChoices(), sel = new URLSearchParams(location.hash.split('?')[1] || '');
   const date = nights.includes(sel.get('date')) ? sel.get('date') : nights[0];
-  const att = S.games?.attendance?.[date]?.yes?.map(x => x.pid) || [];
-  const roster = [...S.active].sort((a, b) => (att.includes(b.id) - att.includes(a.id)) || a.name.localeCompare(b.name));
   const mine = sheets().filter(s => s.mine);
   const done = sheets().filter(s => s.date === date && s.status === 'approved');
 
-  const form = S.me ? `<section class="panel"><div class="panel-head"><h2>Snap your scores</h2></div>
-    <p class="small muted">When your lane finishes a game, snap the screen. That’s it. Get every name and score in the shot; Nick confirms it and the scores go live.</p>
-    ${formHTML({ date: nights[0] })}
-    ${done.length ? `<p class="small faint">Already approved for ${esc(day(date))}: ${[...done].sort((a, b) => a.lane - b.lane || a.game - b.game).map(s => `lane ${s.lane} game ${s.game}`).join(', ')}.</p>` : ''}
-  </section>` : `<section class="panel"><p>You need an account to upload scores. <a href="#/login">Sign in</a> or <a href="#/join">join</a>.</p></section>`;
+  const form = `<section class="panel sh-send"><button type="button" class="btn primary snap-main" data-snap>📷 Snap the scoreboard</button>
+    ${done.length ? `<p class="small faint">Already approved for ${esc(day(date))}: ${[...done].sort((a, b) => a.lane - b.lane || a.game - b.game).map(s => `${s.lane ? `lane ${s.lane} ` : ''}game ${s.game}`).join(', ')}.</p>` : ''}
+  </section>`;
 
-  let bossHTML = '', testHTML = '';
+  let bossHTML = '', queue = '', testHTML = '';
   if (boss()) {
     const r = review(sheets());
-    bossHTML = `${r.html.trim() ? `<section class="panel sh-queue"><div class="panel-head"><h2>Confirm scores</h2><span class="small muted">${r.count} waiting</span></div>${r.html}</section>` : ''}`;
+    queue = r.html.trim() ? `<section class="panel sh-queue"><div class="panel-head"><h2>Confirm scores</h2><span class="small muted">${r.count} waiting</span></div>${r.html}</section>` : '';
+    if (!r.count) { bossHTML = queue; queue = ''; }   // nothing waiting: only old duplicates, so further down
+    watchReads();
     // Approved photos stay undoable (Nick, Oct 28 2026): reject one later, or send it back to the queue
     const ok = sheets().filter(x => x.status === 'approved' && x.date === date).sort((a, b) => a.lane - b.lane || a.game - b.game);
     if (ok.length) bossHTML += `<section class="panel"><div class="panel-head"><h2>Approved · ${C.esc(day(date))}</h2><span class="small muted">${ok.length}</span></div>
       <div class="sh-list">${ok.map(x => card(x, { actions: `<span class="sh-btns"><button type="button" class="btn small" data-sheet="${x.id}|reject">Reject</button><button type="button" class="btn small" data-sheet="${x.id}|restore">Back to queue</button></span>` })).join('')}</div></section>`;
   }
-  return `<div><h1 class="page-title">Upload scores</h1></div>
+  return `<div><h1 class="page-title">Scores</h1></div>
+    ${queue}
     ${form}
     ${S.data.events.some(e => e.date === date && e.status === 'completed') ? `<p class="sh-thanks">${esc(day(date))} is official. <a href="#/night/${date}">See the results</a></p>` : liveBoard(date)}
     ${bossHTML}
@@ -319,22 +332,6 @@ export function shrink(file) {
     im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That file isn’t a photo the browser can read. Try a JPEG or PNG.')); };
     im.src = url;
   });
-}
-
-async function send(form) {
-  const f = form.elements, msg = form.querySelector('[data-sheetmsg]'), file = f.photo.files[0];
-  if (!file) return;
-  const lbl = form.querySelector('.sh-file span');
-  f.photo.disabled = true; msg.textContent = 'Uploading…'; if (lbl) lbl.textContent = '⏳ Uploading…';
-  try {
-    const blob = await shrink(file);
-    C.S.games = await api('/sheet?' + new URLSearchParams({ date: f.date.value }), { method: 'POST', body: blob, raw: true });
-    const y = scrollY; C.route(); scrollTo(0, y);
-    const box = document.createElement('div');
-    box.className = 'sh-thanks'; box.setAttribute('role', 'status');
-    box.textContent = 'Got it! Nick will confirm it and your scores go live.';
-    document.querySelector('[data-sheetform="real"]')?.before(box);
-  } catch (e) { f.photo.disabled = false; if (lbl) lbl.textContent = '📷 Try again'; msg.textContent = e.message; }
 }
 
 async function act(id, what) {
@@ -370,22 +367,6 @@ export function sheetFeed(day) {
 export function installSheets(ctx) {
   C = ctx;
   C.pages.scores = page;
-  document.addEventListener('submit', e => { if (!e.target.dataset?.sheetform) return; e.preventDefault(); send(e.target); });
-  document.addEventListener('change', e => {
-    const form = e.target.closest('[data-sheetform]'); if (!form) return;
-    if (form.dataset.sheetform === 'real' && e.target.name === 'date') { location.hash = '#/scores?date=' + e.target.value; return; }
-    if (e.target.name === 'pids') {
-      const box = form.querySelector('[data-shscores]'), keep = {};
-      box.querySelectorAll('[data-scorefor]').forEach(i => { keep[i.dataset.scorefor] = i.value; });
-      const picked = [...form.querySelectorAll('input[name=pids]:checked')].map(i => i.value);
-      box.innerHTML = picked.map(id => `<label class="sh-score"><span>${C.esc(C.P(id).name)}</span><input type="number" inputmode="numeric" min="0" max="300" placeholder="Score" data-scorefor="${C.esc(id)}" value="${C.esc(keep[id] ?? '')}"></label>`).join('');
-      return;
-    }
-    if (e.target.name !== 'photo') return;
-    const pv = form.querySelector('.sh-preview'), f = e.target.files[0];
-    if (pv && f) { pv.src = URL.createObjectURL(f); pv.hidden = false; }
-    if (f) send(form);
-  });
   // Editing a line: keep the draft and update "Name - score" as Nick changes it
   document.addEventListener('input', e => {
     const box = e.target.closest?.('[data-sc]'); if (!box) return;

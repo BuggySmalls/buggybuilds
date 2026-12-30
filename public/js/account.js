@@ -11,8 +11,8 @@ import { PRESETS, builderHTML, bindBuilder, toonJpeg } from './toons.js';
 
 let C; // context from app.js: { S, pages, esc, avatar, empty, reload, colorOf }
 
-export async function api(path, { method = 'GET', body, raw, type } = {}) {
-  const init = { method, credentials: 'same-origin', headers: {} };
+export async function api(path, { method = 'GET', body, raw, type, signal } = {}) {
+  const init = { method, credentials: 'same-origin', headers: {}, ...(signal && { signal }) };
   if (body !== undefined) {
     if (raw) { init.body = body; init.headers['content-type'] = type || 'image/jpeg'; }
     else { init.body = JSON.stringify(body); init.headers['content-type'] = 'application/json'; }
@@ -201,7 +201,7 @@ function afterJoin() {
       try {
         const r = await api('/signup', { method: 'POST', body: { username, method, secret, league, claim: (league === 'ri' && claim) || undefined } });
         try { localStorage.setItem('cb_user', r.user.username); } catch { }
-        C.S.me = r.user; await C.reload(); location.hash = '#/me?welcome=1';
+        C.S.me = r.user; try { sessionStorage.removeItem('cb_snap'); } catch { } await C.reload(); location.hash = '#/me?welcome=1';
       } catch (err) {
         if (/username/i.test(err.message)) { step.hidden = true; f.hidden = false; }
         else setCodeFlow(pads, { initial: method, onSet });
@@ -234,7 +234,7 @@ function afterLogin() {
     msg(''); f.hidden = true;
     const step = document.getElementById('codeStep'); step.hidden = false;
     const back = () => { step.hidden = true; f.hidden = false; msg(''); };
-    const done = r => { try { localStorage.setItem('cb_user', info.username); } catch { } C.S.me = r.user; C.reload().then(() => location.hash = r.reset ? '#/me?reset=1' : `#/player/${encodeURIComponent(r.user.playerId)}`); };
+    const done = r => { try { localStorage.setItem('cb_user', info.username); } catch { } C.S.me = r.user; let snap = null; try { snap = sessionStorage.getItem('cb_snap'); sessionStorage.removeItem('cb_snap'); } catch { } C.reload().then(() => location.hash = r.reset ? '#/me?reset=1' : snap ? '#/standings?snap=1' : `#/player/${encodeURIComponent(r.user.playerId)}`); };
     if (info.reset) {
       step.innerHTML = `<p class="acct-who"><b>${C.esc(info.username)}</b> · Nick reset your login. Set a new one. · <button type="button" class="linkish">back</button></p><div></div>`;
       step.querySelector('button').onclick = back;

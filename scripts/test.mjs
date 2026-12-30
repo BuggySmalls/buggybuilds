@@ -5,6 +5,7 @@ import { UNLOCKS, GROUPS, unlocks, titleLevel, titleMoments } from '../public/js
 import { HOOKS, TITLE_HOOKS, EMBLEM_HOOKS, pickHook, hookLabel } from '../public/js/nudge-hooks.js';
 import { sortAthletes, withPractice } from '../public/js/athletes.js';
 import * as E from '../public/js/engine.js';
+import { learnNames, matchNames, settleGame } from '../public/js/lane-names.js';
 
 let pass = 0, fail = 0;
 const ok = (cond, msg) => { if (cond) pass++; else { fail++; console.log('  ✗ ' + msg); } };
@@ -15,6 +16,34 @@ const base = () => ({
   players: ['amy', 'ben', 'cal', 'dee'].map(id => ({ id, name: id, active: true })),
   events: [],
 });
+
+// --- matching a scoreboard photo to bowlers (real screen names from Dec 16 + 23 2026)
+{ const people = JSON.parse(readFileSync(new URL('../public/data/league.json', import.meta.url))).players;
+  const yes = new Set(['curran', 'poopbird', 'queue', 'nick', 'n8', 'natehasboobs', 'kayleigh', 'buggy', 'liam', 'james']);
+  const m = (names, o = {}) => matchNames(names.map(([name, total]) => ({ name, total })), { people: [...people, { id: 'nick', name: 'Nick' }], yes, date: '2026-12-30', lane: 2, ...o }).map(r => r.pid + (r.unsure ? '?' : ''));
+  eq(m([['CURRAN', 177], ['POOPBIR', 113], ['Q', 105], ['NICK', 94]]), ['curran', 'poopbird', 'queue', 'nick'], 'every name on Dec 23 lane 2');
+  eq(m([['SCOOT', 110], ['J', 98], ['KAY', 72]]), ['n8', 'natehasboobs', 'kayleigh?'], 'every name on Dec 23 lane 4');
+  eq(m([['BUG', 111], ['LOTLIZ', 121], ['JAMES', 79]]), ['buggy?', 'liam', 'james'], 'every name on Dec 23 lane 1');
+  eq(m([['KATELY', 118], ['SYDNEY', 75], ['FONTES', 103], ['KATELYN', 0]], { yes: new Set(['k8lyn', 'fontes', 'sydney']) }), ['k8lyn', 'sydney', 'fontes'], 'a zero row off the edge of the screen is dropped');
+  eq(m([['CURRAM', 140], ['P00PBIRD', 120]]), ['curran?', 'poopbird?'], 'misread letters are a flagged guess');
+  eq(m([['BIG DAWG', 140]]), ['null'], 'a name that fits nobody is left for Nick');
+  eq(m([['SOPHIE', 90]]), ['sophie?'], 'someone who didn’t check in is flagged');
+  const ap = [{ date: '2026-12-30', lane: 2, read: { rows: [{ name: 'BIG DAWG', total: 140, pid: null }, { name: 'CURRAN', total: 150, pid: 'curran' }] }, scores: { n8: 140, curran: 150 } }];
+  eq(m([['BIG DAWG', 99]], { learned: learnNames(ap) }), ['n8'], 'a name Nick fixed once is right the next game');
+  eq(m([['BIG DAWG', 99]], { learned: learnNames([{ ...ap[0], scores: { n8: 141, curran: 150 } }]) }), ['n8'], 'even when he fixed the score too');
+  eq(m([['BIG DAWG', 99]], { learned: learnNames([...ap, { ...ap[0], date: '2026-12-23', scores: { liam: 140, curran: 150 } }]), date: '2027-01-06' }), ['liam?'], 'a name two bowlers have used is flagged');
+  const g1 = [{ name: 'CURRAN', total: 166 }, { name: 'Q', total: 75 }], g2 = [{ name: 'CURRAN', total: 162 }, { name: 'Q', total: 109 }], T = 36e5, o = (game, rows, at) => ({ game, rows, at });
+  eq([settleGame(1, g2, [o(1, g1, 0)], T), settleGame(1, g1, [o(1, g1, 0)], T), settleGame(2, g1, [o(1, g1, 0)], T), settleGame(1, g2, [o(1, g1, T - 6e4)], T), settleGame(1, g2, [], T), settleGame(1, g2, [o(1, [{ name: 'KATE', total: 90 }], 0)], T)],
+    [2, 1, 1, 1, 1, 1], 'a misread header is caught by the other photos'); }
+
+// --- team record on profiles
+{ const d = base(); d.events = [
+    { date: '2026-10-21', status: 'completed', scores: { amy: [150, 100, 120], ben: [150, 100, null], cal: [100, 150, 120], dee: [100, 150, 120] }, teams: [{ name: 'Red', pids: ['amy', 'ben'] }, { name: 'Blue', pids: ['cal', 'dee'] }] },
+    { date: '2026-10-28', status: 'completed', scores: { amy: [150, 100, 120], cal: [100, 150, 120] } }];
+  const n = E.buildNights(d), r = p => E.teamRecord(n, p, x => E.teamsFor(d, x.date));
+  const res = E.teamResults(n[0], d.events[0].teams), wins = t => res.find(x => x.name === t).wins;
+  eq([r('amy').w + r('amy').t / 2, r('cal').w + r('cal').t / 2], [wins('Red'), wins('Blue')], 'team record agrees with the team wins on the results page');
+  eq([r('amy').w + r('amy').l + r('amy').t, r('ben').w + r('ben').l + r('ben').t, r('amy').nights], [3, 2, 1], 'only team games you bowled count'); }
 
 // --- Cereal Athletes standings sort
 { const r = { a: 2, b: 1, c: null, d: 3 }, by = id => r[id];

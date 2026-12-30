@@ -1662,6 +1662,24 @@ main#app + .join-bar, main#app + .ideas-bar, main#app + .join-bar + .ideas-bar{b
 }
 .fold[data-fold=chat]>.fold-body>.panel>.panel-head h2{display:none}
 
+/* Send a score photo (Nick, Dec 30 2026): snap.js */
+.snap-card{position:relative;background:#1B1530;border:4px solid #111;border-radius:22px;box-shadow:8px 8px 0 #111;padding:22px 18px 18px;max-height:88dvh;overflow:auto}
+.snap-file{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.snap-card h2{font:400 24px/1.1 var(--display);margin:0;padding-right:44px;text-wrap:balance}
+.snap-card p{margin:8px 0 0;font:500 16px/1.4 var(--body);color:#D8CEF0}
+.snap-card .snap-err{padding:10px 12px;border-radius:12px;background:var(--red);color:#fff;font-weight:600}
+.snap-card .bd-close{width:44px;height:44px;top:12px;right:12px}
+.snap-btns{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.snap-btns .btn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;box-sizing:border-box}
+.btn.snap-main{width:100%;min-height:72px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:22px;box-sizing:border-box}
+.snap-main svg{width:30px;height:30px;fill:currentColor}
+.snap-pic{display:block;width:100%;max-height:46dvh;object-fit:contain;margin-top:14px;border:3px solid #111;border-radius:14px;background:#000;box-sizing:border-box}
+.snap-pic.dim{opacity:.55}
+.snap-bar{height:12px;margin-top:16px;border:3px solid #111;border-radius:99px;background:#061206;overflow:hidden}
+.snap-bar i{display:block;width:40%;height:100%;border-radius:99px;background:var(--lime);animation:snapbar 1.1s ease-in-out infinite alternate}
+@keyframes snapbar{from{transform:translateX(0)}to{transform:translateX(150%)}}
+@media (prefers-reduced-motion:reduce){.snap-bar i{animation:none;width:100%}}
+
 /* Personal recap (Nick, Dec 16 2026) */
 .rx-strip b{background:var(--lime);color:#111}
 .rx-say{font:400 19px/1.2 var(--display)!important;margin:0!important;text-shadow:2px 2px 0 #111}

@@ -1034,6 +1034,26 @@ export function teamResults(night, teams) {
   return rows;
 }
 
+// Team record (Nick, Dec 30 2026: "display a bowlers Team W/L record on their profile"): one W, L or T for every team
+// game the bowler bowled in, the same team wins the results page counts. teamsOf(night) gives that night's teams.
+export function teamRecord(nights, pid, teamsOf) {
+  const rec = { w: 0, l: 0, t: 0, nights: 0 };
+  for (const n of nights) {
+    if (!n.byPid[pid]) continue;
+    const res = teamResults(n, teamsOf(n)), me = res?.find(t => t.pids.includes(pid)); if (!me) continue;
+    let any = false;
+    for (let k = 0; k < 3; k++) {
+      const all = res.map(r => r.games[k]).filter(v => v != null);
+      if (n.byPid[pid].totals[k] == null || me.games[k] == null || all.length < 2) continue;
+      any = true;
+      const top = Math.max(...all);
+      if (me.games[k] < top) rec.l++; else if (all.filter(v => v === top).length > 1) rec.t++; else rec.w++;
+    }
+    if (any) rec.nights++;
+  }
+  return rec;
+}
+
 /* ------------------------------------------------------------------ *
  * Win probability, ESPN style (Nick, Nov 4 2026)
  * For two bowlers on one night: after every frame (bowler a, then b, frame by frame, game by game),

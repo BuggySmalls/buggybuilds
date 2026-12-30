@@ -6,6 +6,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { handleMcp } from './mcp.js';
 import { parseFrames, nightDone, nightFromRows, liveRows } from '../public/js/engine.js';
+import { learnNames, matchNames, settleGame } from '../public/js/lane-names.js';
 import { hookLabel } from '../public/js/nudge-hooks.js';
 import { cleanRules } from '../public/js/clique-rules.js';
 // Nights from this date on turn official by themselves (earlier ones are all in league.json events)
@@ -865,14 +866,15 @@ export class Accounts extends DurableObject {
         this.sql.exec('INSERT INTO sheets (date, lane, game, pids, ukey, img, status, created_at, test, scores) VALUES (?,?,?,?,?,?,?,?,?,?)',
           date, lane, game, JSON.stringify(pids), me.ukey, buf, 'pending', now(), test ? 1 : 0, JSON.stringify(scores));
         const newId = this.sql.exec('SELECT last_insert_rowid() AS id').one().id;
-        const dup = this.sql.exec("SELECT COUNT(*) AS n FROM sheets WHERE date = ? AND lane = ? AND game = ? AND test = ? AND status IN ('pending','approved')", date, lane, game, test ? 1 : 0).one().n > 1;
-        const name = this.merged(L).find(p => p.id === me.player_id)?.name || me.username;
+                const name = this.merged(L).find(p => p.id === me.player_id)?.name || me.username;
         const gs = this.guessLane(L, date, lane, pids, me.player_id), P = Object.fromEntries(this.merged(L).map(p => [p.id, p.name]));
         // Read it with Workers AI in the background, then tell Nick (so the push can carry the scores)
         this.ctx.waitUntil((async () => {
           const rd = await this.readSheet(newId, buf, L, date, gs).catch(e => (console.error('read failed', e), null));
+          const at = this.sql.exec('SELECT lane, game FROM sheets WHERE id = ?', newId).toArray()[0] || { lane, game }; // where the reader filed it
+          const dup = !!at.lane && this.sql.exec("SELECT COUNT(*) AS n FROM sheets WHERE date = ? AND lane = ? AND game = ? AND test = 0 AND status IN ('pending','approved')", date, at.lane, at.game).one().n > 1;
           const got = rd?.rows?.length ? `\n${rd.rows.map(r => `${r.pid ? (P[r.pid] || r.pid) + (r.unsure ? '?' : '') : r.name + ' (who?)'} - ${r.total ?? '?'}`).join('\n')}` : '';
-          if (!boss) await this.push(L, `Scoresheet to ${dup ? 'check (possible duplicate)' : 'confirm'}: ${rd?.lane || lane ? `lane ${rd?.lane || lane}, ` : ''}game ${rd?.game || game}`, `${name} sent a photo. Open the site to ${dup ? 'compare them' : 'approve it'}.${got}`, 'camera');
+          if (!boss) await this.push(L, `Scoresheet to ${dup ? 'check (possible duplicate)' : 'confirm'}: ${rd?.lane || lane ? `lane ${rd?.lane || lane}, ` : ''}game ${at.game}`, `${name} sent a photo. Open the site to ${dup ? 'compare them' : 'approve it'}.${got}`, 'camera');
         })());
         return json(this.games(L, me), 201);
       }
@@ -894,12 +896,17 @@ export class Accounts extends DurableObject {
             const sc = Object.fromEntries(Object.entries(body.scores).filter(([pid, v]) => roster.has(pid) && v !== '' && v != null && Number.isInteger(+v) && +v >= 0 && +v <= 300).map(([pid, v]) => [pid, +v]));
             this.sql.exec('UPDATE sheets SET scores = ?, pids = ? WHERE id = ?', JSON.stringify(sc), JSON.stringify(Object.keys(sc).slice(0, 8)), sh.id);
           }
-          if (Number.isInteger(+body.lane) && +body.lane >= 1 && [1, 2, 3].includes(+body.game)) {
-            this.sql.exec('UPDATE sheets SET lane = ?, game = ? WHERE id = ?', +body.lane, +body.game, sh.id);
-            Object.assign(sh, { lane: +body.lane, game: +body.game });
-          }
+          // The Game box counts even when the lane is blank (Dec 30 2026: it used to be ignored then)
+          if (Number.isInteger(+body.lane) && +body.lane >= 1) sh.lane = +body.lane;
+          if ([1, 2, 3].includes(+body.game)) sh.game = +body.game;
+          this.sql.exec('UPDATE sheets SET lane = ?, game = ? WHERE id = ?', sh.lane, sh.game, sh.id);
           // the slot keeps one approved photo; any other approved one there becomes a duplicate (kept, not deleted)
-          this.sql.exec("UPDATE sheets SET status = 'duplicate', decided_at = ? WHERE date = ? AND lane = ? AND game = ? AND test = ? AND id != ? AND status = 'approved'", now(), sh.date, sh.lane, sh.game, sh.test, sh.id);
+          // Only when they share a bowler: two photos with different people on them are different lanes, whatever number they were filed under
+          const mine = new Set(Object.keys(body.scores).filter(p => body.scores[p] !== '' && body.scores[p] != null));
+          for (const o of this.sql.exec("SELECT id, scores FROM sheets WHERE date = ? AND lane = ? AND game = ? AND test = ? AND id != ? AND status = 'approved'", sh.date, sh.lane, sh.game, sh.test, sh.id).toArray()) {
+            const pids = Object.keys(JSON.parse(o.scores || '{}'));
+            if (!pids.length || pids.some(p => mine.has(p))) this.sql.exec("UPDATE sheets SET status = 'duplicate', decided_at = ? WHERE id = ?", now(), o.id);
+          }
           set('approved');
         } else if (act === 'reject') set('rejected');
         else if (act === 'duplicate') set('duplicate');
@@ -1146,7 +1153,7 @@ export class Accounts extends DurableObject {
     if (!topic) return;
     try {
       await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, { method: 'POST', body,
-        headers: { Title: title.replace(/[^\x20-\x7e]/g, ''), Tags: tag || 'bowling', Click: 'https://cerealbowlers.org/' } });
+        headers: { Title: title.replace(/[^\x20-\x7e]/g, ''), Tags: tag || 'bowling', Click: `https://cerealbowlers.org/${tag === 'camera' ? '#/scores' : ''}` } });
     } catch (e) { console.error('push failed', e); }
   }
   // Wake up at the next team night's first ball to draw the teams even if nobody has the site open.
@@ -1340,34 +1347,36 @@ export class Accounts extends DurableObject {
         tried.push(`${M}: ${JSON.stringify(out?.response ?? out ?? null).slice(0, 160)}`);
       } catch (e) { tried.push(`${M}: ${String(e?.message || e).slice(0, 160)}`); }
     }
-    const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    // Match on the name on the screen only, never on who was drawn on the lane (Nick, Dec 16 2026). An exact name or
-    // alias is sure; a partial one counts only if it fits a single bowler who said Yes, and is flagged to check.
-    const people = this.merged(L).filter(p => p.active !== false);
-    const keys = p => [p.id, p.name, p.sheetName, p.account, p.nickname, ...(p.aliases || [])].map(norm).filter(k => k.length >= 2);
-    const inYes = new Set(this.withGuests(L, date, this.sql.exec('SELECT a.player_id AS pid FROM attendance t JOIN accounts a ON a.ukey = t.ukey WHERE t.date = ? AND t.going = 1', date).toArray().map(r => r.pid)));
-    const match = name => {
-      const n = norm(name); if (n.length < 2) return null;
-      const exact = people.filter(p => keys(p).includes(n)); if (exact.length === 1) return { pid: exact[0].id };
-      // The screen cuts long names off (KATELY = Katelyn), so a name that starts with what's on the screen beats the other way round
-      const here = f => people.filter(p => inYes.has(p.id) && keys(p).some(k => k.length >= 3 && n.length >= 3 && f(k))), cut = here(k => k.startsWith(n));
-      const near = exact.length ? exact.filter(p => inYes.has(p.id)) : cut.length ? cut : here(k => n.startsWith(k));
-      return near.length === 1 ? { pid: near[0].id, unsure: true } : null;
-    };
-    const used = new Set();
-    const rows = (Array.isArray(j?.bowlers) ? j.bowlers : []).slice(0, 8).map(b => {
-      const total = b.total != null && b.total !== '' && Number.isInteger(+b.total) && +b.total >= 0 && +b.total <= 300 ? +b.total : null;
-      let m = match(b.name); if (m && used.has(m.pid)) m = null; if (m) used.add(m.pid);
-      return { name: String(b.name || '').slice(0, 24), total, pid: m?.pid || null, ...(m?.unsure && { unsure: true }) };
-    });
+    // Match on the name on the screen only, never on who was drawn on the lane (Nick, Dec 16 2026): lane-names.js.
+    // It also remembers how Nick posted each screen name before, so a name he fixes once is right from then on.
+    const lane = Number.isInteger(+j?.team) && +j.team >= 1 && +j.team <= (L.scoresheets?.lanes || 24) ? +j.team : null; // "Team 21" at the bottom is the lane
+    const row0 = this.sql.exec('SELECT lane, game, created_at FROM sheets WHERE id = ?', id).toArray()[0] || {};
+    const seen = (Array.isArray(j?.bowlers) ? j.bowlers : []).slice(0, 8).map(b => ({ name: String(b.name || '').slice(0, 24), total: b.total != null && b.total !== '' && Number.isInteger(+b.total) && +b.total >= 0 && +b.total <= 300 ? +b.total : null }));
+    const rows = this.matchScreen(L, date, lane || row0.lane, seen);
     let game = { green: 1, yellow: 2, red: 3 }[String(j?.header || '').toLowerCase().trim()] || null;
     const sc = Object.fromEntries(rows.filter(x => x.pid && x.total != null).map(x => [x.pid, x.total]));
+    if (rows.length) {
+      // Check it against tonight's other photos, including ones Nick hasn't approved yet
+      const others = this.sql.exec("SELECT game, created_at, read FROM sheets WHERE date = ? AND id != ? AND test = 0 AND status IN ('pending','approved') AND read IS NOT NULL", date, id).toArray().map(o => ({ game: o.game, at: o.created_at, rows: JSON.parse(o.read).rows || [] }));
+      game = settleGame(game || row0.game || 1, rows, others, row0.created_at || now());
+    }
     while (game && game < 3 && this.wrongGame(L, date, game, sc, id)) game++; // these bowlers already have that game, so it's a later one
-    const lane = Number.isInteger(+j?.team) && +j.team >= 1 && +j.team <= (L.scoresheets?.lanes || 24) ? +j.team : null; // "Team 21" at the bottom is the lane
     const rd = { game, lane, rows, at: now(), v: READ_V, by, ...(tried.length && { tried }), ...(j ? {} : { error: 'unreadable' }) };
     this.sql.exec('UPDATE sheets SET read = ? WHERE id = ?', JSON.stringify(rd), id);
     if (game) this.sql.exec("UPDATE sheets SET game = ? WHERE id = ? AND status = 'pending'", game, id);
     if (lane) this.sql.exec("UPDATE sheets SET lane = ? WHERE id = ? AND status = 'pending'", lane, id);
+    return rd;
+  }
+  // Names on a screen -> bowlers, with everything known right now: who's checked in and what Nick approved before
+  matchScreen(L, date, lane, seen) {
+    const learned = learnNames(this.sql.exec("SELECT date, lane, read, scores FROM sheets WHERE test = 0 AND status = 'approved' AND read IS NOT NULL ORDER BY COALESCE(decided_at, created_at), id").toArray().map(r => ({ date: r.date, lane: r.lane, read: JSON.parse(r.read), scores: JSON.parse(r.scores || '{}') })));
+    const yes = new Set(this.withGuests(L, date, this.sql.exec('SELECT a.player_id AS pid FROM attendance t JOIN accounts a ON a.ukey = t.ukey WHERE t.date = ? AND t.going = 1', date).toArray().map(r => r.pid)));
+    return matchNames(seen, { people: this.merged(L).filter(p => p.active !== false), yes, learned, date, lane });
+  }
+  // A photo still waiting gets its names matched again, so fixing a name in game 1 also fixes the game 2 photo behind it
+  freshRead(L, x) {
+    const rd = JSON.parse(x.read);
+    if (x.status === 'pending' && rd.rows?.length) try { rd.rows = this.matchScreen(L, x.date, x.lane, rd.rows.map(r => ({ name: r.name, total: r.total }))); } catch (e) { console.error('rematch failed', e); }
     return rd;
   }
   // Who's probably on this lane (Nick, Oct 28 2026), from the night's lane draw: the drawn group that has
@@ -1461,7 +1470,7 @@ export class Accounts extends DurableObject {
     const sheets = this.sql.exec('SELECT id, date, lane, game, pids, scores, ukey, status, test, created_at, decided_at, read FROM sheets ORDER BY date DESC, lane, game, created_at DESC LIMIT 400').toArray()
       .filter(x => x.test ? boss : (x.status === 'approved' || (me && (boss || x.ukey === me.ukey))))
       .filter(x => boss || x.status !== 'rejected' || (x.decided_at > now() - 7 * 864e5))
-      .map(x => ({ id: x.id, date: x.date, lane: x.lane, game: x.game, pids: JSON.parse(x.pids), scores: JSON.parse(x.scores || '{}'), from: pidOf[x.ukey] || null, status: x.status, test: !!x.test, at: x.created_at, decidedAt: x.decided_at || null, mine: !!me && x.ukey === me.ukey, read: boss && x.read ? JSON.parse(x.read) : null, guess: boss && (x.status === 'pending' || x.status === 'approved') ? this.guessLane(L, x.date, x.lane, JSON.parse(x.pids), pidOf[x.ukey]) : null }));
+      .map(x => ({ id: x.id, date: x.date, lane: x.lane, game: x.game, pids: JSON.parse(x.pids), scores: JSON.parse(x.scores || '{}'), from: pidOf[x.ukey] || null, status: x.status, test: !!x.test, at: x.created_at, decidedAt: x.decided_at || null, mine: !!me && x.ukey === me.ukey, read: boss && x.read ? this.freshRead(L, x) : null, guess: boss && (x.status === 'pending' || x.status === 'approved') ? this.guessLane(L, x.date, x.lane, JSON.parse(x.pids), pidOf[x.ukey]) : null }));
     const likes = {}, comments = {};
     for (const r of this.sql.exec('SELECT kind, item, ukey FROM likes ORDER BY at').toArray()) {
       if (!live(r.ukey)) continue;

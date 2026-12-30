@@ -20,7 +20,8 @@ import { installTitles, lvCls, emblemHTML, titleHTML, collectionHTML, badgePic }
 import { installLeagues } from './leagues.js';
 import { installArcade, arcadeButton } from './arcade.js';
 import { installAthletes } from './athletes.js';
-import { installSheets, homeSheets, sheetThumbs, liveNow, liveDate, liveCalc, liveDone } from './sheets.js';
+import { installSheets, homeSheets, sheetThumbs, liveNow, liveDate, liveCalc, liveDone, waitingOnNick } from './sheets.js';
+import { installSnap, snapLink } from './snap.js';
 
 /* ================================================================== *
  * Data loading
@@ -497,7 +498,7 @@ pages.home = () => {
   const inCliques = me ? allCliques().filter(c => c.mine).length : 0, latest = (g?.posts || [])[0], mw = matches()[0];
   const boxes = `<nav class="hboxes" aria-label="Shortcuts">
     ${homeBox('#/standings', 'bars', 'Standings', myRank ? `You’re ${E.ordinal(myRank)}` : leader?.games ? `${esc(P(leader.id).name)} leads` : 'Season table', 'var(--maple)')}
-    ${homeBox('#/scores', 'cam', 'Add scores', 'Snap the screen', 'var(--cyan)')}
+    ${homeBox('#/standings?snap=1', 'cam', 'Add scores', 'Snap the screen', 'var(--cyan)')}
     ${homeBox('#/talk?betcha', 'cash', 'Betchas', forMe ? `${forMe} waiting on you` : bets.length ? `${bets.length} on the board` : 'Bet someone', 'var(--lime)')}
     ${homeBox('#/pickem', 'check', 'Pick’em', next?.live ? 'Picks are locked' : picked ? 'Your picks are in' : 'No picks yet', '#FF6FB5')}
     ${homeBox('#/talk?chat', 'chat', 'Chit Chat', latest ? `Last up: ${esc(P(latest.from).name)}` : 'Say something', '#fff')}
@@ -669,6 +670,7 @@ pages.standings = () => {
   const views = [['week', 'This week'], ['month', 'This month'], ['season', 'Season'], ['all', 'All-time']];
   return `
   <div><h1 class="page-title">Standings</h1><p class="page-intro">${esc(label)}${L ? ` · <b>● ${liveDone(ld, L) ? 'Tonight’s final scores counted' : 'Live, counting tonight'}</b>` : ''}</p></div>
+  ${waitingOnNick()}
   <div class="controls"><div class="seg" role="group" aria-label="Period">${views.map(([k, t]) => `<button data-q="view=${k}&wk=&cum=&fr=" aria-pressed="${view === k || (wkNight && k === 'week')}">${t}</button>`).join('')}</div>
     ${(view === 'week' || wkNight) && S.nights.length ? `<label class="field">Week<select data-qsel="wk">${S.nights.map((x, i) => `<option value="${i + 1}" ${(wkNight || S.nights.at(-1)) === x ? 'selected' : ''}>Week ${i + 1} · ${fmtDate(x.date)}</option>`).join('')}</select></label>` : ''}
     ${wkNight ? `<div class="seg" role="group" aria-label="Running total"><button data-q="cum=&fr=" aria-pressed="${!cum && !showFr}">Just that week</button><button data-q="cum=1&fr=" aria-pressed="${!!cum}">Running total</button></div>` : ''}
@@ -732,6 +734,7 @@ pages.player = id => {
   const myNights = S.nights.filter(n => n.byPid[id]);
   const earned = S.achievements[id] || {};
   const fr = career.hasFrames;
+  const team = E.teamRecord(S.nights, id, n => E.teamsFor(S.data, n.date, S.games)); // Nick, Dec 30 2026
   const nightsSorted = myNights.filter(n => n.byPid[id].n === 3).sort((a, b) => b.byPid[id].series - a.byPid[id].series);
 
   // charts
@@ -774,6 +777,7 @@ pages.player = id => {
     ${stat(career.hg?.v ?? '—', 'High game', career.hg ? fmtDate(career.hg.date) : '')}${stat(career.lg?.v ?? '—', 'Low game', career.lg ? fmtDate(career.lg.date) : '')}
     ${stat(career.hs?.v ?? '—', 'High series', career.hs ? fmtDate(career.hs.date) : '')}${stat(career.games, 'Games bowled')}
     ${stat(`${career.w}-${career.l}${career.t ? '-' + career.t : ''}`, 'Game record vs field', pct(career.winPct))}${stat(season.points, 'Season points')}
+    ${team.nights ? stat(`${team.w}-${team.l}${team.t ? '-' + team.t : ''}`, 'Team record', `games won-lost${team.t ? '-tied' : ''} on ${team.nights} team night${team.nights === 1 ? '' : 's'}`) : ''}
     ${stat(career.pins.toLocaleString(), 'Total score')}${fr ? stat(career.pinsDown.toLocaleString(), 'Pins knocked down', `${career.frameGames} games with frames`) + stat(career.bonusPins.toLocaleString(), 'Bonus pins', `${pct(career.bonusShare, 0)} of score from strikes and spares`) : ''}
     ${S.purse.enabled ? stat(money(S.purse.totals[id].won), 'Purse winnings', `net ${money(S.purse.totals[id].net)}`) : ''}
     ${stat(career.nightWins, 'Winning nights')}${stat(att.streak, 'Attendance streak', `best ${att.best}`)}
@@ -1072,7 +1076,7 @@ pages.faq = () => {
     qa('When and where do we bowl?', `<p>Every ${esc(L.weekday)} at ${esc(L.venue)} in ${esc(L.town)}. Drinks and hanging out from ${fmtTime(L.socialTime)}, first ball at ${fmtTime(L.startTime)}. ${first ? `Opening night is ${esc(dayName(first.start))}.` : ''}</p>`),
     qa('Is there a dress code?', `<p>Yes. <b>Bowling apparel is mandatory</b> every league night. Show up dressed for the lanes.</p>`),
     qa('How many games is a night?', `<p>Three games. Your three games added together are your <b>series</b> for the night.</p>`),
-    qa('How do scores get on the site?', `<p>Nick sends a photo of the alley's scoring screen (or the scores) after each night, and the site updates within a minute or two. Every stat, ranking and record is recalculated from the raw scores, so if a score gets fixed later, everything that depends on it fixes itself.</p>`),
+    qa('How do scores get on the site?', `<p>When your lane finishes a game, tap the camera button, snap the scoring screen and tap <b>Upload</b>. The site matches the names and scores, Nick approves them, and they go live. Every stat, ranking and record is recalculated from the raw scores, so if a score gets fixed later, everything that depends on it fixes itself.</p>`),
     qa('Do I need an account?', `<p>Not to look around. Everything on the site is public. Make an account to set up your own profile: pick your league (Rhode Island or North Carolina), then add a photo, nickname, favorite cereal, walk-up song, ball weight and a bio. <a href="#/join">Make your profile</a>.</p>`),
     qa('How do I sign in?', `<p>A username plus a <b>4-digit code</b> or a <b>swipe pattern</b>, like a phone lock screen. No email, no phone number, nothing to verify. Ten wrong tries locks the account for a few minutes. Forgot yours? Text Nick and he’ll reset it, then sign in and set a new one.</p>`),
     qa('How does Pick’em work?', `<p>Before first ball, signed-in bowlers pick who bowls the <b>top series</b> (3 points), the <b>lowest series</b> (2 points), whether anyone bowls a <b>200 game</b> (1 point), and the winner of each match to watch (1 point each, by series). Picks lock at ${fmtTime(L.startTime)}, and then everyone’s picks are visible. Ties count as right for everyone tied. Most points over the season wins. <a href="#/pickem">Make your picks</a>.</p>`),
@@ -1499,6 +1503,7 @@ installIdeas({ S, esc, pages, empty });
 installArcade({ S, esc, pages, P });
 installAthletes({ S, esc, pages, who, avatar, P, empty, emblemHTML, titleHTML });
 installSheets({ S, E, pages, esc, empty, who, pl, avatar, fmtDate, P, route, load });
+installSnap({ S, esc, route });
 installReact({ S, esc, pl, P, linkNames, route });
 installRecap({ S, E, pages, esc, avatar, pl, P, empty, fmtDate, weekNo, awardsFor });
 installCliques({ S, pages, esc, avatar, who, pl, linkNames, empty, P, route });
@@ -1519,7 +1524,7 @@ Promise.all([load(), fetchMe().then(u => { S.me = u; })]).then(() => {
   // My home league (Nick, Dec 17 2026): opening the site with no page picked goes to the league the bowler chose (localStorage cb_home)
   try { const h = localStorage.getItem('cb_home'); if ((h === 'clt' || h === 'both') && (!location.hash || location.hash === '#/' || location.hash === '#')) history.replaceState(null, '', '#/' + h); } catch {}
   lastPath = location.hash.split('?')[0];
-  route();
+  route(); snapLink();
   try { installShowtime({ S }); installTeamDraw({ S, P, colorOf, fetchGames, route, leader: leaderId }); installHype({ S }); } catch (e) { console.error(e); }
 }).catch(err => {
   console.error(err);

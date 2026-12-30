@@ -2027,3 +2027,164 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .sc-fl{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .sc-fl>.tcard{display:block;position:absolute;left:0;top:0;width:max-content;padding:0;border:0;border-radius:0;background:none;transform-origin:0 0;visibility:hidden}
 .sc-fl .ttl{max-width:300px;margin:0}
+/* Dec 30 2026 banners (Nick: "giving each blank title a redo"). cls "w <name>": --art = optional pinned layers (end with a comma), the background stretches */
+.ttl.tban.full.w{background:var(--art,) var(--bimg) center/var(--bs,100% 100% no-repeat) padding-box,var(--lv,#4A4060) border-box;justify-content:center;text-align:center;padding:.6em 1.2em}
+.ttl.tban.full.w.off{background:linear-gradient(rgba(42,35,64,.6),rgba(42,35,64,.6)) padding-box,var(--art,) var(--bimg) center/var(--bs,100% 100% no-repeat) padding-box,#4A4060 border-box}
+.ttl.tban.full.w.off>span{filter:grayscale(1) brightness(.85)}
+.ttl.tban.full.ssdl{background:var(--bimg) center/cover no-repeat padding-box,var(--lv,#4A4060) border-box;padding:.36em 3.9em}
+.ttl.tban.full.ssdl.off{background:linear-gradient(rgba(42,35,64,.6),rgba(42,35,64,.6)) padding-box,var(--bimg) center/cover no-repeat padding-box,#4A4060 border-box}
+.ttl.tban.full.ssdl>span{font-weight:700;font-size:1.2em;letter-spacing:.05em;color:#fff;white-space:nowrap}
+/* Dec 30 banners, written by art-src/dec30/wire.py */
+.ttl.tban.full.topofthebox{--art:url(/img/titles/topofthebox-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.72em 7.6em .72em 1em} .ttl.tban.full.topofthebox>span{color:#1B1D27;text-transform:none;letter-spacing:0;font-size:1.08em;text-shadow:none}
+.ttl.tban.full.secondhelping{--art:url(/img/titles/secondhelping-l.webp) left -1px center/auto 100% no-repeat padding-box,url(/img/titles/secondhelping-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.62em 7em .62em 1.9em} .ttl.tban.full.secondhelping>span{color:#1B1512;text-transform:none;letter-spacing:0;background:#F3EAD3;padding:.32em .6em .2em;box-shadow:.12em .18em .3em rgba(0,0,0,.6);text-shadow:none}
+.ttl.tban.full.photofinish{--art:url(/img/titles/photofinish-l.webp) left -1px center/auto 100% no-repeat padding-box,url(/img/titles/photofinish-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.78em 6.3em .78em 2.2em} .ttl.tban.full.photofinish>span{font-weight:900;text-transform:none;letter-spacing:.02em;background:linear-gradient(180deg,#FFF0B8,#E3B650 45%,#B07C1E 75%,#F2D27A);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 #3A0508)}
+.ttl.tban.full.sealeddna{--art:url(/img/titles/sealeddna-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.95em 4.9em .95em 1em} .ttl.tban.full.sealeddna>span{font-weight:700;letter-spacing:.02em;color:#0E1C2A;text-shadow:0 0 4px #E6F0F3,0 0 4px #E6F0F3,0 0 7px #E6F0F3,0 0 9px #E6F0F3}
+.ttl.tban.full.taxexempt{--art:url(/img/titles/taxexempt-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.62em 5.4em .62em .9em} .ttl.tban.full.taxexempt>span{font-weight:700;letter-spacing:.09em;color:#15130F;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.ttl.tban.full.birthdaycard{--art:url(/img/titles/birthdaycard-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.95em 5.9em .95em .9em} .ttl.tban.full.birthdaycard>span{text-transform:none;letter-spacing:.01em;color:#1B3325;text-shadow:none}
+.ttl.tban.full.fourstates{--art:url(/img/titles/fourstates-l.webp) left -1px center/auto 100% no-repeat padding-box,url(/img/titles/fourstates-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.55em 6em .6em 1.9em} .ttl.tban.full.fourstates>span{font-weight:700;font-size:1.22em;letter-spacing:.04em;color:#16335F;text-shadow:0 -1px 0 rgba(0,0,0,.35),0 1px 0 #fff,0 2px 1px rgba(255,255,255,.6)}
+.ttl.tban.full.paidmydues{--art:url(/img/titles/paidmydues-l.webp) left -1px center/auto 100% no-repeat padding-box,url(/img/titles/paidmydues-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:1em 6em .85em 1.7em} .ttl.tban.full.paidmydues>span{font-weight:700;text-transform:none;letter-spacing:-.02em;color:#2B2F6E;text-shadow:none}
+.ttl.tban.full.guttermayor{--art:url(/img/titles/guttermayor-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.62em 6.6em .62em 1em} .ttl.tban.full.guttermayor>span{font-weight:800;letter-spacing:.06em;color:#C9D0D6;text-shadow:0 -1px 0 #F4F8FA,0 1px 0 #15181B,0 2px 3px #000}
+.ttl.tban.full.drownedinmilk{--art:url(/img/titles/drownedinmilk-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:1em 7em 1em 1em} .ttl.tban.full.drownedinmilk>span{letter-spacing:.05em;color:#17150F;text-shadow:none}
+.ttl.tban.full.godsaw{--art:url(/img/titles/godsaw-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.8em 6em .8em 1.2em} .ttl.tban.full.godsaw>span{font-weight:900;letter-spacing:.08em;background:linear-gradient(180deg,#FFF6D2,#EBC264 55%,#A8761F);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 1px #060C14) drop-shadow(0 1px 2px #060C14) drop-shadow(0 0 4px #060C14)}
+.ttl.tban.full.priest{--art:url(/img/titles/priest-l.webp) left -1px center/auto 100% no-repeat padding-box,url(/img/titles/priest-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.8em 7em .8em 3.1em} .ttl.tban.full.priest>span{text-transform:none;letter-spacing:.03em;font-size:1.12em;color:#F8DFA8;text-shadow:0 1px 0 #1B0A03,0 0 6px #1B0A03}
+.ttl.tban.full.safeword{--art:url(/img/titles/safeword-l.webp) left -1px center/auto 100% no-repeat padding-box,url(/img/titles/safeword-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.7em 6.4em .6em 2.6em} .ttl.tban.full.safeword>span{letter-spacing:.07em;font-size:1.12em;color:#FFE4E6;text-shadow:0 0 2px #fff,0 0 7px #FF2A44,0 0 14px #E0102C}
+.ttl.tban.full.fakedit{--art:url(/img/titles/fakedit-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.62em 7.6em .9em 1em} .ttl.tban.full.fakedit>span{text-transform:none;letter-spacing:.02em;color:#FFE9B0;text-shadow:0 1px 0 #3A0206,0 0 7px rgba(40,0,4,.9)}
+.ttl.tban.full.twominutes{--art:url(/img/titles/twominutes-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.75em 6.2em .75em 1em} .ttl.tban.full.twominutes>span{text-transform:none;letter-spacing:.02em;color:#0E1726;text-shadow:0 0 3px rgba(225,238,246,.9),0 0 8px rgba(225,238,246,.55)}
+.ttl.tban.full.worsttofirst{--art:url(/img/titles/worsttofirst-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.62em 7.6em .72em 1em} .ttl.tban.full.worsttofirst>span{text-transform:none;letter-spacing:.02em;color:#FFF4D9;text-shadow:0 1px 0 #B9322C,0 2px 0 #8E1F22,0 0 7px rgba(90,20,20,.55)}
+.ttl.tban.full.partycrasher{--art:url(/img/titles/partycrasher-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.75em 6em .75em 1em;--bs:auto 100% repeat-x} .ttl.tban.full.partycrasher>span{letter-spacing:.03em;color:#FFF6DF;text-shadow:-1.5px -1.5px 0 #06262E,1.5px -1.5px 0 #06262E,-1.5px 1.5px 0 #06262E,1.5px 1.5px 0 #06262E,0 2px 0 #06262E,0 0 8px #06262E}
+.ttl.tban.full.nice{--art:url(/img/titles/nice-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:1em 6.6em 1em 1em;--bs:auto 100% repeat-x} .ttl.tban.full.nice>span{font-weight:900;text-transform:none;letter-spacing:.02em;color:#A01B30;text-shadow:0 1px 0 #fff}
+.ttl.tban.full.centurymark{--art:url(/img/titles/centurymark-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.95em 6em .95em 1.2em} .ttl.tban.full.centurymark>span{font-weight:700;letter-spacing:.05em;font-size:1.02em;color:#15181C;text-shadow:0 1px 0 rgba(255,255,255,.75)}
+.ttl.tban.full.twinning{--art:url(/img/titles/twinning-l.webp) left -1px center/auto 100% no-repeat padding-box,url(/img/titles/twinning-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.95em 5.4em .95em 5.4em} .ttl.tban.full.twinning>span{text-transform:none;letter-spacing:.01em;color:#141318;text-shadow:0 0 4px #F1E9D6,0 0 4px #F1E9D6}
+.ttl.tban.full.samechair{--art:url(/img/titles/samechair-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.85em 6em .85em 1.1em} .ttl.tban.full.samechair>span{text-transform:none;letter-spacing:.02em;color:#FBE6C4;text-shadow:0 1px 0 #1E0A03,0 0 6px #1E0A03,0 0 10px #1E0A03}
+.ttl.tban.full.fullcarton{--art:url(/img/titles/fullcarton-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.55em 8.4em 1em 1em} .ttl.tban.full.fullcarton>span{letter-spacing:.05em;color:#F6EBD0;text-shadow:.09em .09em 0 #17130F}
+.ttl.tban.full.triplethreat{--art:url(/img/titles/triplethreat-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.9em 4.9em 1.05em 1.2em} .ttl.tban.full.triplethreat>span{font-weight:700;letter-spacing:.09em;font-size:1.05em;color:#13294B;text-shadow:.055em .055em 0 #D2A63E}
+.ttl.tban.full.seasonticket{--art:url(/img/titles/seasonticket-l.webp) left -1px center/auto 100% no-repeat padding-box,url(/img/titles/seasonticket-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:1.15em 7.4em 1.15em 2.9em} .ttl.tban.full.seasonticket>span{text-transform:none;font-size:.92em;letter-spacing:.02em;color:#F3E6CF;text-shadow:0 0 6px rgba(255,220,160,.35)}
+.ttl.tban.full.houseregular{--art:url(/img/titles/houseregular-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:1.05em 7.4em .95em 1.2em;--bs:auto 100% repeat-x} .ttl.tban.full.houseregular>span{color:#1A1B22;text-transform:none;letter-spacing:0;text-shadow:none}
+.ttl.tban.full.laneveteran{--art:url(/img/titles/laneveteran-l.webp) left -1px center/auto 100% no-repeat padding-box,url(/img/titles/laneveteran-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.62em 5.9em .62em 2.7em} .ttl.tban.full.laneveteran>span{font-weight:900;letter-spacing:.05em;font-size:.94em;color:#3A2204;padding:.42em .95em;border-radius:.16em;background:radial-gradient(circle at .42em 50%,#6A4410 .13em,transparent .15em),radial-gradient(circle at calc(100% - .42em) 50%,#6A4410 .13em,transparent .15em),linear-gradient(172deg,#FFF0B4,#D9A842 38%,#B07D20 62%,#EFCB6A);box-shadow:0 .1em .28em rgba(40,18,2,.75),inset 0 1px 0 #FFF6D0,inset 0 -1px 0 #7A5212;text-shadow:0 1px 0 rgba(255,244,200,.7)}
+.ttl.tban.full.varietypack{--art:url(/img/titles/varietypack-l.webp) left -1px center/auto 100% no-repeat padding-box,url(/img/titles/varietypack-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.95em 7.2em .95em 3.4em} .ttl.tban.full.varietypack>span{text-transform:none;letter-spacing:.01em;color:#F3D27A;text-shadow:0 1px 0 #5A3A0C,0 2px 2px rgba(0,0,0,.7)}
+.ttl.tban.full.royalflush{--art:url(/img/titles/royalflush-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.85em 7.2em .85em 1em} .ttl.tban.full.royalflush>span{font-weight:700;text-transform:none;letter-spacing:.03em;color:#FFF6E2;text-shadow:0 1px 1px #120A02,0 0 5px #120A02,0 0 9px #120A02}
+.ttl.tban.full.wastedturkey{--art:url(/img/titles/wastedturkey-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.7em 6.6em .7em 1em} .ttl.tban.full.wastedturkey>span{text-transform:none;letter-spacing:.03em;font-size:1.2em;color:#FFF0C2;text-shadow:0 1px 0 #05060F,0 0 5px #05060F,0 0 9px #05060F,0 0 12px #05060F}
+.ttl.tban.full.basementdweller{--art:url(/img/titles/basementdweller-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.98em 7.6em .95em 1em} .ttl.tban.full.basementdweller>span{font-weight:700;text-transform:none;letter-spacing:-.005em;font-size:1.06em;color:#161514;text-shadow:none}
+.ttl.tban.full.tenthturkey{--art:url(/img/titles/tenthturkey-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.85em 7.4em .8em 1em} .ttl.tban.full.tenthturkey>span{text-transform:none;letter-spacing:.02em;color:#FFEBC2;text-shadow:0 1px 0 #1A0B03,0 0 5px #1A0B03,0 0 10px #1A0B03}
+.ttl.tban.full.factorysealed{--art:url(/img/titles/factorysealed-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:1.2em 5.5em 1.2em 1em} .ttl.tban.full.factorysealed>span{text-transform:none;letter-spacing:.02em;color:#17408E;text-shadow:0 1px 0 #fff}
+.ttl.tban.full.raccoons{--art:url(/img/titles/raccoons-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.95em 8em .95em 1em} .ttl.tban.full.raccoons>span{letter-spacing:.02em;color:#FFF7E6;text-shadow:-1px -1px 0 #0B0909,1px -1px 0 #0B0909,-1px 1px 0 #0B0909,1px 1px 0 #0B0909,0 0 6px #0B0909,0 0 10px #0B0909}
+.ttl.tban.full.outformilk{--art:url(/img/titles/outformilk-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.85em 8.6em 1.25em 1em} .ttl.tban.full.outformilk>span{text-transform:none;letter-spacing:.01em;color:#1F4FA0;text-shadow:none}
+.ttl.tban.full.ownwedding{--art:url(/img/titles/ownwedding-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:1.2em 6em 1.2em 1em;--bs:auto 100% repeat-x} .ttl.tban.full.ownwedding>span{font-weight:900;text-transform:none;letter-spacing:.04em;font-size:.96em;color:#3A3430;text-shadow:0 1px 0 #fff}
+.ttl.tban.full.aisleten{--art:url(/img/titles/aisleten-l.webp) left -1px center/auto 100% no-repeat padding-box,;padding:.55em 1.2em 1.15em 4.6em} .ttl.tban.full.aisleten>span{font-weight:700;letter-spacing:.05em;font-size:1.08em;color:#FBFBF4;text-shadow:0 1px 1px rgba(0,0,0,.45)}
+.ttl.tban.full.clubsandwich{--art:url(/img/titles/clubsandwich-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.95em 6.6em .95em 1.2em} .ttl.tban.full.clubsandwich>span{text-transform:none;letter-spacing:.02em;font-size:1.04em;color:#FFF9EC;text-shadow:0 1px 0 #0B0A10,0 0 5px #0B0A10,0 0 9px #0B0A10,0 0 12px #0B0A10}
+.ttl.tban.full.birdwatcher{--art:url(/img/titles/birdwatcher-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:1.45em 7.4em 1.45em 1em;--bs:auto 100% repeat-x} .ttl.tban.full.birdwatcher>span{font-weight:900;text-transform:none;letter-spacing:.03em;font-size:.94em;color:#F9E4DA;text-shadow:0 1px 0 #1A030C,0 0 6px #1A030C}
+.ttl.tban.full.hothand{--art:url(/img/titles/hothand-l.webp) left -1px center/auto 100% no-repeat padding-box,url(/img/titles/hothand-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:1.1em 7.2em 1em 3.4em} .ttl.tban.full.hothand>span{font-weight:700;letter-spacing:-.02em;color:#15120E;text-shadow:none}
+.ttl.tban.full.backfromthedead{--art:url(/img/titles/backfromthedead-l.webp) left -1px center/auto 100% no-repeat padding-box,url(/img/titles/backfromthedead-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.9em 7.6em .9em 2.4em} .ttl.tban.full.backfromthedead>span{font-weight:700;letter-spacing:.02em;font-size:.95em;color:#3A1A08;text-shadow:0 1px 0 rgba(255,214,160,.55)}
+.ttl.tban.full.jackpot{--art:url(/img/titles/jackpot-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:1.15em 8em 1.15em 1em} .ttl.tban.full.jackpot>span{text-transform:none;letter-spacing:.02em;font-size:.96em;color:#FFF1B8;text-shadow:0 1px 0 #4A0307,0 2px 0 #4A0307,0 0 9px rgba(255,190,60,.75)}
+.ttl.tban.full.cruisecontrol{--art:url(/img/titles/cruisecontrol-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:1em 6.6em .8em 1em} .ttl.tban.full.cruisecontrol>span{font-weight:700;text-transform:none;letter-spacing:.02em;font-size:1.04em;color:#3A2212;text-shadow:0 1px 0 rgba(255,230,190,.4)}
+.ttl.tban.full.grandpa{--art:url(/img/titles/grandpa-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.95em 8.6em .95em 1em} .ttl.tban.full.grandpa>span{text-transform:none;letter-spacing:.015em;color:#FFF0D0;text-shadow:0 1px 0 #1E0803,0 0 5px #1E0803,0 0 9px #1E0803,0 0 13px #1E0803}
+.ttl.tban.full.splitfan{--art:url(/img/titles/splitfan-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.8em 8.4em .8em 1em} .ttl.tban.full.splitfan>span{text-transform:none;letter-spacing:.01em;color:#2F1A0C;text-shadow:0 1px 0 rgba(255,255,255,.7),0 0 6px rgba(225,238,230,.95),0 0 10px rgba(225,238,230,.9)}
+.ttl.tban.full.duckmoney{--art:url(/img/titles/duckmoney-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:1.1em 6.2em 1em 1.2em} .ttl.tban.full.duckmoney>span{text-transform:none;letter-spacing:0;font-size:1.12em;color:#1A2036;text-shadow:0 0 4px #D3DABB,0 0 7px #D3DABB}
+.ttl.tban.full.theclimb{--art:url(/img/titles/theclimb-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.9em 8.2em .9em 1em} .ttl.tban.full.theclimb>span{text-transform:none;letter-spacing:.03em;color:#FFE9C6;text-shadow:0 1px 0 #1A0406,0 0 6px #1A0406,0 0 11px #1A0406}
+.ttl.tban.full.threeholes{--art:url(/img/titles/threeholes-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.95em 9.6em .95em 1em} .ttl.tban.full.threeholes>span{letter-spacing:.05em;color:#FFE8C2;text-shadow:0 1px 0 #120A05,0 0 6px #120A05,0 0 11px #120A05}
+.ttl.tban.full.pincollector{--art:url(/img/titles/pincollector-r.webp) right -1px center/auto 100% no-repeat padding-box,;padding:.8em 9.8em .8em 1em} .ttl.tban.full.pincollector>span{font-weight:700;letter-spacing:.06em;font-size:1.16em;color:#FDF6E6;text-shadow:0 1px 2px #10151A,0 0 7px #10151A,0 0 12px #10151A}
+/* standings: two lines at most and a snug height, sized per title (fit.json) */
+.who-cell>.ttl.tban.full.w.topofthebox{padding:5.5px 52.4px 5px 8px} .who-cell>.ttl.tban.full.w.topofthebox>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.secondhelping{padding:5.5px 47.1px 5px 17.2px} .who-cell>.ttl.tban.full.w.secondhelping>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.photofinish{padding:5.5px 48px 5px 15.9px} .who-cell>.ttl.tban.full.w.photofinish>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.sealeddna{padding:5.5px 28.6px 5px 8px} .who-cell>.ttl.tban.full.w.sealeddna>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.taxexempt{padding:5.5px 32.1px 5px 8px} .who-cell>.ttl.tban.full.w.taxexempt>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.birthdaycard{padding:5.5px 36.5px 5px 8px} .who-cell>.ttl.tban.full.w.birthdaycard>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.fourstates{padding:5.5px 33.3px 5px 11.9px} .who-cell>.ttl.tban.full.w.fourstates>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.paidmydues{padding:5.5px 49.3px 5px 12.7px} .who-cell>.ttl.tban.full.w.paidmydues>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.guttermayor{padding:5.5px 34.8px 5px 8px} .who-cell>.ttl.tban.full.w.guttermayor>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.drownedinmilk{padding:5.5px 35.7px 5px 8px} .who-cell>.ttl.tban.full.w.drownedinmilk>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.godsaw{padding:5.5px 30.4px 5px 8px} .who-cell>.ttl.tban.full.w.godsaw>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.priest{padding:5.5px 32.2px 5px 14.6px} .who-cell>.ttl.tban.full.w.priest>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.safeword{padding:5.5px 29.5px 5px 13.1px} .who-cell>.ttl.tban.full.w.safeword>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.fakedit{padding:5.5px 37.4px 5px 8px} .who-cell>.ttl.tban.full.w.fakedit>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.twominutes{padding:5.5px 36.5px 5px 8px} .who-cell>.ttl.tban.full.w.twominutes>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.worsttofirst{padding:5.5px 56.8px 5px 8px} .who-cell>.ttl.tban.full.w.worsttofirst>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.partycrasher{padding:5.5px 36.8px 5px 8px} .who-cell>.ttl.tban.full.w.partycrasher>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.nice{padding:5.5px 34.8px 5px 8px} .who-cell>.ttl.tban.full.w.nice>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.centurymark{padding:5.5px 41.8px 5px 8px} .who-cell>.ttl.tban.full.w.centurymark>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.twinning{padding:5.5px 31.2px 5px 32.2px} .who-cell>.ttl.tban.full.w.twinning>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.samechair{padding:5.5px 29.5px 5px 8px} .who-cell>.ttl.tban.full.w.samechair>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.fullcarton{padding:5.5px 40.9px 5px 8px} .who-cell>.ttl.tban.full.w.fullcarton>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.triplethreat{padding:5.5px 25.1px 5px 8px} .who-cell>.ttl.tban.full.w.triplethreat>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.seasonticket{padding:5.5px 38.3px 5px 13.7px} .who-cell>.ttl.tban.full.w.seasonticket>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.houseregular{padding:5.5px 39.2px 5px 8px} .who-cell>.ttl.tban.full.w.houseregular>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.laneveteran{padding:5.5px 40.7px 5px 19.6px} .who-cell>.ttl.tban.full.w.laneveteran>span{font-size:9px}
+.who-cell>.ttl.tban.full.w.varietypack{padding:5.5px 47.7px 5px 22.8px} .who-cell>.ttl.tban.full.w.varietypack>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.royalflush{padding:5.5px 33.9px 5px 8px} .who-cell>.ttl.tban.full.w.royalflush>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.wastedturkey{padding:5.5px 28.9px 5px 8px} .who-cell>.ttl.tban.full.w.wastedturkey>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.basementdweller{padding:5.5px 33px 5px 8px} .who-cell>.ttl.tban.full.w.basementdweller>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.tenthturkey{padding:5.5px 45.7px 5px 8px} .who-cell>.ttl.tban.full.w.tenthturkey>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.factorysealed{padding:5.5px 28.6px 5px 8px} .who-cell>.ttl.tban.full.w.factorysealed>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.raccoons{padding:5.5px 36.5px 5px 8px} .who-cell>.ttl.tban.full.w.raccoons>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.outformilk{padding:5.5px 39px 5px 8px} .who-cell>.ttl.tban.full.w.outformilk>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.ownwedding{padding:5.5px 28.6px 5px 8px} .who-cell>.ttl.tban.full.w.ownwedding>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.aisleten{padding:5.5px 9px 5px 24.4px} .who-cell>.ttl.tban.full.w.aisleten>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.clubsandwich{padding:5.5px 37.4px 5px 8px} .who-cell>.ttl.tban.full.w.clubsandwich>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.birdwatcher{padding:5.5px 45.5px 5px 8px} .who-cell>.ttl.tban.full.w.birdwatcher>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.hothand{padding:5.5px 33px 5px 17.2px} .who-cell>.ttl.tban.full.w.hothand>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.backfromthedead{padding:5.5px 46px 5px 14.6px} .who-cell>.ttl.tban.full.w.backfromthedead>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.jackpot{padding:5.5px 61.8px 5px 8px} .who-cell>.ttl.tban.full.w.jackpot>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.cruisecontrol{padding:5.5px 34.8px 5px 8px} .who-cell>.ttl.tban.full.w.cruisecontrol>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.grandpa{padding:5.5px 43.9px 5px 8px} .who-cell>.ttl.tban.full.w.grandpa>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.splitfan{padding:5.5px 45.4px 5px 8px} .who-cell>.ttl.tban.full.w.splitfan>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.duckmoney{padding:5.5px 33px 5px 8px} .who-cell>.ttl.tban.full.w.duckmoney>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.theclimb{padding:5.5px 43.6px 5px 8px} .who-cell>.ttl.tban.full.w.theclimb>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.threeholes{padding:5.5px 86.8px 5px 8px} .who-cell>.ttl.tban.full.w.threeholes>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.pincollector{padding:5.5px 59.5px 5px 8px} .who-cell>.ttl.tban.full.w.pincollector>span{font-size:10.5px}
+@media (max-width:600px){
+.who-cell>.ttl.tban.full.w.topofthebox{padding:5.5px 52.4px 5px 8px} .who-cell>.ttl.tban.full.w.topofthebox>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.secondhelping{padding:5.5px 53px 5px 19px} .who-cell>.ttl.tban.full.w.secondhelping>span{font-size:8.5px}
+.who-cell>.ttl.tban.full.w.photofinish{padding:5.5px 58.6px 5px 18.7px} .who-cell>.ttl.tban.full.w.photofinish>span{font-size:9.5px}
+.who-cell>.ttl.tban.full.w.sealeddna{padding:5.5px 39.3px 5px 8px} .who-cell>.ttl.tban.full.w.sealeddna>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.taxexempt{padding:5.5px 44.3px 5px 8px} .who-cell>.ttl.tban.full.w.taxexempt>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.birthdaycard{padding:5.5px 50.5px 5px 8px} .who-cell>.ttl.tban.full.w.birthdaycard>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.fourstates{padding:5.5px 33.3px 5px 11.9px} .who-cell>.ttl.tban.full.w.fourstates>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.paidmydues{padding:5.5px 60.2px 5px 14.8px} .who-cell>.ttl.tban.full.w.paidmydues>span{font-size:9.5px}
+.who-cell>.ttl.tban.full.w.guttermayor{padding:5.5px 48px 5px 8px} .who-cell>.ttl.tban.full.w.guttermayor>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.drownedinmilk{padding:5.5px 49.3px 5px 8px} .who-cell>.ttl.tban.full.w.drownedinmilk>span{font-size:10.0px}
+.who-cell>.ttl.tban.full.w.godsaw{padding:5.5px 30.4px 5px 8px} .who-cell>.ttl.tban.full.w.godsaw>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.priest{padding:5.5px 44.4px 5px 19px} .who-cell>.ttl.tban.full.w.priest>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.safeword{padding:5.5px 29.5px 5px 13.1px} .who-cell>.ttl.tban.full.w.safeword>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.fakedit{padding:5.5px 51.8px 5px 8px} .who-cell>.ttl.tban.full.w.fakedit>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.twominutes{padding:5.5px 50.5px 5px 8px} .who-cell>.ttl.tban.full.w.twominutes>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.worsttofirst{padding:5.5px 56.8px 5px 8px} .who-cell>.ttl.tban.full.w.worsttofirst>span{font-size:10px}
+.who-cell>.ttl.tban.full.w.partycrasher{padding:5.5px 36.8px 5px 8px} .who-cell>.ttl.tban.full.w.partycrasher>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.nice{padding:5.5px 48px 5px 8px} .who-cell>.ttl.tban.full.w.nice>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.centurymark{padding:5.5px 41.8px 5px 8px} .who-cell>.ttl.tban.full.w.centurymark>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.twinning{padding:5.5px 42px 5px 42px} .who-cell>.ttl.tban.full.w.twinning>span{font-size:8px}
+.who-cell>.ttl.tban.full.w.samechair{padding:5.5px 29.5px 5px 8px} .who-cell>.ttl.tban.full.w.samechair>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.fullcarton{padding:5.5px 56.8px 5px 8px} .who-cell>.ttl.tban.full.w.fullcarton>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.triplethreat{padding:5.5px 34.3px 5px 8px} .who-cell>.ttl.tban.full.w.triplethreat>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.seasonticket{padding:5.5px 53px 5px 17.8px} .who-cell>.ttl.tban.full.w.seasonticket>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.houseregular{padding:5.5px 54.3px 5px 8px} .who-cell>.ttl.tban.full.w.houseregular>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.laneveteran{padding:5.5px 40.7px 5px 19.6px} .who-cell>.ttl.tban.full.w.laneveteran>span{font-size:8px}
+.who-cell>.ttl.tban.full.w.varietypack{padding:5.5px 47.7px 5px 22.8px} .who-cell>.ttl.tban.full.w.varietypack>span{font-size:9.5px}
+.who-cell>.ttl.tban.full.w.royalflush{padding:5.5px 46.8px 5px 8px} .who-cell>.ttl.tban.full.w.royalflush>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.wastedturkey{padding:5.5px 28.9px 5px 8px} .who-cell>.ttl.tban.full.w.wastedturkey>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.basementdweller{padding:5.5px 45.5px 5px 8px} .who-cell>.ttl.tban.full.w.basementdweller>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.tenthturkey{padding:5.5px 63.5px 5px 8px} .who-cell>.ttl.tban.full.w.tenthturkey>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.factorysealed{padding:5.5px 39.3px 5px 8px} .who-cell>.ttl.tban.full.w.factorysealed>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.raccoons{padding:5.5px 50.5px 5px 8px} .who-cell>.ttl.tban.full.w.raccoons>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.outformilk{padding:5.5px 39px 5px 8px} .who-cell>.ttl.tban.full.w.outformilk>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.ownwedding{padding:5.5px 39.3px 5px 8px} .who-cell>.ttl.tban.full.w.ownwedding>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.aisleten{padding:5.5px 9px 5px 24.4px} .who-cell>.ttl.tban.full.w.aisleten>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.clubsandwich{padding:5.5px 51.8px 5px 8px} .who-cell>.ttl.tban.full.w.clubsandwich>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.birdwatcher{padding:5.5px 45.5px 5px 8px} .who-cell>.ttl.tban.full.w.birdwatcher>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.hothand{padding:5.5px 45.5px 5px 22.8px} .who-cell>.ttl.tban.full.w.hothand>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.backfromthedead{padding:5.5px 46px 5px 14.6px} .who-cell>.ttl.tban.full.w.backfromthedead>span{font-size:10px}
+.who-cell>.ttl.tban.full.w.jackpot{padding:5.5px 61.8px 5px 8px} .who-cell>.ttl.tban.full.w.jackpot>span{font-size:9.25px}
+.who-cell>.ttl.tban.full.w.cruisecontrol{padding:5.5px 48px 5px 8px} .who-cell>.ttl.tban.full.w.cruisecontrol>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.grandpa{padding:5.5px 61px 5px 8px} .who-cell>.ttl.tban.full.w.grandpa>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.splitfan{padding:5.5px 63px 5px 8px} .who-cell>.ttl.tban.full.w.splitfan>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.duckmoney{padding:5.5px 33px 5px 8px} .who-cell>.ttl.tban.full.w.duckmoney>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.theclimb{padding:5.5px 60.5px 5px 8px} .who-cell>.ttl.tban.full.w.theclimb>span{font-size:10.5px}
+.who-cell>.ttl.tban.full.w.threeholes{padding:5.5px 106.5px 5px 8px} .who-cell>.ttl.tban.full.w.threeholes>span{font-size:9.5px}
+.who-cell>.ttl.tban.full.w.pincollector{padding:5.5px 83px 5px 8px} .who-cell>.ttl.tban.full.w.pincollector>span{font-size:10.5px}
+}
+/* standings rows have one fixed height, so the banners sit tighter there */
+.who-cell>.ttl.tban.full.w{padding-top:.55em;padding-bottom:.5em;min-height:24px}
+/* end Dec 30 banners */
+/* Badge popup: the emblem art up top instead of the letters (Dec 30 2026) */
+.bd-pic{position:relative;flex:none;padding:4px} .bd-pic .emb.big{--s:84px} .bd-pic.locked .emb{filter:grayscale(1) brightness(.6);opacity:.75}
+.bd-pic>b{position:absolute;right:-4px;bottom:0;padding:2px 7px;border-radius:99px;background:#111;color:var(--lime);font:400 16px/1.1 var(--pixel)}

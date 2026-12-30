@@ -5,6 +5,7 @@ import { UNLOCKS, GROUPS, titleLevel } from './unlocks.js';
 import ART from './title-art.js';
 import BANNERS from './title-banners.js';
 import { EMBLEMS, emblem } from './emblems.js';
+import BART from './badge-art.js';
 import { BADGES, LEVELS, badgeLevel, badgeSteps } from './engine.js';
 import { api } from './account.js';
 let C;
@@ -16,7 +17,7 @@ function flair(pid, key) {
   const { S } = C; if (!key || key === 'none') return null;
   const em = emblem(key); if (em) { const f = flair(pid, em.feat); return f?.level ? { key, img: em.img, txt: em.text || (em.live && liveN(pid, em)), sub: em.sub, tag: em.tag && f.tag, level: f.level, cls: `lv${f.level}`, text: f.text } : null; }
   const b = badge(key), got = S.achievements[pid]?.[key];
-  if (b) { const l = got && badgeLevel(key, got); return l?.level ? { key, icon: b.icon, cls: lvCls(b, got), level: l.level, text: b.name } : null; }
+  if (b) { const l = got && badgeLevel(key, got); return l?.level ? { key, icon: b.icon, art: BART[key]?.img, cls: lvCls(b, got), level: l.level, text: b.name } : null; }
   const u = unlock(key), ug = S.unlocks[pid]?.[key], t = u && titleLevel(u, ug); return t?.level ? { key, level: t.level, text: u.name, tag: ug?.tag || null } : null;
 }
 // Nothing picked yet: the first badge they chose to show off stands in as the emblem
@@ -30,14 +31,16 @@ const liveN = (pid, em) => { const g = C.S.achievements[pid]?.[em.live]; return 
 const txtEmb = (txt, sub, cls, big, text = '') => `<span class="emb bub ${cls}${big ? ' big' : ''}"${text ? ` title="${C.esc(text)}"` : ''}><i>${C.esc(txt)}</i>${sub ? `<small>${C.esc(sub)}</small>` : ''}</span>`;
 // Picture emblems sit on their level's metal; Diamond (level 5) gets the diamond-crusted frame (Nick, Dec 17 2026)
 const imgEmb = (img, cls, big, text = '', tag = '') => `<span class="emb pic ${cls}${big ? ' big' : ''}"${text ? ` title="${C.esc(text)}"` : ''}><img src="img/emblems/${img}.png" alt="" loading="lazy">${/lv5/.test(cls) ? '<img class="dframe" src="img/emblems/diamond-frame.png" alt="">' : ''}${tag ? `<b class="eszn">${C.esc(tag)}</b>` : ''}</span>`;
-const hex = (f, big) => f.txt ? txtEmb(f.txt, f.sub, f.cls, big, f.text) : f.img ? imgEmb(f.img, f.cls, big, f.text, f.tag) : `<span class="emb ${f.cls}${big ? ' big' : ''}" title="${C.esc(f.text)}"><i>${C.esc(f.icon)}</i></span>`;
+// The big picture at the top of a badge's popup (Dec 30 2026): the same art as the emblem
+export const badgePic = (b, got) => BART[b.key] ? imgEmb(BART[b.key].img, lvCls(b, got), true) : '';
+const hex = (f, big) => f.txt ? txtEmb(f.txt, f.sub, f.cls, big, f.text) : f.img || f.art ? imgEmb(f.img || f.art, f.cls, big, f.text, f.tag) : `<span class="emb ${f.cls}${big ? ' big' : ''}" title="${C.esc(f.text)}"><i>${C.esc(f.icon)}</i></span>`;
 // Worn emblem/title: tap to see how that bowler got it (Nick, Dec 17 2026), even inside a row that links to their profile
 const wearing = (p, f, html) => html.replace(/^<span class="/, `<span data-wearing="${C.esc(p.id)}:${f.key}" role="button" tabindex="0" class="tap `);
 export const emblemHTML = (p, big) => { const f = emblemOf(p); return f ? wearing(p, f, hex(f, big)) : ''; };
 export const titleHTML = p => { const f = titleOf(p); return f ? wearing(p, f, plate(f)) : ''; };
 // The same emblem and title as plain pictures (nothing to tap), for the full-screen scenes. Loaded right away: they're hidden until their moment.
 const still = html => html.replaceAll(' loading="lazy"', '');
-export const emblemArt = p => { const f = emblemOf(p); return f ? { html: still(hex(f, true)), img: f.img ? `img/emblems/${f.img}.png` : null } : null; };
+export const emblemArt = p => { const f = emblemOf(p); return f ? { html: still(hex(f, true)), img: f.img || f.art ? `img/emblems/${f.img || f.art}.png` : null } : null; };
 export const titleArt = p => { const f = titleOf(p); return f ? { html: still(plate(f)) } : null; };
 // level 0 = still locked: an unpolished outline
 export function plate({ key, level, text, tag }) {
@@ -62,7 +65,7 @@ export function wearGap(p) {
   }
   if (prof.emblem !== 'none' && !emblemOf(p)) {
     const l = list.filter(x => x[1].img || x[1].txt || x[1].icon);
-    if (l.length) return { slot: 'emblem', n: l.length, best: top(l, x => x[1].img ? 1 : 0).map(([key, f]) => ({ key, text: f.text, html: hex(f, true) })) };
+    if (l.length) return { slot: 'emblem', n: l.length, best: top(l, x => x[1].img || x[1].art ? 1 : 0).map(([key, f]) => ({ key, text: f.text, html: hex(f, true) })) };
   }
   return null;
 }
@@ -99,7 +102,7 @@ function emblemItems(pid) {
       art: on => em.img ? imgEmb(em.img, on ? f.cls : 'lv1', true) : txtEmb(on ? f.txt : (em.text || '#'), em.sub, on ? f.cls : 'lv1', true) }; });
   const bs = BADGES.map(b => { const got = e[b.key], lv = badgeLevel(b.key, got);
     return { key: b.key, bucket: BADGE_GROUPS.find(([, f]) => f(b))[0], name: b.name, level: got ? lv.level : 0, lv, attr: `data-badge="${C.esc(pid || '')}:${b.key}"`,
-      art: on => `<span class="emb big ${on ? lvCls(b, got) : b.tone === 'shame' ? 'shame lv1' : 'lv1'}"><i>${C.esc(b.icon || '')}</i></span>` }; });
+      art: on => { const cls = on ? lvCls(b, got) : b.tone === 'shame' ? 'shame lv1' : 'lv1'; return BART[b.key] ? imgEmb(BART[b.key].img, cls, true) : `<span class="emb big ${cls}"><i>${C.esc(b.icon || '')}</i></span>`; } }; });
   return [...pics, ...bs];
 }
 export function collectionHTML(pid) {

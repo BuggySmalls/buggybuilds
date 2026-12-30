@@ -16,7 +16,7 @@ import { installNudge, photoNudge } from './nudge.js';
 import { installRecap, homeRecap, recapLink } from './recap.js';
 import { installCliques, profileCliques, badgeCliques, allCliques } from './cliques.js';
 import { unlocks, UNLOCKS } from './unlocks.js';
-import { installTitles, lvCls, emblemHTML, titleHTML, collectionHTML } from './titles.js';
+import { installTitles, lvCls, emblemHTML, titleHTML, collectionHTML, badgePic } from './titles.js';
 import { installLeagues } from './leagues.js';
 import { installArcade, arcadeButton } from './arcade.js';
 import { installAthletes } from './athletes.js';
@@ -844,7 +844,7 @@ function openBadge(pid, key) {
     dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close-badge]') || e.target.closest('a')) dlg.close(); }); }
   dlg.innerHTML = `<div class="bd-card">
     <button type="button" class="bd-close" data-close-badge aria-label="Close">×</button>
-    <div class="bd-top"><div class="badge ${cls}${got ? '' : ' locked'}"><div class="hex"><span class="hex-icon">${esc(b.icon || '')}</span><span class="hex-n">${L.n}</span></div></div>
+    <div class="bd-top">${badgePic(b, got) ? `<div class="bd-pic${got ? '' : ' locked'}">${badgePic(b, got)}${L.n > 1 ? `<b>×${L.n}</b>` : ''}</div>` : `<div class="badge ${cls}${got ? '' : ' locked'}"><div class="hex"><span class="hex-icon">${esc(b.icon || '')}</span><span class="hex-n">${L.n}</span></div></div>`}
       <div style="min-width:0"><h2>${esc(`${L.name} ${b.name}`.trim())}</h2><p>${esc(b.desc)}</p></div></div>
     <p class="bd-tier">${E.badgeTier(b)}${b.tier === 'legend' ? ' · Diamond the first time you get it' : ''}</p>
     ${b.tier === 'legend' ? '' : `<div class="lv-row">${E.badgeSteps(key).map((s, i) => `<span class="lv-chip lv${i + 1}${L.level > i ? '' : ' off'}">${E.LEVELS[i]} <b>${s}</b></span>`).join('')}</div>`}

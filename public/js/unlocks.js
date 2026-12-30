@@ -169,6 +169,8 @@ export const UNLOCKS = [
     c.nights.forEach(({ r, n }, i) => { const best = Math.max(...played(r)); if (i >= 20 && hg != null && best > hg) out.push({ date: n.date, detail: `${best}, night ${i + 1}` }); hg = Math.max(hg ?? best, best); }); return out; } },
   { key: 'tenRounds', name: 'Went All Ten Rounds', g: 'night', steps: HARD, desc: 'A strike or spare in every frame of a game (comes with the Clean Game badge)', test: c => inGames(c, g => { const f = frs(g); return f.length === 10 && !f.some(open) && `scored ${g.total}`; }) },
   { key: 'lickedBowl', name: 'Licked the Bowl', g: 'night', steps: EASY, desc: 'All three games over your average coming in (comes with the Hat Trick badge)', test: c => each(c, (r, n, x) => x.badges.has('hatTrick') && games(r)) },
+  // Nick, Dec 30 2026: his own title, S.S.D.L. = Same Shit Different Lane. Any game score that matches one of yours from an earlier night; the same number twice in one night counts once
+  { key: 'ssdl', name: 'S.S.D.L.', g: 'odd', steps: EASY, desc: 'Same Shit Different Lane. Bowl the same score on different nights', test: c => { const seen = new Map(), out = []; for (const x of c.nights) { const ts = [...new Set(played(x.r))]; for (const t of ts) if (seen.has(t)) out.push({ date: x.n.date, detail: `${t}, same as ${+seen.get(t).slice(5, 7)}/${+seen.get(t).slice(8)}` }); for (const t of ts) seen.set(t, x.n.date); } return out; } },
 ];
 const ordinalish = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 // → { n, level: 0-5, name, next: {name, at} | null } for one unlock entry from unlocks()

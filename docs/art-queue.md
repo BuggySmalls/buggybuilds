@@ -2,7 +2,7 @@
 
 The daily art run (a scheduled task) works top to bottom: **at least 2 new titles and 2 new emblems every day**, built, checked and live on cerealbowlers.org. Nick greenlights every idea before it goes on this list (Dec 19 2026 list of 50); never build something that isn't here.
 
-When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #113), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
+When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #116), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
 
 ## Artist notes (Nick, Dec 19 2026 — follow every one)
 - Title jokes in the voice of Norm Macdonald, Shane Gillis, Dave Chappelle or Mitch Hedberg: dry, edgy, a little sideways. Names below are approved; don't rename.
@@ -89,6 +89,11 @@ Dec 29 2026 (run 2; queue empty after #106-#109 shipped, nothing built):
 - **#110 Two in the Pink, One in the Stink** — two strikes in a row, then a gutter (0 on the first ball) the very next frame. Emblem: a bowling ball face-on, its two finger holes lacquered pink, the thumb hole crusted brown, Blender material study (pearl urethane, scuffed rims).
 - **#111 Sandbagger? I Hardly Know Her** — a series 60+ under your average coming in, then the next night 60+ over it. Emblem: a burlap sandbag stenciled with a pin, slumped against a ball with sand spilling from a split seam, Blender material study (weave, grit).
 - **#112 Left Him at the Altar** — a betcha you made or took ends no contest because you didn't bowl that night. Emblem: a white tiered wedding cake, a lone groom pin on top, the bride's spot just two footprints in the frosting, Blender.
+
+Dec 30 2026 (queue still empty, nothing shipped):
+- **#113 Kept the Receipt** — win a betcha against a bowler who beat you in an earlier betcha. Emblem: a long thermal receipt curling off the counter, one line item "1 PIN", a red RETURNED stamp across it, bold ink with one flat red. Banner: a customer-service counter under a fluorescent RETURNS sign.
+- **#114 Left on Read** — you offer a betcha and the other bowler never takes it or chickens out before first ball (still open at the lock, from the stored betchas). Emblem: a phone face-up on a bar napkin next to a sweating, untouched pint, one sent bubble on the screen and "Delivered" under it, Blender night shot.
+- **#115 New Year, Same Guy** — your first league game of a calendar year lands within 5 pins of your last game of the year before. Emblem: a gym key-tag card with a pin logo, still sealed in its shrink-wrap, Blender plastic study (the resolution, unopened).
 
 ## Done
 - 2026-12-30 · Nick: "DO THE SAME FOR EMBLEMS". All 38 emblems that were plain letters in a hexagon (the badge icons) got real art, one object per joke: matchbox, hand turkey, glazed ham, five sacks, linocut tom, soap, Delft tile, buzzard on the moon, banana split, casino chip / key / neon for the 150 / 200 / 250 Clubs, Spartan helmet for the 300, chrome 600 badge, winged-pin hood ornament, measuring cup, top hat, carbon copies, broom, slingshot, crowned boomerang, space heater, ten of pins, gumball machine, voodoo pin, title belt, mounted 12-point pin, Ming vase, butterfly, breakfast, Bowl of the Week portrait, milk crate, soggy box, chocolate bunny, candy heart, hi-top fade, bridesmaid, oil can. Keys unchanged, map in public/js/badge-art.js, art `public/img/emblems/b-*.png`. Scripts: art-src/emblems30/ (`em3d.py` Blender, `em2d.py` print/ink, `finish.py` crops), shared Blender kit art-src/bkit.py. The live counters and the lettered 3/5 stay as Nick asked for them. Not graded by Nick yet.

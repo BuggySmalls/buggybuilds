@@ -12,7 +12,7 @@ const $ = s => document.querySelector(s);
 function lateOpen(date) {
   const c = C.S.data.lateCheckIn; if (!c || date !== new Date().toLocaleDateString('en-CA', { timeZone: C.S.data.league.timezone || 'America/New_York' })) return false;
   const ms = t => { const [h, m] = t.split(':').map(Number); return C.E.zonedTime(date, h, m, C.S.data.league.timezone || 'America/New_York').getTime(); };
-  return Date.now() >= ms(c.from) && Date.now() < ms(c.to);
+  return Date.now() >= (C.S.data.teamNights?.[date] ? Math.min(ms(c.from), drawMs(date)) : ms(c.from)) && Date.now() < ms(c.to); // team nights: from the draw, when check-in closes
 }
 
 // When teams get drawn: teamNights[date].drawTime, else league.teamDrawTime, else first ball.

@@ -1,6 +1,7 @@
 // "Move Move Move" team draw (Nick, Dec 30 2026): a 70s cop show. Two cop-balls (Officer Red, Officer Blue) bust everyone who checked in,
 // one per bass hit, then both squads chase The Last Pin (the runaway from Nick's Dec 29 cartoon) and the real teams go up on the lineup wall.
 // Same inputs as the other scenes: d = {line:[{pid,team,num}], teams:[{name,color,pids}], people:{pid:{name,color,img,emImg,phase,rap}}, me, when, where, first, flair}
+// d.open = [red, blue] empty spots left on each team for late check-ins (0 or missing = none)
 // d.flair (optional) puts each bowler's real title and emblem over the canvas: see flairLayer in teamdraw.js. No initials anywhere: their photo, else their emblem, else their own ball.
 // Every cut sits on a measured bar line of Nick's copy of the song (clip = song 8.000s to 46.200s). The song file is NOT in this repo or in
 // public/: it lives on the account server and only signed-in bowlers get it (GET /api/scene-song). Without it, sound.js plays its own `chase` tune.
@@ -123,6 +124,8 @@ function mug(c, b, s, frame) { // centered square photo
   c.restore(); c.strokeStyle = K; c.lineWidth = 34; c.lineJoin = 'miter'; c.strokeRect(-s / 2, -s / 2, s, s); c.strokeStyle = frame; c.lineWidth = 20; c.strokeRect(-s / 2, -s / 2, s, s);
 }
 
+// An empty spot: dashed ring, "?" when it's for whoever turns up late
+function spotRing(c, x, y, r, t, who) { c.save(); c.translate(x, y); circ(c, 0, 0, r * 0.94); c.fillStyle = `rgba(27,15,12,${who ? 0.34 : 0.2})`; c.fill(); c.lineCap = 'butt'; c.setLineDash([r * 0.36, r * 0.232]); c.lineDashOffset = who ? -t * r * 0.35 : 0; c.lineWidth = r * 0.1; c.strokeStyle = who ? C.cream : 'rgba(249,235,203,.4)'; c.stroke(); c.setLineDash([]); if (who) text(c, '?', 0, r * 0.42, r * 1.15, { fill: C.mus, lw: r * 0.13 }); c.restore(); }
 /* ---------- 1. lights on ---------- */
 function sLights(c, b, t, d) {
   const n = Math.min(4, Math.floor(Math.max(0, b)) + 1), l = b < 0 ? 0 : (n - 1) / 4 + 0.25 * ease((b - (n - 1)) * 4);
@@ -158,7 +161,7 @@ function sFreeze(c, b, t, d) {
   const y = VH * 0.8; text(c, 'NOBODY', CX, y, 190 * back(k * 3.4), { fill: C.white, lw: 22, sh: 16, max: VW - 120 }); if (k > 1) text(c, 'MOVE.', CX, y + 185, 200 * back((k - 1) * 3.4), { fill: C.mus, lw: 22, sh: 16, max: VW - 120 });
 }
 /* ---------- 5. the busts ---------- */
-const cells = d => { const P = VH * 0.655, h = VH - P - 130 - 190, w = CX - 50; return d.teams.map((tm, i) => { const m = tm.pids.length; let best = { r: 0 }; for (let cols = 1; cols <= m; cols++) { const rows = Math.ceil(m / cols), r = Math.min(w / cols * 0.45, h / rows * 0.46, 92); if (r > best.r) best = { r, cols, rows }; } const spot = j => { const row = Math.floor(j / best.cols), inRow = row === best.rows - 1 ? m - row * best.cols : best.cols; return [i * CX + CX / 2 + (j - row * best.cols - (inRow - 1) / 2) * w / best.cols, P + 130 + (row + 0.5) * h / best.rows, best.r]; }; return { spot }; }); };
+const cells = d => { const P = VH * 0.655, h = VH - P - 130 - 190, w = CX - 50; return d.teams.map((tm, i) => { const m = tm.pids.length + (d.open?.[i] || 0); let best = { r: 0 }; for (let cols = 1; cols <= m; cols++) { const rows = Math.ceil(m / cols), r = Math.min(w / cols * 0.45, h / rows * 0.46, 92); if (r > best.r) best = { r, cols, rows }; } const spot = j => { const row = Math.floor(j / best.cols), inRow = row === best.rows - 1 ? m - row * best.cols : best.cols; return [i * CX + CX / 2 + (j - row * best.cols - (inRow - 1) / 2) * w / best.cols, P + 130 + (row + 0.5) * h / best.rows, best.r]; }; return { spot, m }; }); };
 function sBusts(c, b, t, d) {
   const n = d.line.length, S = d.slots, P = VH * 0.655, sc = (t - at(PICKS)) * 900, cl = cells(d), seen = [0, 0];
   let cur = -1; for (let i = 0; i < n; i++) if (b >= S[i]) cur = i;
@@ -186,6 +189,7 @@ function sBusts(c, b, t, d) {
   // holding cells
   [0, 1].forEach(i => { const x = i * CX; c.fillStyle = COP[i].m; c.fillRect(x, P, CX, VH - P); tone(c, 'cell', x, P, CX, VH - P, K, (xx, y) => y * 0.6, 34, 0.4); for (let k = 1; k < 7; k++) { c.fillStyle = 'rgba(27,15,12,.22)'; c.fillRect(x + CX * k / 7 - 5, P, 10, VH - P); } });
   c.fillStyle = K; c.fillRect(CX - 8, P, 16, VH); c.fillRect(0, P - 8, VW, 18);
+  [0, 1].forEach(i => { for (let j = 0; j < cl[i].m; j++) spotRing(c, ...cl[i].spot(j), t, j >= d.teams[i].pids.length); }); // every spot shows from the start, extra ones for late arrivals
   d.line.forEach((l, i) => { const j = seen[l.team]++; if (i > cur) return; const fly = i < cur ? 1 : ease((b - leave) / Math.min(0.9, gap * 0.4)); if (b < leave && i === cur) return; const [x, y, r] = cl[l.team].spot(j), q = inout(fly); face(c, d.people[l.pid], lerp(CX, x, q), lerp(P * 0.42, y, q), lerp(P * 0.24, r, q), l.pid === d.me ? '#FFE347' : K); });
   const got = [0, 0]; d.line.forEach((l, i) => { if (i < cur || (i === cur && b > leave)) got[l.team]++; }); [0, 1].forEach(i => text(c, `${d.short[i]} ${got[i]}`, i * CX + CX / 2, P + 106, 84, { fill: C.white, lw: 14, sh: 8, max: CX - 80 }));
 }
@@ -229,10 +233,12 @@ function sBoard(c, b, t, d) {
     const x0 = tall ? 0 : i * CX, w = tall ? VW : CX, y0 = tall ? (i ? VH / 2 + band / 2 : 0) : 0, h = tall ? VH / 2 - band / 2 : VH, q = back(clamp((k + 0.05) * 1.6)), dir = i ? 1 : -1;
     c.save(); c.translate(tall ? 0 : dir * CX * (1 - q), tall ? dir * (VH / 2) * (1 - q) : 0); c.beginPath(); c.rect(x0 - 4, y0 - 4, w + 8, h + 8); c.clip(); c.fillStyle = COP[i].m; c.fillRect(x0 - 60, y0 - 60, w + 120, h + 120); heights(c, x0, y0, w, h, 'rgba(27,15,12,.22)'); tone(c, 'wall', x0, y0 + h * 0.4, w, h * 0.6, K, (x, y) => y * 0.55, 34, 0.35);
     const top = tall ? (i ? 30 : 60) : 50, hs = Math.min(118, h * 0.13), foot = tall ? (i ? 190 : 75) : 270; text(c, tm.name.toUpperCase(), x0 + 50, y0 + top + hs, hs, { align: 'left', fill: C.white, lw: 18, sh: 12, max: tall && !i ? VW * 0.41 : w - (tall ? 110 : 470) });
-    const m = tm.pids.length, ay = y0 + top + hs + 34, ah = y0 + h - foot - ay, aw = w - 70, fitIn = q => { let best = { r: 0 }; for (let cols = 1; cols <= m; cols++) { const rows = Math.ceil(m / cols), r = Math.min(aw / cols * 0.43, ah / rows * q, 150); if (r > best.r) best = { r, cols, rows }; } return best; };
-    const roomy = fitIn(0.29), titles = roomy.r >= 62 && d.teams.some(x => x.pids.some(id => d.flair?.has(id, 'title'))), best = titles ? roomy : fitIn(0.36); // titles go under the names unless it's a big night
-    tm.pids.forEach((pid, j) => { const row = Math.floor(j / best.cols), inRow = row === best.rows - 1 ? m - row * best.cols : best.cols, z = back((k - 0.9 - j * Math.min(0.5, 5 / m) - i * 0.25) * 2.2); if (!z) return; const cw = aw / best.cols, ch = ah / best.rows, me = pid === d.me, r = best.r;
-      c.save(); c.translate(x0 + w / 2 + (j - row * best.cols - (inRow - 1) / 2) * cw, ay + row * ch + (titles ? r + 6 + Math.max(0, ch - r * 3.35) / 2 : ch * 0.42)); c.scale(z, z); if (b > STING) c.translate(0, -hit(b, STING, 3) * 26); face(c, d.people[pid], 0, 0, r, me ? '#FFE347' : K); text(c, me ? `${d.people[pid].name} (you)` : d.people[pid].name, 0, r + Math.max(34, r * 0.42), Math.max(34, r * 0.4), { font: TALL, fill: me ? '#FFE347' : C.white, lw: 10, max: cw * 0.96 }); if (d.people[pid].img || !d.people[pid].emImg) d.flair?.put(c, pid, 'emblem', r * 0.78, r * 0.62, r * 0.98, r * 0.98); if (titles) d.flair.put(c, pid, 'title', 0, r + Math.max(34, r * 0.42) + 12 + r * 0.32, cw * 0.96, r * 0.72); c.restore(); });
+    const open = d.open?.[i] || 0, m = tm.pids.length + open, ay = y0 + top + hs + 34, ah = y0 + h - foot - ay, aw = w - 70, fitIn = q => { let best = { r: 0 }; for (let cols = 1; cols <= m; cols++) { const rows = Math.ceil(m / cols), r = Math.min(aw / cols * 0.43, ah / rows * q, 150); if (r > best.r) best = { r, cols, rows }; } return best; };
+    const roomy = fitIn(0.29), titles = roomy.r >= 62 && (open || d.teams.some(x => x.pids.some(id => d.flair?.has(id, 'title')))), best = titles ? roomy : fitIn(0.36); // titles go under the names unless it's a big night
+    [...tm.pids, ...Array(open).fill(null)].forEach((pid, j) => { const row = Math.floor(j / best.cols), inRow = row === best.rows - 1 ? m - row * best.cols : best.cols, z = back((k - 0.9 - j * Math.min(0.5, 5 / m) - i * 0.25) * 2.2); if (!z) return; const cw = aw / best.cols, ch = ah / best.rows, me = pid === d.me, r = best.r;
+      c.save(); c.translate(x0 + w / 2 + (j - row * best.cols - (inRow - 1) / 2) * cw, ay + row * ch + (titles ? r + 6 + Math.max(0, ch - r * 3.35) / 2 : ch * 0.42)); c.scale(z, z); if (b > STING) c.translate(0, -hit(b, STING, 3) * 26);
+      if (!pid) { const f = Math.max(34, r * 0.4), py = r + Math.max(34, r * 0.42) + 12 + r * 0.32, pw = Math.min(cw * 0.86, r * 2.5), ph = r * 0.5; spotRing(c, 0, 0, r, t, true); text(c, 'OPEN SPOT', 0, r + Math.max(34, r * 0.42), f, { font: TALL, fill: C.cream, lw: 10, max: cw * 0.96 }); if (titles) { c.fillStyle = K; c.fillRect(-pw / 2, py - ph / 2, pw, ph); text(c, 'SHIT, I’M LATE', 0, py + ph * 0.27, ph * 0.72, { font: TALL, fill: C.mus, max: pw - 20 }); } c.restore(); return; }
+      face(c, d.people[pid], 0, 0, r, me ? '#FFE347' : K); text(c, me ? `${d.people[pid].name} (you)` : d.people[pid].name, 0, r + Math.max(34, r * 0.42), Math.max(34, r * 0.4), { font: TALL, fill: me ? '#FFE347' : C.white, lw: 10, max: cw * 0.96 }); if (d.people[pid].img || !d.people[pid].emImg) d.flair?.put(c, pid, 'emblem', r * 0.78, r * 0.62, r * 0.98, r * 0.98); if (titles) d.flair?.put(c, pid, 'title', 0, r + Math.max(34, r * 0.42) + 12 + r * 0.32, cw * 0.96, r * 0.72); c.restore(); });
     c.restore();
   });
   const mid = VH / 2, run = seg(b, 69, 79); if (tall) { const q = ease(k * 1.5); c.fillStyle = K; c.fillRect(CX - CX * q, mid - band / 2, VW * q, band); c.fillStyle = C.mus; c.fillRect(CX - CX * q, mid - band / 2 + 8, VW * q, 10); c.fillRect(CX - CX * q, mid + band / 2 - 18, VW * q, 10); } else { c.fillStyle = K; c.fillRect(CX - 10, 0, 20, VH); }

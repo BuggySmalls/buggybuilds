@@ -1111,7 +1111,8 @@ export class Accounts extends DurableObject {
   lateWindow(L, date) {
     const lg = L.league || {}, c = L.lateCheckIn; if (!c?.from || !c?.to) return null;
     if (WEEKDAYS[new Date(date + 'T12:00:00Z').getUTCDay()] !== (lg.weekday || 'Wednesday') || (lg.skipDates || []).includes(date)) return null;
-    return { from: zonedMs(date, c.from, lg.timezone), to: zonedMs(date, c.to, lg.timezone) };
+    const from = zonedMs(date, c.from, lg.timezone); // on team nights check-in closes at the draw, so late check-in opens right then (Nick, Dec 30 2026: no gap for last-minute people)
+    return { from: L.teamNights?.[date] ? Math.min(from, this.drawAt(L, date)) : from, to: zonedMs(date, c.to, lg.timezone) };
   }
   // Same averages the team draw uses: last `handicap.games` games before that night, else the league average
   recentAvgs(L, date) {

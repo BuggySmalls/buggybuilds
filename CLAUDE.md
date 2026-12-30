@@ -220,6 +220,7 @@ Nick cleared the old roster: bowlers now make their own profiles on the site. Lo
 - Poll `champ-scoring-2026-11` is still open; December title race runs on current rules (scratch, points by weekly finish) until Nick decides.
 
 - Dec 16 2026 logged into `events` from the approved live scores (Dec 22 2026), all 14 bowlers with teams; `liveAdd` cleared. No frames for game 3 of K8 and Butch. Lane 20 game 1: a graphic covered frames, so Deedra 4-5, K8 4-7 and Butch 5-8 are guesses that fit the running totals (Nick: "guess if you have to"). Totals are right. Correct if a printout turns up.
+- Dec 30 2026: James bowled his three games early and alone on Dec 29 because he works league night (Nick). They're in `liveAdd` under Dec 30, no lane, and he isn't on a team. Game 3 (98) is a total only: a "Thank you" box covered frames 2-8.
 - Dec 23 2026 made a team night on the night (Nick): Red vs Blue drawn at 19:20, lanes hidden, guest Kara (`kara`).
 - K8lyn (`k8lyn`, aka Katelyn, account made Dec 16 2026) is NOT K8 (`kate`). Assumed same skill as Sydney for the Dec 16 teams. Lanes hidden that night (Nick: "just teams").
 

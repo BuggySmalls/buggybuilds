@@ -7,6 +7,7 @@
 import { stage, stageBusy } from './showtime.js';
 import { nextNight, teamsFor, zonedTime, aggregate } from './engine.js';
 import { teamColor, drawTimeStr } from './attend.js';
+import { emblemArt, titleArt } from './titles.js';
 
 const K = '#111';
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -46,10 +47,20 @@ function bubble(c, text, x, y, size, k, { max, fill = '#fff', ink = K, tail = 0,
   c.beginPath(); c.moveTo(tail - size * 0.3, -2); c.lineTo(tail, size * 0.55); c.lineTo(tail + size * 0.3, -2); c.fill(); line(c, 4); c.fillRect(tail - size * 0.3 + 1, -6, size * 0.6 - 2, 6);
   say(c, text, 0, -h / 2 + size * 0.06, size, ink, { edge: 0 }); c.restore();
 }
+// Who they are without a photo (Nick, Dec 30 2026: use their profile, never initials): the emblem they wear, else their own bowling ball in their color, holes for a face
+export function standIn(c, b, x, y, r) {
+  if (b.emImg) { const s = 1.72 * r / Math.max(b.emImg.naturalWidth, b.emImg.naturalHeight), w = b.emImg.naturalWidth * s, h = b.emImg.naturalHeight * s; c.drawImage(b.emImg, x - w / 2, y - h / 2, w, h); return; }
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip(); c.fillStyle = b.color; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.lineCap = 'round';
+  for (let i = -1; i < 2; i++) { c.beginPath(); c.moveTo(x - r * 1.1, y + i * r * 0.62 + r * 0.2); c.bezierCurveTo(x - r * 0.4, y + i * r * 0.62 - r * 0.3, x + r * 0.2, y + i * r * 0.62 + r * 0.5, x + r * 1.1, y + i * r * 0.62); c.strokeStyle = i ? 'rgba(255,255,255,.26)' : 'rgba(0,0,0,.16)'; c.lineWidth = r * 0.16; c.stroke(); }
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.rect(x - r * 1.2, y - r * 1.2, r * 2.4, r * 2.4); c.arc(x - r * 0.18, y - r * 0.2, r * 1.03, 0, 6.2832, true); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.85)'; c.save(); c.translate(x, y); c.rotate(-0.7); c.beginPath(); c.ellipse(0, -r * 0.76, r * 0.28, r * 0.09, 0, 0, 7); c.fill(); c.restore();
+  for (const [hx, hy, q] of [[-0.3, -0.14, 0.14], [0.3, -0.14, 0.14], [0, 0.34, 0.17]]) { c.beginPath(); c.arc(x + hx * r, y + hy * r, q * r, 0, 7); c.fillStyle = K; c.fill(); if (hy < 0) { c.beginPath(); c.arc(x + (hx - 0.045) * r, y + (hy - 0.05) * r, r * 0.045, 0, 7); c.fillStyle = '#fff'; c.fill(); } }
+  c.restore();
+}
 export function face(c, b, x, y, r, ring = K) {
   c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = b.color; c.fill(); c.clip();
   if (b.img) { const s = Math.max(2 * r / b.img.naturalWidth, 2 * r / b.img.naturalHeight), w = b.img.naturalWidth * s, h = b.img.naturalHeight * s; c.drawImage(b.img, x - w / 2, y - h / 2, w, h); }
-  else say(c, b.initials, x, y + r * 0.06, r * 0.95, '#fff', { edge: 0.14, max: r * 1.5 });
+  else standIn(c, b, x, y, r);
   c.restore(); c.beginPath(); c.arc(x, y, r, 0, 7); line(c, Math.max(2.5, r * 0.11), ring);
 }
 // One bowler, feet at (x, y), s = pixels per unit (about 2.4 units tall)
@@ -115,7 +126,7 @@ export function finale(c, W, H, t, T, d) {
   });
   const v = pop((t - T.vs - 0.15) / 0.35); if (v && n === 2) { c.save(); c.translate(W / 2, H / 2); c.rotate(-0.12); c.scale(v, v); const r = tall ? 34 : 46; c.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.283, q = r * (i % 2 ? 0.95 : 1.4); c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.fillStyle = '#FFE347'; c.fill(); line(c, 5); say(c, 'VS', 0, 2, r * 0.95, '#fff', { edge: 0.24 }); c.restore(); }
 }
-/** One frame. d = { line: [{pid, team, num}], teams: [{name, color, pids}], people: {pid: {name, initials, color, img, phase}}, me, rehearsal } */
+/** One frame. d = { line: [{pid, team, num}], teams: [{name, color, pids}], people: {pid: {name, color, img, emImg, phase}}, me, rehearsal } */
 export function drawTeamShow(c, W, H, t, d) {
   c.setTransform(c.canvas.width / W, 0, 0, c.canvas.height / H, 0, 0); c.globalAlpha = 1;
   const n = d.line.length, T = timing(n), fy = H * 0.63, near = Math.min(W / 3.9, H * 0.15), far = Math.min(near, (W - 24) / (n * 0.86 + 0.5));
@@ -166,19 +177,19 @@ export function drawCues(d) {
     [T.vs - 0.1, 'hit'], [T.vs, 'music', 5.8, 'jam'], [T.vs + 2.6, 'cheer', 2.6]];
 }
 /* ---------- when it plays ---------- */
-export function installTeamDraw({ S, P, colorOf, initials, fetchGames, route }) {
+export function installTeamDraw({ S, P, colorOf, fetchGames, route }) {
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth ? i : null); i.onerror = () => r(null); i.src = src; });
   async function play(teams, date, rehearsal, night = date) {
     const d = { teams: teams.map((t, i) => ({ ...t, color: teamColor(t, i) })), line: lineFor(teams, date), people: {}, me: S.me?.playerId, rehearsal, sub: S.data.league.name };
-    d.line.forEach((l, i) => { const p = P(l.pid); d.people[l.pid] = { name: p.name, initials: initials(p.name), color: colorOf(p), img: null, phase: i * 1.7 }; });
-    const ready = Promise.all(d.line.map(async l => { const src = P(l.pid).photo; if (src) d.people[l.pid].img = await load(src); }));
+    d.line.forEach((l, i) => { const p = P(l.pid); d.people[l.pid] = { name: p.name, color: colorOf(p), img: null, emImg: null, phase: i * 1.7 }; });
+    const ready = Promise.all(d.line.map(async l => { const src = P(l.pid).photo; if (src) d.people[l.pid].img = await load(src); if (!d.people[l.pid].img) { const e = emblemArt(P(l.pid))?.img; if (e) d.people[l.pid].emImg = await load(e); } }));
     const key3 = S.data.teamNights?.[night]?.scene; // a 3D scene from teamdraw3d.js (ufo, bomb, bowl); the gym class is the default, and the backup on phones without 3D
     if (key3 === 'move' && d.teams.length === 2) try { // Move Move Move: the 70s cop show (teamdraw-move.js), with its song for signed-in bowlers
       const m = await import('./teamdraw-move.js'), L = S.data.league, clock = hm => { const [h, mm] = String(hm).split(':').map(Number); return `${h % 12 || 12}:${String(mm).padStart(2, '0')}`; };
-      const rap = m.rapSheets(aggregate(S.data, S.nights || []), d.line.map(l => l.pid), new Set(d.line.map(l => l.pid).filter(id => P(id).guest))); for (const id in d.people) d.people[id].rap = rap[id];
+      const rap = m.rapSheets(aggregate(S.data, S.nights || []), d.line.map(l => l.pid), new Set(d.line.map(l => l.pid).filter(id => P(id).guest)), P); for (const id in d.people) d.people[id].rap = rap[id];
       d.where = String(L.venue || 'Kingstown Bowl').toUpperCase(); d.when = `${new Date(night + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}, ${clock(drawTimeStr(night))} PM`; d.first = clock(L.startTime || '19:15');
       const tryout = document.createElement('canvas'); tryout.width = 60; tryout.height = 100; for (const b of [2, 9, 17, 50, 62, 70]) m.drawMove(tryout.getContext('2d'), 60, 100, m.at(b), { ...d });
-      return await stage((c, W, H, t) => m.drawMove(c, W, H, t, d), m.END, { tapSkips: false, ready: Promise.all([ready, ...['"Bowlby One SC"', 'Anton'].map(f => document.fonts.load('40px ' + f))]), cues: m.moveCues(d), song: S.me ? getSong(m.SONG) : null });
+      return await stage((c, W, H, t) => m.drawMove(c, W, H, t, d), m.END, { tapSkips: false, ready: Promise.all([ready, ...['"Bowlby One SC"', 'Anton'].map(f => document.fonts.load('40px ' + f))]), cues: m.moveCues(d), song: S.me ? getSong(m.SONG) : null, mount: cv => { d.flair = flairLayer(cv, d); } });
     } catch (e) { console.warn('Move Move Move scene unavailable, using the gym one', e); }
     if (key3 && key3 !== 'gym' && key3 !== 'move' && d.teams.length === 2) try {
       const m = await import('./teamdraw3d.js'), T = m.SCENES[key3].timing(d.line.length), tryout = document.createElement('canvas'); tryout.width = 60; tryout.height = 100;
@@ -187,6 +198,16 @@ export function installTeamDraw({ S, P, colorOf, initials, fetchGames, route }) 
       return await stage((c, W, H, t) => { m.drawScene3d(c, W, H, t, d, key3); if (rehearsal) say(c, 'REHEARSAL · NOT THE REAL TEAMS', W / 2, t > T.vs - 0.35 ? H - 92 : 92, Math.min(18, W * 0.038), '#FFE347'); }, T.end, { tapSkips: false, ready, cues: m.cues3d(d, key3) });
     } catch (e) { console.warn('3D scene unavailable, using the gym one', e); }
     await stage((c, W, H, t) => drawTeamShow(c, W, H, t, d), timing(d.line.length).end, { tapSkips: false, ready, cues: drawCues(d) });
+  }
+  // Everyone's own title and emblem, exactly as the site shows them, on a layer over the canvas. The scene says where each one goes, every frame.
+  function flairLayer(cv, d) {
+    const layer = document.createElement('div'), items = {}; layer.className = 'sc-fl'; layer.setAttribute('aria-hidden', 'true'); cv.after(layer);
+    for (const l of d.line) { const p = P(l.pid), o = items[l.pid] = {}; for (const [k, a] of [['title', titleArt(p)], ['emblem', emblemArt(p)]]) if (a) { const el = document.createElement('div'); el.className = 'tcard'; el.innerHTML = a.html; layer.append(el); o[k] = { el, on: false, at: '' }; } }
+    return { has: (pid, k) => !!items[pid]?.[k],
+      // center (x, y) in the canvas's current drawing space, as big as fits in w × h, times z
+      put(c, pid, k, x, y, w, h, z = 1) { const o = items[pid]?.[k]; if (!o || z <= 0) return; if (!o.on) { o.w = o.el.offsetWidth || 1; o.h = o.el.offsetHeight || 1; }
+        const m = c.getTransform(), q = c.canvas.clientWidth / c.canvas.width, s = Math.min(w / o.w, h / o.h) * z, f = v => +(v * q).toFixed(4), t = `matrix(${f(m.a)},${f(m.b)},${f(m.c)},${f(m.d)},${f(m.e + m.a * x + m.c * y)},${f(m.f + m.b * x + m.d * y)}) scale(${s.toFixed(4)}) translate(-50%,-50%)`; if (t !== o.at) o.el.style.transform = o.at = t; o.seen = true; },
+      flush(show = 1) { layer.style.opacity = show; for (const id in items) for (const k in items[id]) { const o = items[id][k]; if (!!o.seen !== o.on) { o.on = !!o.seen; o.el.style.visibility = o.on ? 'visible' : 'hidden'; } o.seen = false; } } };
   }
   const getSong = k => fetch('/api/scene-song?k=' + k).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
   // #/?song (Nick only): put the clip in for tonight's draw. The clip is timed to the scene, so a file of any other length is turned away.

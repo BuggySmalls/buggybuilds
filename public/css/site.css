@@ -2022,3 +2022,8 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .hype [hidden]{display:none!important}
 .hype button:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
 .hype-strip b{background:var(--lime);color:#111}
+
+/* Titles and emblems laid over the full-screen scenes (teamdraw.js flairLayer): same art as the Titles page */
+.sc-fl{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sc-fl>.tcard{display:block;position:absolute;left:0;top:0;width:max-content;padding:0;border:0;border-radius:0;background:none;transform-origin:0 0;visibility:hidden}
+.sc-fl .ttl{max-width:300px;margin:0}

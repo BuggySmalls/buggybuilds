@@ -1,9 +1,10 @@
 // "Move Move Move" team draw (Nick, Dec 30 2026): a 70s cop show. Two cop-balls (Officer Red, Officer Blue) bust everyone who checked in,
 // one per bass hit, then both squads chase The Last Pin (the runaway from Nick's Dec 29 cartoon) and the real teams go up on the lineup wall.
-// Same inputs as the other scenes: d = {line:[{pid,team,num}], teams:[{name,color,pids}], people:{pid:{name,initials,color,img,phase,rap}}, me, when, where, first}
+// Same inputs as the other scenes: d = {line:[{pid,team,num}], teams:[{name,color,pids}], people:{pid:{name,color,img,emImg,phase,rap}}, me, when, where, first, flair}
+// d.flair (optional) puts each bowler's real title and emblem over the canvas: see flairLayer in teamdraw.js. No initials anywhere: their photo, else their emblem, else their own ball.
 // Every cut sits on a measured bar line of Nick's copy of the song (clip = song 8.000s to 46.200s). The song file is NOT in this repo or in
 // public/: it lives on the account server and only signed-in bowlers get it (GET /api/scene-song). Without it, sound.js plays its own `chase` tune.
-import { person, face, clamp, ease, inout, pop } from './teamdraw.js';
+import { person, face, standIn, clamp, ease, inout, pop } from './teamdraw.js';
 
 /* ---------- time: scene seconds <-> beats (4 per bar, beat 16 = first bass hit) ---------- */
 const BAR = [0.05, 1.87, 3.69, 5.49, 7.28, 9.08, 10.88, 12.67, 14.46, 16.23, 18.02, 19.80, 21.58, 23.31, 25.04, 26.79, 28.53, 30.28, 32.04, 33.79, 35.55, 37.3, 39.05];
@@ -118,7 +119,7 @@ function heights(c, x, y, w, h, col) { c.save(); c.beginPath(); c.rect(x, y, w, 
 function mug(c, b, s, frame) { // centered square photo
   c.save(); c.beginPath(); c.rect(-s / 2, -s / 2, s, s); c.fillStyle = '#CFC3A6'; c.fill(); c.clip(); heights(c, -s / 2, -s / 2, s, s, 'rgba(27,15,12,.28)');
   if (b.img) { const q = Math.max(s / b.img.naturalWidth, s / b.img.naturalHeight), w = b.img.naturalWidth * q, h = b.img.naturalHeight * q; c.drawImage(b.img, -w / 2, -h / 2, w, h); }
-  else { circ(c, 0, -s * 0.1, s * 0.27); paint(c, b.color, K, s * 0.022); c.beginPath(); c.ellipse(0, s * 0.56, s * 0.42, s * 0.34, 0, 0, TAU); paint(c, b.color, K, s * 0.022); text(c, b.initials, 0, s * 0.0, s * 0.27, { font: TALL, fill: C.white, lw: s * 0.035, max: s * 0.44 }); }
+  else { const r = s * (b.emImg ? 0.44 : 0.35); if (!b.emImg) { circ(c, 0, -s * 0.07, r); paint(c, null, K, s * 0.045); } standIn(c, b, 0, -s * 0.07, r); c.save(); c.translate(0, s * 0.395); c.beginPath(); c.rect(-s * 0.4, -s * 0.062, s * 0.8, s * 0.124); paint(c, C.white, K, s * 0.018); text(c, 'NO PHOTO ON FILE', 0, s * 0.034, s * 0.094, { font: TALL, fill: K, max: s * 0.7 }); c.restore(); }
   c.restore(); c.strokeStyle = K; c.lineWidth = 34; c.lineJoin = 'miter'; c.strokeRect(-s / 2, -s / 2, s, s); c.strokeStyle = frame; c.lineWidth = 20; c.strokeRect(-s / 2, -s / 2, s, s);
 }
 
@@ -170,13 +171,15 @@ function sBusts(c, b, t, d) {
     speed(c, CX, P * 0.55, 14, Math.floor(t * 14), '#FFF1CC', 0.28, 520); c.restore();
   } else {
     const l = d.line[cur], p = d.people[l.pid], q = COP[l.team], hitB = S[cur] + (gap < 1.5 ? 0.35 : 0.58), u = b - S[cur], v = b - hitB, dyed = v >= 0, last = cur === n - 1;
-    c.save(); shake(c, hit(u, 0, 4) * 26 + hit(b, hitB, 5) * 34, b); const cy = P * 0.45; sunburst(c, CX, cy, dyed ? q.m : C.cream, dyed ? q.dk : '#EBCF94', b * 0.05 * (cur % 2 ? -1 : 1), 18); tone(c, 'bust', 0, P * 0.55, VW, P * 0.45, K, (x, y) => y * 0.8);
+    c.save(); shake(c, hit(u, 0, 4) * 26 + hit(b, hitB, 5) * 34, b); const cy = P * 0.42; sunburst(c, CX, cy, dyed ? q.m : C.cream, dyed ? q.dk : '#EBCF94', b * 0.05 * (cur % 2 ? -1 : 1), 18); tone(c, 'bust', 0, P * 0.55, VW, P * 0.45, K, (x, y) => y * 0.8);
     speed(c, CX, cy, 20, cur * 7 + (dyed ? 3 : 0), dyed ? C.white : K, 0.75 * hit(b, dyed ? hitB : S[cur], 2.2), 430, 0.022);
-    const z = 1 + hit(u, 0, 6) * 0.7, s = Math.min(560, P * 0.5), my = cy - P * 0.03; c.save(); c.translate(CX, my); c.rotate((cur % 2 ? 1 : -1) * 0.045); c.scale(z, z); mug(c, p, s, l.pid === d.me ? '#FFE347' : dyed ? C.white : C.mus); c.restore();
-    const ny = my + s / 2 + P * 0.135; text(c, p.name.toUpperCase(), CX, ny, Math.min(150, P * 0.125), { fill: C.white, lw: 22, sh: 14, max: VW - 130 });
-    const rap = last ? 'PICKED LAST. SORRY.' : p.rap; if (rap && gap > 1.5) { const ry = ny + P * 0.045, rh = P * 0.062; c.font = `400 ${rh * 0.7}px ${TALL}`; const w = Math.min(VW - 80, c.measureText(rap).width + 70); c.fillStyle = K; c.fillRect(CX - w / 2, ry, w, rh); text(c, rap, CX, ry + rh * 0.77, rh * 0.7, { font: TALL, fill: C.mus, max: w - 40 }); }
-    if (dyed) { const k = 1 + hit(b, hitB, 7) * 1.4; c.save(); c.translate(CX + (cur % 2 ? -1 : 1) * s * 0.44, my - s * 0.36); c.rotate((cur % 2 ? -1 : 1) * 0.2); c.scale(k, k); const w = 330, h = 150; c.beginPath(); c.rect(-w / 2, -h / 2, w, h); paint(c, C.white, K, 16); c.strokeStyle = q.m; c.lineWidth = 9; c.strokeRect(-w / 2 + 16, -h / 2 + 16, w - 32, h - 32); text(c, d.short[l.team], 0, 38, 104, { fill: q.m, max: w - 70 }); c.restore(); }
-    if (l.pid === d.me) { c.save(); c.translate(CX + (cur % 2 ? 1 : -1) * s * 0.42, my + s * 0.4); c.rotate(-0.1); c.beginPath(); c.rect(-150, -46, 300, 92); paint(c, '#FFE347', K, 12); text(c, 'THAT’S YOU', 0, 22, 58, { font: TALL, fill: K }); c.restore(); }
+    const z = 1 + hit(u, 0, 6) * 0.7, wears = d.flair?.has(l.pid, 'title'), side = cur % 2 ? -1 : 1, s = wears ? Math.min(540, P * 0.42) : Math.min(560, P * 0.47), my = (VH > VW ? 212 : 112) + s / 2 + (wears ? 0 : P * 0.02); c.save(); c.translate(CX, my); c.rotate((cur % 2 ? 1 : -1) * 0.045); c.scale(z, z); mug(c, p, s, l.pid === d.me ? '#FFE347' : dyed ? C.white : C.mus); c.restore();
+    const rap = last ? 'PICKED LAST. SORRY.' : p.rap, rh = P * 0.062, room = P - 26 - (my + s / 2) - (rap ? rh + 14 : 0), nh = Math.min(140, room * (wears ? 0.42 : 0.62)), ny = my + s / 2 + 26 + nh * 0.86; text(c, p.name.toUpperCase(), CX, ny, nh, { fill: C.white, lw: 22, sh: 14, max: VW - 130 });
+    const th = Math.min(176, room - nh - 62), land = 1 + hit(b, hitB, 6) * 0.9; if (wears && dyed) { c.save(); c.translate(CX, ny + 34 + th / 2); c.rotate(-side * 0.02); d.flair.put(c, l.pid, 'title', 0, 0, Math.min(VW - 90, 940), th, land); c.restore(); } // their title lands with the color
+    if (rap && gap >= 1) { const ry = ny + (wears ? 34 + th + 20 : P * 0.045); c.font = `400 ${rh * 0.7}px ${TALL}`; const w = Math.min(VW - 80, c.measureText(rap).width + 70); c.fillStyle = K; c.fillRect(CX - w / 2, ry, w, rh); text(c, rap, CX, ry + rh * 0.77, rh * 0.7, { font: TALL, fill: C.mus, max: w - 40 }); }
+    if (dyed) { const k = 1 + hit(b, hitB, 7) * 1.4; c.save(); c.translate(CX + side * s * 0.47, my - s * 0.34); c.rotate(side * 0.2); c.scale(k, k); const w = 330, h = 150; c.beginPath(); c.rect(-w / 2, -h / 2, w, h); paint(c, C.white, K, 16); c.strokeStyle = q.m; c.lineWidth = 9; c.strokeRect(-w / 2 + 16, -h / 2 + 16, w - 32, h - 32); text(c, d.short[l.team], 0, 38, 104, { fill: q.m, max: w - 70 }); c.restore(); }
+    if (dyed && (p.img || !p.emImg)) { c.save(); c.translate(CX - side * s * 0.52, my + s * 0.27); c.rotate(-side * 0.1); d.flair?.put(c, l.pid, 'emblem', 0, 0, 230, 230, land); c.restore(); }
+    if (l.pid === d.me) { c.save(); c.translate(CX + side * s * 0.46, my + s * 0.4); c.rotate(-0.1); c.beginPath(); c.rect(-150, -46, 300, 92); paint(c, '#FFE347', K, 12); text(c, 'THAT’S YOU', 0, 22, 58, { font: TALL, fill: K }); c.restore(); }
     c.restore();
   }
   c.restore();
@@ -225,17 +228,18 @@ function sBoard(c, b, t, d) {
   d.teams.forEach((tm, i) => {
     const x0 = tall ? 0 : i * CX, w = tall ? VW : CX, y0 = tall ? (i ? VH / 2 + band / 2 : 0) : 0, h = tall ? VH / 2 - band / 2 : VH, q = back(clamp((k + 0.05) * 1.6)), dir = i ? 1 : -1;
     c.save(); c.translate(tall ? 0 : dir * CX * (1 - q), tall ? dir * (VH / 2) * (1 - q) : 0); c.beginPath(); c.rect(x0 - 4, y0 - 4, w + 8, h + 8); c.clip(); c.fillStyle = COP[i].m; c.fillRect(x0 - 60, y0 - 60, w + 120, h + 120); heights(c, x0, y0, w, h, 'rgba(27,15,12,.22)'); tone(c, 'wall', x0, y0 + h * 0.4, w, h * 0.6, K, (x, y) => y * 0.55, 34, 0.35);
-    const top = tall ? (i ? 30 : 60) : 50, hs = Math.min(118, h * 0.13), foot = tall ? (i ? 190 : 75) : 210; text(c, tm.name.toUpperCase(), x0 + 50, y0 + top + hs, hs, { align: 'left', fill: C.white, lw: 18, sh: 12, max: tall && !i ? VW * 0.44 : w - 110 });
-    const m = tm.pids.length, ay = y0 + top + hs + 34, ah = y0 + h - foot - ay, aw = w - 70; let best = { r: 0 }; for (let cols = 1; cols <= m; cols++) { const rows = Math.ceil(m / cols), r = Math.min(aw / cols * 0.43, ah / rows * 0.36, 150); if (r > best.r) best = { r, cols, rows }; }
+    const top = tall ? (i ? 30 : 60) : 50, hs = Math.min(118, h * 0.13), foot = tall ? (i ? 190 : 75) : 270; text(c, tm.name.toUpperCase(), x0 + 50, y0 + top + hs, hs, { align: 'left', fill: C.white, lw: 18, sh: 12, max: tall && !i ? VW * 0.41 : w - (tall ? 110 : 470) });
+    const m = tm.pids.length, ay = y0 + top + hs + 34, ah = y0 + h - foot - ay, aw = w - 70, fitIn = q => { let best = { r: 0 }; for (let cols = 1; cols <= m; cols++) { const rows = Math.ceil(m / cols), r = Math.min(aw / cols * 0.43, ah / rows * q, 150); if (r > best.r) best = { r, cols, rows }; } return best; };
+    const roomy = fitIn(0.29), titles = roomy.r >= 62 && d.teams.some(x => x.pids.some(id => d.flair?.has(id, 'title'))), best = titles ? roomy : fitIn(0.36); // titles go under the names unless it's a big night
     tm.pids.forEach((pid, j) => { const row = Math.floor(j / best.cols), inRow = row === best.rows - 1 ? m - row * best.cols : best.cols, z = back((k - 0.9 - j * Math.min(0.5, 5 / m) - i * 0.25) * 2.2); if (!z) return; const cw = aw / best.cols, ch = ah / best.rows, me = pid === d.me, r = best.r;
-      c.save(); c.translate(x0 + w / 2 + (j - row * best.cols - (inRow - 1) / 2) * cw, ay + row * ch + ch * 0.42); c.scale(z, z); if (b > STING) c.translate(0, -hit(b, STING, 3) * 26); face(c, d.people[pid], 0, 0, r, me ? '#FFE347' : K); text(c, me ? `${d.people[pid].name} (you)` : d.people[pid].name, 0, r + Math.max(34, r * 0.42), Math.max(34, r * 0.4), { font: TALL, fill: me ? '#FFE347' : C.white, lw: 10, max: cw * 0.96 }); c.restore(); });
+      c.save(); c.translate(x0 + w / 2 + (j - row * best.cols - (inRow - 1) / 2) * cw, ay + row * ch + (titles ? r + 6 + Math.max(0, ch - r * 3.35) / 2 : ch * 0.42)); c.scale(z, z); if (b > STING) c.translate(0, -hit(b, STING, 3) * 26); face(c, d.people[pid], 0, 0, r, me ? '#FFE347' : K); text(c, me ? `${d.people[pid].name} (you)` : d.people[pid].name, 0, r + Math.max(34, r * 0.42), Math.max(34, r * 0.4), { font: TALL, fill: me ? '#FFE347' : C.white, lw: 10, max: cw * 0.96 }); if (d.people[pid].img || !d.people[pid].emImg) d.flair?.put(c, pid, 'emblem', r * 0.78, r * 0.62, r * 0.98, r * 0.98); if (titles) d.flair.put(c, pid, 'title', 0, r + Math.max(34, r * 0.42) + 12 + r * 0.32, cw * 0.96, r * 0.72); c.restore(); });
     c.restore();
   });
   const mid = VH / 2, run = seg(b, 69, 79); if (tall) { const q = ease(k * 1.5); c.fillStyle = K; c.fillRect(CX - CX * q, mid - band / 2, VW * q, band); c.fillStyle = C.mus; c.fillRect(CX - CX * q, mid - band / 2 + 8, VW * q, 10); c.fillRect(CX - CX * q, mid + band / 2 - 18, VW * q, 10); } else { c.fillStyle = K; c.fillRect(CX - 10, 0, 20, VH); }
   if (b < STING) {
     const ly = tall ? mid + band / 2 - 10 : VH - 60, x = lerp(-260, VW + 700, run); const v = back((k - 0.8) * 2) * (1 - seg(b, STING - 0.3, STING)); if (v > 0) { c.save(); c.translate(CX, tall ? mid : VH * 0.44); c.rotate(-0.1); c.scale(v, v); c.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, q = 92 * (i % 2 ? 0.95 : 1.32); c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); paint(c, C.mus, K, 14); text(c, 'VS', 0, 34, 92, { fill: C.white, lw: 16, sh: 8 }); c.restore(); }
     if (run > 0 && run < 1) { pin(c, x, ly, 200, { run: t * 24, legs: 1, rot: 0.26, band: 1, sweat: 1, t, eyes: 1 }); c.save(); c.translate(x - 310, ly - 60); c.rotate(-0.03); c.beginPath(); c.rect(-190, -44, 380, 88); paint(c, C.white, K, 10); text(c, 'STILL AT LARGE', 0, 23, 62, { font: TALL, fill: C.red, max: 340 }); c.restore(); }
-  } else { const z = 1 + hit(b, STING, 4) * 0.8, w = Math.min(VW + 40, 1300), y = tall ? mid : VH * 0.87; c.save(); c.translate(CX, y); shake(c, hit(b, STING, 2.5) * 30, b); c.rotate(-0.035); c.scale(z, z); c.beginPath(); c.rect(-w / 2, -95, w, 190); paint(c, C.mus, K, 18); text(c, `FIRST BALL ${d.first}. MOVE!`, 0, 48, 130, { fill: C.white, lw: 22, sh: 12, max: w - 110 }); c.restore(); }
+  } else { const z = 1 + hit(b, STING, 4) * 0.8, w = Math.min(VW + 40, 1300), y = tall ? mid : VH * 0.915; c.save(); c.translate(CX, y); shake(c, hit(b, STING, 2.5) * 30, b); c.rotate(-0.035); c.scale(z, z); c.beginPath(); c.rect(-w / 2, -95, w, 190); paint(c, C.mus, K, 18); text(c, `FIRST BALL ${d.first}. MOVE!`, 0, 48, 130, { fill: C.white, lw: 22, sh: 12, max: w - 110 }); c.restore(); }
 }
 
 const SHOTS = [[4, sLights], [8, sDark], [12, sCops], [PICKS, sFreeze], [MOVE, sBusts], [CHASE, sMove], [SPLITS, sChase], [CRASH, sSplit], [BOARD, sCrash], [1e9, sBoard]];
@@ -245,18 +249,20 @@ export function drawMove(c, W, H, t, d) {
   const k = Math.min(W / 1080, H / 1500); VW = W / k; VH = H / k; CX = VW / 2; c.setTransform(c.canvas.width / VW, 0, 0, c.canvas.height / VH, 0, 0); c.globalAlpha = 1; c.fillStyle = K; c.fillRect(0, 0, VW, VH);
   const b = t < BAR[0] ? -0.01 : beatAt(t); c.save(); SHOTS.find(s => b < s[0])[1](c, b, t, d); c.restore();
   if (d.rehearsal) { c.fillStyle = K; const y = 0; c.fillRect(0, y, VW, 58); text(c, 'REHEARSAL · NOT THE REAL TEAMS', CX, 43, 36, { font: TALL, fill: '#FFE347', max: VW - 60 }); }
-  const out = clamp((t - END + 0.45) / 0.45); if (out) { c.globalAlpha = out; c.fillStyle = '#07040E'; c.fillRect(0, 0, VW, VH); c.globalAlpha = 1; }
+  const out = clamp((t - END + 0.45) / 0.45); d.flair?.flush(1 - out); if (out) { c.globalAlpha = out; c.fillStyle = '#07040E'; c.fillRect(0, 0, VW, VH); c.globalAlpha = 1; }
 }
-// One true line about each bowler from their real stats, spread out so the same joke doesn't come up for everybody
-export function rapSheets(stats, pids, guests = new Set()) {
+// One true line about each bowler, from their profile (nickname, aliases, cereal, walk-up song, ball) or their real stats, spread out so the same joke doesn't come up for everybody
+export function rapSheets(stats, pids, guests = new Set(), P = () => ({})) {
   const used = {}, out = {}, s = (n, one, many) => n === 1 ? one : many;
   for (const pid of pids) {
-    const a = stats[pid]; if (guests.has(pid)) { out[pid] = 'OUT ON A GUEST PASS.'; continue; } if (!a || !a.games) { out[pid] = 'NO PRIORS.'; continue; }
-    const firsts = (a.seriesList || []).filter(x => x.place === 1).length;
-    const o = [['turkey', a.turkeys >= 1, `POACHED ${s(a.turkeys, 'A TURKEY', a.turkeys + ' TURKEYS')}.`, 5 + a.turkeys], ['won', firsts >= 1, `WON ${s(firsts, 'ONE NIGHT', firsts + ' NIGHTS')}. WON’T SHUT UP.`, 6 + firsts], ['gut', a.gutters >= 5, `${a.gutters} GUTTER BALLS.`, 4 + a.gutters / 6], ['clean', a.frameGames >= 6 && a.gutters <= 2, `${a.gutters || 'ZERO'} GUTTER ${s(a.gutters, 'BALL', 'BALLS')}. SUSPICIOUS.`, 9],
-      ['high', a.hg?.v >= 150, `STILL TALKING ABOUT THAT ${a.hg?.v}.`, 3 + (a.hg?.v - 140) / 12], ['low', a.lg?.v < 80, `BOWLED A ${a.lg?.v} IN PUBLIC.`, 4 + (90 - a.lg?.v) / 8], ['few', a.nights <= 2 && a.games <= 6, a.nights === 1 ? 'ONLY SEEN ONCE.' : 'ONLY SEEN TWICE.', 6], ['strike', a.strikes >= 5, `${a.strikes} STRIKES. ALL LUCK.`, 3], ['open', a.open >= 10, `${a.open} OPEN FRAMES.`, 2.5], ['games', true, `${a.games} GAMES. NO REGRETS.`, 1]]
-      .filter(x => x[1]).sort((x, y) => (y[3] - 4 * (used[y[0]] || 0)) - (x[3] - 4 * (used[x[0]] || 0)));
-    out[pid] = o[0][2]; used[o[0][0]] = (used[o[0][0]] || 0) + 1;
+    const a = stats[pid] || {}, p = P(pid) || {}, g = a.games || 0, same = v => String(v).toLowerCase() === String(p.name).toLowerCase(), firsts = (a.seriesList || []).filter(x => x.place === 1).length;
+    const aka = [p.nickname, ...(p.aliases || [])].filter(v => v && !same(v) && String(v).length > 2).sort((x, y) => y.length - x.length)[0], up = v => String(v || '').replace(/\s*[·|–—-]\s.*$/, '').replace(/[.!?]+$/, '').trim().toUpperCase();
+    // what they put on their profile, then what they've done on the lanes
+    const o = [['aka', aka, `A.K.A. ${up(aka)}.`, 11], ['cereal', p.cereal, `LAST SEEN EATING ${up(p.cereal)}.`, 11], ['song', p.song, `WALKS IN TO “${up(p.song)}.”`, 9], ['ball', p.ball, `ARMED WITH A ${p.ball} LB BALL.`, 6], ['guest', guests.has(pid), 'OUT ON A GUEST PASS.', 30], ['new', !g, 'NO PRIORS.', 4]];
+    if (g && !guests.has(pid)) o.push(['turkey', a.turkeys >= 1, `POACHED ${s(a.turkeys, 'A TURKEY', a.turkeys + ' TURKEYS')}.`, 5 + a.turkeys], ['won', firsts >= 1, `WON ${s(firsts, 'ONE NIGHT', firsts + ' NIGHTS')}. WON’T SHUT UP.`, 6 + firsts], ['gut', a.gutters >= 5, `${a.gutters} GUTTER BALLS.`, 4 + a.gutters / 6], ['clean', a.frameGames >= 6 && a.gutters <= 2, `${a.gutters || 'ZERO'} GUTTER ${s(a.gutters, 'BALL', 'BALLS')}. SUSPICIOUS.`, 9],
+      ['high', a.hg?.v >= 150, `STILL TALKING ABOUT THAT ${a.hg?.v}.`, 3 + (a.hg?.v - 140) / 12], ['low', a.lg?.v < 80, `BOWLED A ${a.lg?.v} IN PUBLIC.`, 4 + (90 - a.lg?.v) / 8], ['few', a.nights <= 2 && g <= 6, a.nights === 1 ? 'ONLY SEEN ONCE.' : 'ONLY SEEN TWICE.', 6], ['strike', a.strikes >= 5, `${a.strikes} STRIKES. ALL LUCK.`, 3], ['open', a.open >= 10, `${a.open} OPEN FRAMES.`, 2.5], ['games', true, `${g} GAMES. NO REGRETS.`, 1]);
+    const best = o.filter(x => x[1] && x[2].length <= 36).sort((x, y) => (y[3] - 4 * (used[y[0]] || 0)) - (x[3] - 4 * (used[x[0]] || 0)))[0];
+    out[pid] = best?.[2] || ''; if (best) used[best[0]] = (used[best[0]] || 0) + 1;
   }
   return out;
 }

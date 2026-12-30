@@ -2,8 +2,8 @@
 //   ufo  — a flying saucer abducts every bowler-pin and spits them back out red or blue
 //   bomb — a lit bomb-ball rolls up behind the pins, and the blast sorts them into teams
 //   bowl — bowler-balls roll down a track in space, a gate flips, and they splash into the red or blue cereal bowl
-// Same inputs as the gym scene: d = {line:[{pid,team,num}], teams:[{name,color,pids}], people:{pid:{name,initials,color,img}}, me}
-import { finale, say, pop, ease, inout, clamp } from './teamdraw.js';
+// Same inputs as the gym scene: d = {line:[{pid,team,num}], teams:[{name,color,pids}], people:{pid:{name,color,img,emImg}}, me}
+import { finale, say, pop, ease, inout, clamp, standIn } from './teamdraw.js';
 const V = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm: a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); }, dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] };
 const lerp = (a, b, t) => a + (b - a) * t, lerp3 = (a, b, t) => a.map((x, i) => lerp(x, b[i], t)), rand = i => { const x = Math.sin(i * 91.7 + 4.1) * 43758.5453; return x - Math.floor(x); };
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -60,7 +60,7 @@ function begin(W, H, { eye, look, fov = 46, sky, hor, gnd = [.2, .1, .35], fog =
   return { S, eye, r, u, put, glass: (...a) => late.push(a), proj: p => { const v = [0, 1, 2, 3].map(i => VP[i] * p[0] + VP[4 + i] * p[1] + VP[8 + i] * p[2] + VP[12 + i]); return [(v[0] / v[3] * .5 + .5) * W, (.5 - v[1] / v[3] * .5) * H, v[3]]; },
     end(c) { gl.enable(gl.BLEND); gl.depthMask(false); for (const a of late) put(...a); gl.depthMask(true); c.imageSmoothingEnabled = false; c.drawImage(cv, 0, 0, W, H); c.imageSmoothingEnabled = true; } };
 }
-function faceTex(b) { const g = gl3(); let t = g.faces.get(b); if (t) return t; const k = document.createElement('canvas'), z = k.width = k.height = 256, c = k.getContext('2d'); c.fillStyle = b.color; c.fillRect(0, 0, z, z); if (b.img) { const s = Math.max(z / b.img.naturalWidth, z / b.img.naturalHeight), w = b.img.naturalWidth * s, h = b.img.naturalHeight * s; c.drawImage(b.img, (z - w) / 2, (z - h) / 2, w, h); } else say(c, b.initials, z / 2, z / 2, 120, '#fff', { max: 190, edge: .14 }); t = g.tex(k); g.faces.set(b, t); return t; }
+function faceTex(b) { const g = gl3(); let t = g.faces.get(b); if (t) return t; const k = document.createElement('canvas'), z = k.width = k.height = 256, c = k.getContext('2d'); c.fillStyle = b.color; c.fillRect(0, 0, z, z); if (b.img) { const s = Math.max(z / b.img.naturalWidth, z / b.img.naturalHeight), w = b.img.naturalWidth * s, h = b.img.naturalHeight * s; c.drawImage(b.img, (z - w) / 2, (z - h) / 2, w, h); } else standIn(c, b, z / 2, z / 2, z / 2); t = g.tex(k); g.faces.set(b, t); return t; }
 // Chrome block letters: the word as a cut-out, stacked 14 deep, with a sunset-chrome face
 function word(g, text, x, y, z, h, o = {}) {
   const G0 = gl3(); let w = G0.words[text]; if (!w) { const k = document.createElement('canvas'), c = k.getContext('2d'); c.font = '400 150px Bungee, Impact, sans-serif'; k.width = Math.ceil(c.measureText(text).width) + 40; k.height = 200; c.font = '400 150px Bungee, Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';

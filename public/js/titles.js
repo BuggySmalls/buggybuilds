@@ -35,6 +35,10 @@ const hex = (f, big) => f.txt ? txtEmb(f.txt, f.sub, f.cls, big, f.text) : f.img
 const wearing = (p, f, html) => html.replace(/^<span class="/, `<span data-wearing="${C.esc(p.id)}:${f.key}" role="button" tabindex="0" class="tap `);
 export const emblemHTML = (p, big) => { const f = emblemOf(p); return f ? wearing(p, f, hex(f, big)) : ''; };
 export const titleHTML = p => { const f = titleOf(p); return f ? wearing(p, f, plate(f)) : ''; };
+// The same emblem and title as plain pictures (nothing to tap), for the full-screen scenes. Loaded right away: they're hidden until their moment.
+const still = html => html.replaceAll(' loading="lazy"', '');
+export const emblemArt = p => { const f = emblemOf(p); return f ? { html: still(hex(f, true)), img: f.img ? `img/emblems/${f.img}.png` : null } : null; };
+export const titleArt = p => { const f = titleOf(p); return f ? { html: still(plate(f)) } : null; };
 // level 0 = still locked: an unpolished outline
 export function plate({ key, level, text, tag }) {
   const bn = BANNERS[key]; if (bn) return `<span class="ttl tban ${level ? 'lv' + level : 'off'}${bn.full ? ' full' : ''}${bn.ink ? ' ink' : ''}${bn.small ? ' sm' : ''}${bn.cls ? ' ' + bn.cls : ''}" style="--b1:${bn.bg[0]};--b2:${bn.bg[1]};--bf:${bn.font.replace(/"/g, "'")}${bn.glow ? `;--glow:${bn.glow}` : ''}${bn.full ? `;--bimg:url(/img/titles/${bn.full})` : ''}">${bn.full ? '' : `<img src="img/titles/${bn.img}.png" alt="" loading="lazy">`}<span>${C.esc(text)}</span>${tag || bn.tag ? `<b class="ttag">${C.esc(tag || bn.tag)}</b>` : ''}</span>`;

@@ -117,7 +117,7 @@ let up = false;
 export const stageBusy = () => up;
 export const claimStage = () => !up && (up = true), freeStage = () => { up = false; }; // the hype video (hype.js) takes the same turn
 // song: a promise of a clip (ArrayBuffer or null) that starts with SONG_LEAD of silence and runs the length of the scene. With one, the `music` cues stay quiet.
-export async function stage(draw, length, { tapSkips = true, ready, cues = [], song } = {}) {
+export async function stage(draw, length, { tapSkips = true, ready, cues = [], song, mount } = {}) {
   if (up) return; up = true;
   const el = document.createElement('div'); el.className = 'showtime'; el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#07040E;transition:opacity .35s;touch-action:manipulation';
   el.innerHTML = '<canvas aria-hidden="true" style="display:block;width:100%;height:100%"></canvas><button type="button" style="position:absolute;right:26px;bottom:max(26px,env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border:2px solid #FFE347;border-radius:12px;background:#0B0714;color:#FFE347;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer">Skip</button><button type="button" data-sound aria-pressed="false" style="position:absolute;right:26px;top:max(26px,env(safe-area-inset-top));min-height:44px;padding:0 14px;display:flex;align-items:center;gap:8px;border:2px solid #FFE347;border-radius:12px;background:#0B0714;color:#FFE347;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer"></button>';
@@ -125,7 +125,7 @@ export async function stage(draw, length, { tapSkips = true, ready, cues = [], s
   const snd = el.lastChild, MUTE = '<path d="M16 9l6 6M22 9l-6 6"/>', LOUD = '<path d="M16 8.500a5 5 0 010 7M19 5.500a9 9 0 010 13"/>'; let loud = false;
   const face = () => { snd.setAttribute('aria-pressed', loud); snd.setAttribute('aria-label', loud ? 'Sound is on. Tap to mute' : 'Tap for volume'); snd.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.500v5h4l5 4.500V5L7 9.500z" fill="currentColor"/>${loud ? LOUD : MUTE}</svg>${loud ? '' : '<span>Tap for volume</span>'}`; };
   face(); document.body.append(el); const was = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
-  const cv = el.firstChild, c = cv.getContext('2d'); let W, H;
+  const cv = el.firstChild, c = cv.getContext('2d'), skip = el.children[1]; let W, H; mount?.(cv); // mount: a scene can lay real page elements over its canvas
   const fit = () => { W = innerWidth; H = innerHeight; const d = Math.min(devicePixelRatio || 1, 2, 1600 / Math.max(W, H)); cv.width = Math.round(W * d); cv.height = Math.round(H * d); };
   fit(); addEventListener('resize', fit);
   return new Promise(done => {
@@ -134,7 +134,7 @@ export async function stage(draw, length, { tapSkips = true, ready, cues = [], s
     snd.addEventListener('click', e => { e.stopPropagation(); loud = !loud && audioOn(); if (!loud) { audioOff(); onClip = false; } face(); if (loud && t0 != null) playSong(); if (loud && !onClip) for (const q of cues) if (/^(groove|music)$/.test(q[1]) && q[0] < now2 && q[0] + q[2] > now2) { fired.add(q); playCue(q, now2 - q[0]); } });
     const end = () => { if (over) return; over = true; up = false; audioEnd(); removeEventListener('resize', fit); document.removeEventListener('keydown', key); document.documentElement.style.overflow = was; el.style.opacity = 0; el.style.pointerEvents = 'none'; setTimeout(() => { el.remove(); done(); }, 350); };
     const key = e => { if (e.key === 'Escape') end(); };
-    (tapSkips ? el : el.children[1]).addEventListener('click', end); document.addEventListener('keydown', key);
+    (tapSkips ? el : skip).addEventListener('click', end); document.addEventListener('keydown', key);
     const tick = now => { if (over) return; if (t0 == null) { t0 = now; if (loud) playSong(); } const t = (now - t0) / 1000; if (t >= length) return end(); now2 = t; for (const q of cues) if (t >= q[0] && !fired.has(q)) { fired.add(q); if (loud && !(onClip && q[1] === 'music')) playCue(q, t - q[0]); } try { draw(c, W, H, t); } catch (e) { console.error(e); return end(); } requestAnimationFrame(tick); };
     const fonts = Promise.all([document.fonts.load('40px Bungee'), document.fonts.load('40px VT323'), document.fonts.load('700 20px Rubik'), ready, song]).catch(() => {});
     Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).then(() => { requestAnimationFrame(tick); setTimeout(end, (length + 4) * 1000); }); // never trap anyone behind it

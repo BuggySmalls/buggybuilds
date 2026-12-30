@@ -189,10 +189,10 @@ export function installTeamDraw({ S, P, colorOf, fetchGames, route }) {
     d.open = teams.map(t => stillOpen ? most + 1 - t.pids.length : 0); d.late = new Set((S.games?.attendance?.[night]?.yes || []).filter(x => x.late).map(x => x.pid));
     if (key3 === 'move' && d.teams.length === 2) try { // Move Move Move: the 70s cop show (teamdraw-move.js), with its song for signed-in bowlers
       const m = await import('./teamdraw-move.js'), L = S.data.league, clock = hm => { const [h, mm] = String(hm).split(':').map(Number); return `${h % 12 || 12}:${String(mm).padStart(2, '0')}`; };
-      const rap = m.rapSheets(aggregate(S.data, S.nights || []), d.line.map(l => l.pid), new Set(d.line.map(l => l.pid).filter(id => P(id).guest)), P); for (const id in d.people) d.people[id].rap = d.late.has(id) ? 'SHOWED UP LATE.' : rap[id];
+      const files = m.caseFiles(aggregate(S.data, S.nights || []), d.line.map(l => l.pid), new Set(d.line.map(l => l.pid).filter(id => P(id).guest)), P, d.late); for (const id in d.people) d.people[id].file = files[id];
       d.where = String(L.venue || 'Kingstown Bowl').toUpperCase(); d.when = `${new Date(night + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}, ${clock(drawTimeStr(night))} PM`; d.first = clock(L.startTime || '19:15');
-      const tryout = document.createElement('canvas'); tryout.width = 60; tryout.height = 100; for (const b of [2, 9, 17, 50, 62, 70]) m.drawMove(tryout.getContext('2d'), 60, 100, m.at(b), { ...d });
-      return await stage((c, W, H, t) => m.drawMove(c, W, H, t, d), m.END, { tapSkips: false, ready: Promise.all([ready, ...['"Bowlby One SC"', 'Anton'].map(f => document.fonts.load('40px ' + f))]), cues: m.moveCues(d), song: S.me ? getSong(m.SONG) : null, mount: cv => { d.flair = flairLayer(cv, d); } });
+      const tryout = document.createElement('canvas'); tryout.width = 60; tryout.height = 100; const cut = d.cut = m.plan(d); for (const t of [2, 9, 17, 22].map(cut.at).concat([46, 50, 62, 70].map(cut.when))) m.drawMove(tryout.getContext('2d'), 60, 100, t, { ...d });
+      return await stage((c, W, H, t) => m.drawMove(c, W, H, t, d), cut.end, { tapSkips: false, ready: Promise.all([ready, ...['"Bowlby One SC"', 'Anton'].map(f => document.fonts.load('40px ' + f))]), cues: m.moveCues(d), song: S.me ? getSong(m.SONG) : null, edit: cut.edit, mount: cv => { d.flair = flairLayer(cv, d); } });
     } catch (e) { console.warn('Move Move Move scene unavailable, using the gym one', e); }
     if (key3 && key3 !== 'gym' && key3 !== 'move' && d.teams.length === 2) try {
       const m = await import('./teamdraw3d.js'), T = m.SCENES[key3].timing(d.line.length), tryout = document.createElement('canvas'); tryout.width = 60; tryout.height = 100;

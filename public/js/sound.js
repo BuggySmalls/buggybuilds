@@ -11,13 +11,18 @@ export function audioEnd() { songOff(); try { ac?.close?.(); } catch { /* alread
 /* A real song under a scene (Nick, Dec 30 2026: "Move Move Move" for the team draw). `bytes` is the clip, `clock()` the scene's time right now.
    Clips start with SONG_LEAD seconds of pure silence: phones add their own few milliseconds when they decode, so the first sound shows how many. */
 export const SONG_LEAD = 0.25;
-export async function songOn(bytes, clock) {
+const JOIN = 0.03; // pieces meet just before the bar line, so the downbeat itself is never cut
+export async function songOn(bytes, clock, edit) {
   if (!ac) return false; const id = ++songId;
   try {
     const buf = await ac.decodeAudioData(bytes.slice(0)); if (id !== songId || !ac) return false;
     const d = buf.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < 0.004) i++; const first = i / buf.sampleRate, lead = Math.abs(first - SONG_LEAD) < 0.12 ? first : SONG_LEAD;
-    song = ac.createBufferSource(); song.buffer = buf; const g = ac.createGain(); g.gain.value = 0.8; song.connect(g); g.connect(ac.destination); post.gain.value = 0.42; // effects tuck in under the song
-    const t = clock(); song.start(ac.currentTime + Math.max(0, -t), Math.max(0, t) + lead); return true;
+    const g = ac.createGain(), parts = []; g.gain.value = 0.8; g.connect(ac.destination); post.gain.value = 0.42; // effects tuck in under the song
+    const t = clock(), now = ac.currentTime + 0.02, E = edit?.length ? edit : [[0, 0, buf.duration]];
+    E.forEach(([at, from, len], i) => { const a = i ? at - JOIN : at, z = i < E.length - 1 ? at + len - JOIN : at + len; if (t + 0.02 >= z) return; const s0 = Math.max(a, t + 0.02), w = now + s0 - t - 0.02, end = now + z - t - 0.02;
+      const n = ac.createBufferSource(), v = ac.createGain(); n.buffer = buf; n.connect(v); v.connect(g); v.gain.setValueAtTime(i && s0 === a ? 0 : 1, w); if (i && s0 === a) v.gain.linearRampToValueAtTime(1, w + 0.006); if (i < E.length - 1) { v.gain.setValueAtTime(1, Math.max(w + 0.007, end)); v.gain.linearRampToValueAtTime(0, Math.max(w + 0.008, end + 0.006)); }
+      n.start(w, s0 - at + from + lead, z - s0 + 0.01); parts.push(n); });
+    song = { stop: () => parts.forEach(n => { try { n.stop(); } catch { /* not started yet */ } }) }; return true;
   } catch (e) { console.error('song', e); return false; }
 }
 export function songOff() { songId++; try { song?.stop(); } catch { /* never started */ } song = null; if (post) post.gain.value = 1.35; }
@@ -61,6 +66,7 @@ const LIB = {
   slide(t) { tone(t, 1500, 0.8, { to: 260, vol: 0.2 }); }, up(t) { tone(t, 260, 0.7, { to: 1500, vol: 0.2 }); },
   whoosh(t, d = 0.5) { hiss(t, d, { f: 300, to: 2600, q: 0.9, vol: 0.4, a: d * 0.5 }); },
   boing(t) { const o = tone(t, 170, 0.4, { to: 330, type: 'triangle', vol: 0.28 }), l = ac.createOscillator(), g = ac.createGain(); l.frequency.value = 17; g.gain.value = 45; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t + 0.5); },
+  tick(t) { wood(t, 1150, 0.16); },
   thud(t) { tone(t, 150, 0.16, { to: 60, vol: 0.5 }); wood(t, 620, 0.2); },
   boom(t) { tone(t, 120, 1.5, { to: 24, vol: 1 }); hiss(t, 1.7, { f: 2400, to: 70, q: 0.4, type: 'lowpass', vol: 1 }); for (let i = 0; i < 22; i++) wood(t + 0.1 + Math.random() * 1.1, 450 + Math.random() * 900, 0.22); },
   fuse(t, d = 2.6) { hiss(t, d, { f: 5200, q: 1.2, vol: 0.1, a: 0.3 }); },

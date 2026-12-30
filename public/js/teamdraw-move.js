@@ -1,6 +1,6 @@
 // "Move Move Move" team draw (Nick, Dec 30 2026): a 70s cop show. Two cop-balls (Officer Red, Officer Blue) bust everyone who checked in,
 // one per bass hit, then both squads chase The Last Pin (the runaway from Nick's Dec 29 cartoon) and the real teams go up on the lineup wall.
-// Same inputs as the other scenes: d = {line:[{pid,team,num}], teams:[{name,color,pids}], people:{pid:{name,color,img,emImg,phase,rap}}, me, when, where, first, flair}
+// Same inputs as the other scenes: d = {line:[{pid,team,num}], teams:[{name,color,pids}], people:{pid:{name,color,img,emImg,phase,file}}, me, when, where, first, flair}
 // d.open = [red, blue] empty spots left on each team for late check-ins (0 or missing = none)
 // d.flair (optional) puts each bowler's real title and emblem over the canvas: see flairLayer in teamdraw.js. No initials anywhere: their photo, else their emblem, else their own ball.
 // Every cut sits on a measured bar line of Nick's copy of the song (clip = song 8.000s to 46.200s). The song file is NOT in this repo or in
@@ -9,14 +9,28 @@ import { person, face, standIn, clamp, ease, inout, pop } from './teamdraw.js';
 
 /* ---------- time: scene seconds <-> beats (4 per bar, beat 16 = first bass hit) ---------- */
 const BAR = [0.05, 1.87, 3.69, 5.49, 7.28, 9.08, 10.88, 12.67, 14.46, 16.23, 18.02, 19.80, 21.58, 23.31, 25.04, 26.79, 28.53, 30.28, 32.04, 33.79, 35.55, 37.3, 39.05];
-export const at = b => { const i = Math.max(0, Math.min(BAR.length - 2, Math.floor(b / 4))); return BAR[i] + (b / 4 - i) * (BAR[i + 1] - BAR[i]); };
-export const beatAt = t => { let i = 0; while (i < BAR.length - 2 && t >= BAR[i + 1]) i++; return 4 * (i + (t - BAR[i]) / (BAR[i + 1] - BAR[i])); };
-export const END = 38.1, SONG = 'move';
-const PICKS = 16, MOVE = 45, CHASE = 48, SPLITS = 56, CRASH = 60, BOARD = 64, STING = 80;
-// Which beats get a bust: the four big bass hits, then the drum hits, then the gaps if it's a big night
-const ORDER = [16, 20, 24, 28, 32, 36, 40, 34, 38, 42, 30, 26, 22, 18, 44, 41, 37, 33, 43, 39, 35, 31, 27, 23, 19, 29, 25, 21, 17];
-export function slots(n) { return n <= ORDER.length ? ORDER.slice(0, n).sort((a, b) => a - b) : Array.from({ length: n }, (_, i) => PICKS + i * 28.5 / n); }
-export const timing = () => ({ end: END, vs: at(BOARD) });
+export const SONG = 'move';
+const CLIP_END = 38.1, PICKS = 16, MOVE = 45, CHASE = 48, SPLITS = 56, CRASH = 60, BOARD = 64, STING = 80;
+const words = v => String(v || '').split(/\s+/).filter(Boolean).length, MOST = 136; // MOST = beats of booking cards on a packed night, about a minute
+/* The cut (Nick, Dec 30 2026: "The video can be longer if needed to get all profiles and everything in there"): everyone gets a booking card for as long as
+   it takes to read, 8 beats (3.5s) up to 16 with a long bio, so the scene grows with the crowd. The clip stays the same file: its bars 4 to 19 are played
+   again on their bar lines to fill the time (riff, strings, riff, the way the record goes), and `edit` tells sound.js which piece plays when.
+   Beats: 0-16 the opening, then the cards, then MOVE and everything after it, numbered as in the original 38 seconds and pushed back by `shift`. */
+export function plan(d) {
+  const n = d.line.length, G = d.line.map(l => { const w = words(d.people[l.pid].file?.bio); return Math.min(16, 8 + 2 * Math.ceil(w / 5)); }), sum = () => G.reduce((a, g) => a + g, 0);
+  while (sum() > MOST) { const i = G.lastIndexOf(Math.max(...G)); if (G[i] <= 4) break; G[i] -= 2; }
+  let bars = Math.max(7, Math.ceil((sum() + 2) / 4)); if (bars % 2 === 0) bars++; // the riff goes in pairs of bars, so an odd count lines up with the last fill
+  for (let extra = bars * 4 + 1 - sum() - 3; extra >= 2; extra -= 2) G[G.indexOf(Math.min(...G))] += 2;
+  const run = (a, z) => Array.from({ length: z - a + 1 }, (_, i) => a + i), again = k => Array.from({ length: k }, () => [8, 9]).flat();
+  const k = bars < 15 ? (bars - 7) / 2 : bars < 23 ? (bars - 15) / 2 : (bars - 23) / 2, k1 = Math.ceil(k / 2);
+  const mid = bars < 15 ? [...run(4, 9), ...again(k), 10] : bars < 23 ? [...run(4, 9), ...again(k), 10, 11, ...run(4, 10)] : [...run(4, 9), ...again(k1), 10, 11, ...run(12, 19), ...run(4, 9), ...again(k - k1), 10];
+  const seq = [...run(0, 3), ...mid, 11, ...run(12, 21)], T = [BAR[0]]; seq.forEach((q, i) => T.push(T[i] + BAR[q + 1] - BAR[q]));
+  const at = b => { const i = Math.max(0, Math.min(seq.length - 1, Math.floor(b / 4))); return T[i] + (b / 4 - i) * (T[i + 1] - T[i]); }, beatAt = t => { let i = 0; while (i < seq.length - 1 && t >= T[i + 1]) i++; return 4 * (i + (t - T[i]) / (T[i + 1] - T[i])); };
+  const end = T[seq.length - 1] + CLIP_END - BAR[21], edit = [[0, 0]]; seq.forEach((q, i) => { if (i && q !== seq[i - 1] + 1) edit.push([T[i], BAR[q]]); });
+  edit.forEach((e, i) => { e[2] = (edit[i + 1]?.[0] ?? end + 0.3) - e[0]; });
+  const S = []; G.reduce((b, g) => (S.push(b), b + g), PICKS); const shift = 4 * (mid.length - 7);
+  return plan.last = { S, G, seq, T, at, beatAt, end, edit, shift, when: b => at(b + shift) }; // when(b) = scene time of a beat from MOVE on
+}
 
 /* ---------- drawing kit (virtual units: the short side is about 1080 wide) ---------- */
 const PI = Math.PI, TAU = PI * 2, K = '#1B0F0C';
@@ -160,37 +174,57 @@ function sFreeze(c, b, t, d) {
   d.line.forEach((l, i) => { const p = g(i), jit = Math.sin(t * 40 + i * 2) * 2.5; person(c, d.people[l.pid], p.x * (Math.min(VW, 1500) - 90) + jit, -40 - (p.rows - 1 - p.row) * s * 1.35 + 60, s, { hands: true, t, you: l.pid === d.me }); }); c.restore();
   const y = VH * 0.8; text(c, 'NOBODY', CX, y, 190 * back(k * 3.4), { fill: C.white, lw: 22, sh: 16, max: VW - 120 }); if (k > 1) text(c, 'MOVE.', CX, y + 185, 200 * back((k - 1) * 3.4), { fill: C.mus, lw: 22, sh: 16, max: VW - 120 });
 }
-/* ---------- 5. the busts ---------- */
-const cells = d => { const P = VH * 0.655, h = VH - P - 130 - 190, w = CX - 50; return d.teams.map((tm, i) => { const m = tm.pids.length + (d.open?.[i] || 0); let best = { r: 0 }; for (let cols = 1; cols <= m; cols++) { const rows = Math.ceil(m / cols), r = Math.min(w / cols * 0.45, h / rows * 0.46, 92); if (r > best.r) best = { r, cols, rows }; } const spot = j => { const row = Math.floor(j / best.cols), inRow = row === best.rows - 1 ? m - row * best.cols : best.cols; return [i * CX + CX / 2 + (j - row * best.cols - (inRow - 1) / 2) * w / best.cols, P + 130 + (row + 0.5) * h / best.rows, best.r]; }; return { spot, m }; }); };
+/* ---------- 5. the busts: a booking card for everyone ---------- */
+const CELL = 0.69, cells = d => { const P = VH * CELL, h = VH - P - 130 - 190, w = CX - 50; return d.teams.map((tm, i) => { const m = tm.pids.length + (d.open?.[i] || 0); let best = { r: 0 }; for (let cols = 1; cols <= m; cols++) { const rows = Math.ceil(m / cols), r = Math.min(w / cols * 0.45, h / rows * 0.46, 92); if (r > best.r) best = { r, cols, rows }; } const spot = j => { const row = Math.floor(j / best.cols), inRow = row === best.rows - 1 ? m - row * best.cols : best.cols; return [i * CX + CX / 2 + (j - row * best.cols - (inRow - 1) / 2) * w / best.cols, P + 130 + (row + 0.5) * h / best.rows, best.r]; }; return { spot, m }; }); };
+function wrap(c, s, size, max) { c.font = `400 ${size}px ${TALL}`; const out = ['']; for (const w of s.split(/\s+/)) { const t = (out[out.length - 1] + ' ' + w).trim(); if (c.measureText(t).width > max && out[out.length - 1]) out.push(w); else out[out.length - 1] = t; } return out; }
+// Biggest type that fits the box, up to `most` lines
+function fitText(c, s, w, h, big, most = 3) { let size = big, lines; for (;;) { lines = wrap(c, s, size, w); if ((lines.length <= most && lines.length * size * 1.16 <= h && lines.every(l => c.measureText(l).width <= w)) || size <= 24) return { size, lines }; size -= 2; } }
+function card(c, b, t, d, cur, P) {
+  const l = d.line[cur], p = d.people[l.pid], f = p.file || { rows: [], rap: '', bio: '' }, q = COP[l.team], S = d.cut.S[cur], gap = d.cut.G[cur], u = b - S, pace = Math.min(1, gap / 8), hitB = S + 0.58, v = b - hitB, dyed = v >= 0, last = cur === d.line.length - 1, tall = VH > VW, mine = l.pid === d.me;
+  const wears = d.flair?.has(l.pid, 'title'), rap = last ? 'PICKED LAST. SORRY.' : f.rap, bio = gap >= 8 ? f.bio : '', top = tall ? 205 : 100, room = P - 22 - top, bw = Math.min(VW - 80, 1010), L = CX - bw / 2;
+  c.save(); shake(c, hit(u, 0, 4) * 26 + hit(b, hitB, 5) * 34, b); const cy = P * 0.42; sunburst(c, CX, cy, dyed ? q.m : C.cream, dyed ? q.dk : '#EBCF94', b * 0.05 * (cur % 2 ? -1 : 1), 18); tone(c, 'bust', 0, P * 0.55, VW, P * 0.45, K, (x, y) => y * 0.8);
+  speed(c, CX, cy, 20, cur * 7 + (dyed ? 3 : 0), dyed ? C.white : K, 0.75 * hit(b, dyed ? hitB : S, 2.2), 430, 0.022);
+  // Two layouts: the big mugshot, then the photo slides over and the rap sheet comes in. m = how far between them.
+  const m = inout(clamp((u - 1.45 * pace) / 0.8)), s2 = Math.max(290, Math.min(500, room * 0.46)), parts = 0.95 + (wears ? 1.15 : 0) + (bio ? 1.3 : 0) + 0.62, unit = Math.min(125, (room - s2 - 26 - 20 * (1 + !!wears + !!bio)) / parts);
+  const used = s2 + 26 + 20 * (1 + !!wears + !!bio) + unit * parts, y2 = top + Math.max(0, (room - used) / 2) * 0.8;
+  const s1 = Math.min(600, room * (wears ? 0.52 : 0.58)), n1 = Math.min(150, room * 0.14), th1 = Math.min(190, room - s1 - n1 - 80), used1 = s1 + n1 + (wears ? th1 + 30 : 0) + 30, y1 = top + Math.max(0, (room - used1) / 2) * 0.7;
+  const s = lerp(s1, s2, m), mx = lerp(CX, L + s2 / 2 + 8, m), my = lerp(y1 + s1 / 2, y2 + s2 / 2, m), z = 1 + hit(u, 0, 6) * 0.7, land = 1 + hit(b, hitB, 6) * 0.9;
+  // rap sheet
+  if (m > 0 && f.rows.length) { const x = L + s2 + 34, w = bw - s2 - 34, hd = s2 * 0.13, rh = (s2 - hd - 14) / f.rows.length; c.save(); c.translate(x + w / 2 + (1 - m) * VW, y2 + s2 / 2); c.rotate(0.014); c.translate(-w / 2, -s2 / 2); c.beginPath(); c.rect(0, 0, w, s2); paint(c, C.white, K, 16); c.fillStyle = K; c.fillRect(0, 0, w, hd); text(c, 'RAP SHEET', w / 2, hd * 0.79, hd * 0.8, { font: TALL, fill: C.mus, max: w - 30 });
+    f.rows.forEach((r, i) => { const k = ease(clamp((u - (2 + i * 0.25) * pace) * 5)), y = hd + 8 + i * rh; if (!k) return; c.save(); c.globalAlpha = k; if (i) { c.fillStyle = 'rgba(27,15,12,.22)'; c.fillRect(16, y, w - 32, 3); } text(c, r[0], 20, y + rh * 0.36, rh * 0.31, { font: TALL, align: 'left', fill: q.dk, max: w - 40 }); text(c, r[1], 20 + (1 - k) * 40, y + rh * 0.91, rh * 0.54, { font: TALL, align: 'left', fill: r[2] ? 'rgba(27,15,12,.5)' : K, max: w - 40 }); c.restore(); }); c.restore(); }
+  c.save(); c.translate(mx, my); c.rotate(lerp((cur % 2 ? 1 : -1) * 0.045, -0.018, m)); c.scale(z, z); mug(c, p, s, mine ? '#FFE347' : dyed ? C.white : C.mus); c.restore();
+  // name, title, bio, charge
+  const nh = lerp(n1, unit * 0.95, m), ny = my + s / 2 + 26 + nh * 0.88; text(c, p.name.toUpperCase(), CX, ny, nh, { fill: C.white, lw: nh * 0.16, sh: nh * 0.1, max: bw - 40 });
+  let y = ny + 20 + nh * 0.06; if (wears) { const th = lerp(th1, unit * 1.15, m); if (dyed) { c.save(); c.translate(CX, y + th / 2); c.rotate(lerp(0.02, 0, m)); d.flair.put(c, l.pid, 'title', 0, 0, Math.min(VW - 190, 900), th, land); c.restore(); } y += th + 20; }
+  const kb = back((u - 3 * pace) * 2.6), kr = back((u - (bio ? 4.3 : 3.4) * pace) * 2.6);
+  if (bio) { const h = unit * 1.3; if (kb) { c.save(); c.translate(CX, y + h / 2); c.rotate(-0.008); c.scale(kb, kb); const o = fitText(c, `“${bio}”`, bw - 60, h - 26, Math.min(64, unit * 0.52)), H = o.lines.length * o.size * 1.16 + 26, w = Math.min(bw, Math.max(...o.lines.map(x => c.measureText(x).width)) + 60); c.beginPath(); c.rect(-w / 2, -H / 2, w, H); paint(c, C.cream, K, 12); o.lines.forEach((x, i) => text(c, x, 0, -H / 2 + 13 + (i + 0.86) * o.size * 1.16, o.size, { font: TALL, fill: K })); c.restore(); } y += h + 20; }
+  if (rap && kr) { const h = unit * 0.62; c.save(); c.translate(CX, y + h / 2); c.scale(kr, kr); c.font = `400 ${h * 0.72}px ${TALL}`; const w = Math.min(bw, c.measureText(rap).width + 64); c.fillStyle = K; c.fillRect(-w / 2, -h / 2, w, h); text(c, rap, 0, h * 0.28, h * 0.72, { font: TALL, fill: C.mus, max: w - 40 }); c.restore(); }
+  // team stamp, emblem, that's you
+  if (dyed) { const k = (1 + hit(b, hitB, 7) * 1.4) * lerp(1, 0.78, m); c.save(); c.translate(mx + s * lerp(-0.45, -0.27, m), my - s * lerp(0.36, 0.42, m)); c.rotate(-0.17); c.scale(k, k); const w = 330, h = 150; c.beginPath(); c.rect(-w / 2, -h / 2, w, h); paint(c, C.white, K, 16); c.strokeStyle = q.m; c.lineWidth = 9; c.strokeRect(-w / 2 + 16, -h / 2 + 16, w - 32, h - 32); text(c, d.short[l.team], 0, 38, 104, { fill: q.m, max: w - 70 }); c.restore();
+    if (p.img || !p.emImg) { const e = lerp(230, 185, m); c.save(); c.translate(mx + s * lerp(0.5, 0.36, m), my + s * lerp(0.28, 0.34, m)); c.rotate(0.08); d.flair?.put(c, l.pid, 'emblem', 0, 0, e, e, land); c.restore(); } }
+  if (mine) { c.save(); c.translate(mx - s * 0.27, my + s * 0.43); c.rotate(-0.08); c.scale(lerp(1, 0.78, m), lerp(1, 0.78, m)); c.beginPath(); c.rect(-150, -46, 300, 92); paint(c, '#FFE347', K, 12); text(c, 'THAT’S YOU', 0, 22, 58, { font: TALL, fill: K }); c.restore(); }
+  c.restore();
+}
 function sBusts(c, b, t, d) {
-  const n = d.line.length, S = d.slots, P = VH * 0.655, sc = (t - at(PICKS)) * 900, cl = cells(d), seen = [0, 0];
-  let cur = -1; for (let i = 0; i < n; i++) if (b >= S[i]) cur = i;
-  const next = cur + 1 < n ? S[cur + 1] : MOVE, gap = next - S[Math.max(0, cur)], leave = cur < 0 ? 0 : S[cur] + (gap > 3 ? 2.75 : gap - Math.min(0.4, gap * 0.25)), show = cur >= 0 && b < leave;
+  const n = d.line.length, { S, G, at } = d.cut, P = VH * CELL, sc = (t - at(PICKS)) * 900, cl = cells(d), seen = [0, 0];
+  let cur = 0; for (let i = 0; i < n; i++) if (b >= S[i]) cur = i;
+  const gap = G[cur], leave = S[cur] + gap - (gap >= 6 ? 0.9 : 0.4), done = cur === n - 1 && b >= S[cur] + gap;
   c.save(); c.beginPath(); c.rect(0, 0, VW, P); c.clip();
-  if (!show) { // chase: whoever is still free runs, the cops right behind
+  if (b < leave) card(c, b, t, d, cur, P);
+  else { // chase: whoever is still free runs, the cops right behind
     c.save(); shake(c, 8, t); city(c, P - 60, sc); const g = grid(n), s = Math.min(125, (Math.min(VW, 1500) - 330) / Math.ceil(n / g(0).rows) * 0.95), span = Math.min(VW, 1500) - 330, ox = CX + 130;
     [1, 0].forEach(i => { const r = 118 + i * 8, x = CX - Math.min(VW, 1500) / 2 + 60 + i * 95; cop(c, x + Math.sin(t * 5 + i * 2) * 26, P - 70 - i * 60 - r + 20 - Math.abs(Math.sin(t * 9 + i)) * 40, r, i, { rot: t * 9, siren: t * 5 + i }); });
     d.line.forEach((l, i) => { if (i <= cur) return; const p = g(i); person(c, d.people[l.pid], ox + p.x * span + Math.sin(t * 3 + i * 1.9) * 16, P - 24 - (p.rows - 1 - p.row) * s * 0.9, s, { run: 1, t, hop: Math.max(0, Math.sin(t * 8 + i * 1.3)) * 0.14, you: l.pid === d.me }); });
-    speed(c, CX, P * 0.55, 14, Math.floor(t * 14), '#FFF1CC', 0.28, 520); c.restore();
-  } else {
-    const l = d.line[cur], p = d.people[l.pid], q = COP[l.team], hitB = S[cur] + (gap < 1.5 ? 0.35 : 0.58), u = b - S[cur], v = b - hitB, dyed = v >= 0, last = cur === n - 1;
-    c.save(); shake(c, hit(u, 0, 4) * 26 + hit(b, hitB, 5) * 34, b); const cy = P * 0.42; sunburst(c, CX, cy, dyed ? q.m : C.cream, dyed ? q.dk : '#EBCF94', b * 0.05 * (cur % 2 ? -1 : 1), 18); tone(c, 'bust', 0, P * 0.55, VW, P * 0.45, K, (x, y) => y * 0.8);
-    speed(c, CX, cy, 20, cur * 7 + (dyed ? 3 : 0), dyed ? C.white : K, 0.75 * hit(b, dyed ? hitB : S[cur], 2.2), 430, 0.022);
-    const z = 1 + hit(u, 0, 6) * 0.7, wears = d.flair?.has(l.pid, 'title'), side = cur % 2 ? -1 : 1, s = wears ? Math.min(540, P * 0.42) : Math.min(560, P * 0.47), my = (VH > VW ? 212 : 112) + s / 2 + (wears ? 0 : P * 0.02); c.save(); c.translate(CX, my); c.rotate((cur % 2 ? 1 : -1) * 0.045); c.scale(z, z); mug(c, p, s, l.pid === d.me ? '#FFE347' : dyed ? C.white : C.mus); c.restore();
-    const rap = last ? 'PICKED LAST. SORRY.' : p.rap, rh = P * 0.062, room = P - 26 - (my + s / 2) - (rap ? rh + 14 : 0), nh = Math.min(140, room * (wears ? 0.42 : 0.62)), ny = my + s / 2 + 26 + nh * 0.86; text(c, p.name.toUpperCase(), CX, ny, nh, { fill: C.white, lw: 22, sh: 14, max: VW - 130 });
-    const th = Math.min(176, room - nh - 62), land = 1 + hit(b, hitB, 6) * 0.9; if (wears && dyed) { c.save(); c.translate(CX, ny + 34 + th / 2); c.rotate(-side * 0.02); d.flair.put(c, l.pid, 'title', 0, 0, Math.min(VW - 190, 900), th, land); c.restore(); } // their title lands with the color
-    if (rap && gap >= 1) { const ry = ny + (wears ? 34 + th + 20 : P * 0.045); c.font = `400 ${rh * 0.7}px ${TALL}`; const w = Math.min(VW - 80, c.measureText(rap).width + 70); c.fillStyle = K; c.fillRect(CX - w / 2, ry, w, rh); text(c, rap, CX, ry + rh * 0.77, rh * 0.7, { font: TALL, fill: C.mus, max: w - 40 }); }
-    if (dyed) { const k = 1 + hit(b, hitB, 7) * 1.4; c.save(); c.translate(CX + side * s * 0.47, my - s * 0.34); c.rotate(side * 0.2); c.scale(k, k); const w = 330, h = 150; c.beginPath(); c.rect(-w / 2, -h / 2, w, h); paint(c, C.white, K, 16); c.strokeStyle = q.m; c.lineWidth = 9; c.strokeRect(-w / 2 + 16, -h / 2 + 16, w - 32, h - 32); text(c, d.short[l.team], 0, 38, 104, { fill: q.m, max: w - 70 }); c.restore(); }
-    if (dyed && (p.img || !p.emImg)) { c.save(); c.translate(CX - side * s * 0.52, my + s * 0.27); c.rotate(-side * 0.1); d.flair?.put(c, l.pid, 'emblem', 0, 0, 230, 230, land); c.restore(); }
-    if (l.pid === d.me) { c.save(); c.translate(CX + side * s * 0.46, my + s * 0.4); c.rotate(-0.1); c.beginPath(); c.rect(-150, -46, 300, 92); paint(c, '#FFE347', K, 12); text(c, 'THAT’S YOU', 0, 22, 58, { font: TALL, fill: K }); c.restore(); }
-    c.restore();
+    if (done) { const k = b - S[cur] - gap; pin(c, lerp(CX + 80, CX + Math.min(VW, 1500) * 0.32, ease(k / 3)), P - 30, Math.min(520, P * 0.36), { run: t * 26, legs: 1, rot: 0.24, band: 1, sweat: 1, t, eyes: 1 }); } // everybody's in but one
+    speed(c, CX, P * 0.55, 14, Math.floor(t * 14), '#FFF1CC', 0.28, 520);
+    if (done) { const z = back((b - S[cur] - gap - 0.4) * 2.6); if (z) { c.save(); c.translate(CX, P * 0.27); c.rotate(-0.04); c.scale(z, z); text(c, 'ONE GOT AWAY.', 0, 0, 150, { fill: C.white, lw: 24, sh: 18, max: VW - 110 }); c.restore(); } } c.restore();
   }
   c.restore();
   // holding cells
   [0, 1].forEach(i => { const x = i * CX; c.fillStyle = COP[i].m; c.fillRect(x, P, CX, VH - P); tone(c, 'cell', x, P, CX, VH - P, K, (xx, y) => y * 0.6, 34, 0.4); for (let k = 1; k < 7; k++) { c.fillStyle = 'rgba(27,15,12,.22)'; c.fillRect(x + CX * k / 7 - 5, P, 10, VH - P); } });
   c.fillStyle = K; c.fillRect(CX - 8, P, 16, VH); c.fillRect(0, P - 8, VW, 18);
   [0, 1].forEach(i => { for (let j = 0; j < cl[i].m; j++) spotRing(c, ...cl[i].spot(j), t, j >= d.teams[i].pids.length); }); // every spot shows from the start, extra ones for late arrivals
-  d.line.forEach((l, i) => { const j = seen[l.team]++; if (i > cur) return; const fly = i < cur ? 1 : ease((b - leave) / Math.min(0.9, gap * 0.4)); if (b < leave && i === cur) return; const [x, y, r] = cl[l.team].spot(j), q = inout(fly); face(c, d.people[l.pid], lerp(CX, x, q), lerp(P * 0.42, y, q), lerp(P * 0.24, r, q), l.pid === d.me ? '#FFE347' : K); });
+  d.line.forEach((l, i) => { const j = seen[l.team]++; if (i > cur || (b < leave && i === cur)) return; const fly = i < cur ? 1 : ease((b - leave) / 0.7), [x, y, r] = cl[l.team].spot(j), q = inout(fly); face(c, d.people[l.pid], lerp(CX, x, q), lerp(P * 0.42, y, q), lerp(P * 0.24, r, q), l.pid === d.me ? '#FFE347' : K); });
   const got = [0, 0]; d.line.forEach((l, i) => { if (i < cur || (i === cur && b > leave)) got[l.team]++; }); [0, 1].forEach(i => text(c, `${d.short[i]} ${got[i]}`, i * CX + CX / 2, P + 106, 84, { fill: C.white, lw: 14, sh: 8, max: CX - 80 }));
 }
 /* ---------- 6. MOVE MOVE MOVE ---------- */
@@ -251,33 +285,39 @@ function sBoard(c, b, t, d) {
 const SHOTS = [[4, sLights], [8, sDark], [12, sCops], [PICKS, sFreeze], [MOVE, sBusts], [CHASE, sMove], [SPLITS, sChase], [CRASH, sSplit], [BOARD, sCrash], [1e9, sBoard]];
 /** One frame at scene time t. */
 export function drawMove(c, W, H, t, d) {
-  d.slots ??= slots(d.line.length); d.short ??= d.teams.map(x => x.name.replace(/^team\s+/i, '').toUpperCase());
+  d.cut ??= plan(d); d.short ??= d.teams.map(x => x.name.replace(/^team\s+/i, '').toUpperCase());
   const k = Math.min(W / 1080, H / 1500); VW = W / k; VH = H / k; CX = VW / 2; c.setTransform(c.canvas.width / VW, 0, 0, c.canvas.height / VH, 0, 0); c.globalAlpha = 1; c.fillStyle = K; c.fillRect(0, 0, VW, VH);
-  const b = t < BAR[0] ? -0.01 : beatAt(t); c.save(); SHOTS.find(s => b < s[0])[1](c, b, t, d); c.restore();
+  const B = t < BAR[0] ? -0.01 : d.cut.beatAt(t), o = B - d.cut.shift; c.save(); if (B < PICKS) SHOTS.find(s => B < s[0])[1](c, B, t, d); else if (o < MOVE) sBusts(c, B, t, d); else SHOTS.find(s => o < s[0])[1](c, o, t, d); c.restore();
   if (d.rehearsal) { c.fillStyle = K; const y = 0; c.fillRect(0, y, VW, 58); text(c, 'REHEARSAL · NOT THE REAL TEAMS', CX, 43, 36, { font: TALL, fill: '#FFE347', max: VW - 60 }); }
-  const out = clamp((t - END + 0.45) / 0.45); d.flair?.flush(1 - out); if (out) { c.globalAlpha = out; c.fillStyle = '#07040E'; c.fillRect(0, 0, VW, VH); c.globalAlpha = 1; }
+  const out = clamp((t - d.cut.end + 0.45) / 0.45); d.flair?.flush(1 - out); if (out) { c.globalAlpha = out; c.fillStyle = '#07040E'; c.fillRect(0, 0, VW, VH); c.globalAlpha = 1; }
 }
-// One true line about each bowler, from their profile (nickname, aliases, cereal, walk-up song, ball) or their real stats, spread out so the same joke doesn't come up for everybody
-export function rapSheets(stats, pids, guests = new Set(), P = () => ({})) {
-  const used = {}, out = {}, s = (n, one, many) => n === 1 ? one : many;
+// Everybody's booking card: what they put on their profile (nickname, cereal, walk-up song, ball, bio) and their real stats, plus one true line as the charge, spread out so the
+// same joke doesn't come up for everybody. A blank on the profile gets a line too, so nobody's card is empty.
+const BLANK = { aka: ['NOT TALKING', 'PLEADS THE FIFTH', 'NO COMMENT', 'WANTS A LAWYER'], eats: ['WON’T SAY', 'PROBABLY OATMEAL', 'CEREAL UNKNOWN', 'TOAST, WE THINK'], song: ['DEAD SILENCE', 'CRICKETS', 'NOTHING. IT’S QUIET.', 'THE DOOR SQUEAKING'], ball: ['WHATEVER’S FREE', 'THE HOUSE BALL', 'SOMEBODY ELSE’S BALL', 'THE CLOSEST ONE'] };
+const SLUR = /retard|\bf[a@]g|n[i1]gg|\bk[i1]ke|\bsp[i1]c\b|\btrann|\bchink/i; // a bio with a slur in it stays off the big screen (it's still on their profile); the card just goes without
+export function caseFiles(stats, pids, guests = new Set(), P = () => ({}), late = new Set()) {
+  const used = {}, blank = {}, out = {}, s = (n, one, many) => n === 1 ? one : many, up = (v, cut) => { let x = String(v || '').trim().replace(/\s+/g, ' '); if (cut) x = x.replace(/\s*[·|–—-]\s.*$/, ''); return x.replace(/\.+$/, '').toUpperCase(); }, none = k => [BLANK[k][(blank[k] = (blank[k] ?? -1) + 1) % 4], 1];
   for (const pid of pids) {
-    const a = stats[pid] || {}, p = P(pid) || {}, g = a.games || 0, same = v => String(v).toLowerCase() === String(p.name).toLowerCase(), firsts = (a.seriesList || []).filter(x => x.place === 1).length;
-    const aka = [p.nickname, ...(p.aliases || [])].filter(v => v && !same(v) && String(v).length > 2).sort((x, y) => y.length - x.length)[0], up = v => String(v || '').replace(/\s*[·|–—-]\s.*$/, '').replace(/[.!?]+$/, '').trim().toUpperCase();
-    // what they put on their profile, then what they've done on the lanes
-    const o = [['aka', aka, `A.K.A. ${up(aka)}.`, 11], ['cereal', p.cereal, `LAST SEEN EATING ${up(p.cereal)}.`, 11], ['song', p.song, `WALKS IN TO “${up(p.song)}.”`, 9], ['ball', p.ball, `ARMED WITH A ${p.ball} LB BALL.`, 6], ['guest', guests.has(pid), 'OUT ON A GUEST PASS.', 30], ['new', !g, 'NO PRIORS.', 4]];
-    if (g && !guests.has(pid)) o.push(['turkey', a.turkeys >= 1, `POACHED ${s(a.turkeys, 'A TURKEY', a.turkeys + ' TURKEYS')}.`, 5 + a.turkeys], ['won', firsts >= 1, `WON ${s(firsts, 'ONE NIGHT', firsts + ' NIGHTS')}. WON’T SHUT UP.`, 6 + firsts], ['gut', a.gutters >= 5, `${a.gutters} GUTTER BALLS.`, 4 + a.gutters / 6], ['clean', a.frameGames >= 6 && a.gutters <= 2, `${a.gutters || 'ZERO'} GUTTER ${s(a.gutters, 'BALL', 'BALLS')}. SUSPICIOUS.`, 9],
-      ['high', a.hg?.v >= 150, `STILL TALKING ABOUT THAT ${a.hg?.v}.`, 3 + (a.hg?.v - 140) / 12], ['low', a.lg?.v < 80, `BOWLED A ${a.lg?.v} IN PUBLIC.`, 4 + (90 - a.lg?.v) / 8], ['few', a.nights <= 2 && g <= 6, a.nights === 1 ? 'ONLY SEEN ONCE.' : 'ONLY SEEN TWICE.', 6], ['strike', a.strikes >= 5, `${a.strikes} STRIKES. ALL LUCK.`, 3], ['open', a.open >= 10, `${a.open} OPEN FRAMES.`, 2.5], ['games', true, `${g} GAMES. NO REGRETS.`, 1]);
-    const best = o.filter(x => x[1] && x[2].length <= 36).sort((x, y) => (y[3] - 4 * (used[y[0]] || 0)) - (x[3] - 4 * (used[x[0]] || 0)))[0];
-    out[pid] = best?.[2] || ''; if (best) used[best[0]] = (used[best[0]] || 0) + 1;
+    const a = stats[pid] || {}, p = P(pid) || {}, g = a.games || 0, guest = guests.has(pid), same = v => String(v).toLowerCase() === String(p.name).toLowerCase(), firsts = (a.seriesList || []).filter(x => x.place === 1).length;
+    const aka = [p.nickname, ...(p.aliases || [])].filter(v => v && !same(v) && String(v).trim().length > 2)[0], hand = { right: 'RIGHTY', left: 'LEFTY' }[String(p.hand || '').toLowerCase()] || up(p.hand);
+    const rows = [['A.K.A.', ...(aka ? [up(aka)] : none('aka'))], ['PRIORS', ...(guest ? ['GUEST PASS'] : g ? [`${a.avg} AVERAGE, ${a.hg?.v} HIGH`] : ['NONE. FIRST NIGHT.'])], ['LAST SEEN EATING', ...(p.cereal ? [up(p.cereal)] : none('eats'))], ['WALKS IN TO', ...(p.song ? [up(p.song, true)] : none('song'))], ['ARMED WITH', ...(p.ball ? [`${p.ball} LB BALL${hand ? `, ${hand}` : ''}`] : none('ball'))]];
+    const o = [['late', late.has(pid), 'SHOWED UP LATE.', 99], ['guest', guest, 'OUT ON A GUEST PASS.', 30]];
+    if (!g && !guest) ['FIRST OFFENSE.', 'NEW IN TOWN.', 'FRESH MEAT.', 'NOBODY WARNED THEM.'].forEach((v, i) => o.push(['new' + i, true, v, 5 - i / 10]));
+    if (g && !guest) o.push(['turkey', a.turkeys >= 1, `POACHED ${s(a.turkeys, 'A TURKEY', a.turkeys + ' TURKEYS')}.`, 5 + a.turkeys], ['won', firsts >= 1, `WON ${s(firsts, 'ONE NIGHT', firsts + ' NIGHTS')}. WON’T SHUT UP.`, 6 + firsts], ['gut', a.gutters >= 5, `${a.gutters} GUTTER BALLS.`, 4 + a.gutters / 6], ['clean', a.frameGames >= 6 && a.gutters <= 2, `${a.gutters || 'ZERO'} GUTTER ${s(a.gutters, 'BALL', 'BALLS')}. SUSPICIOUS.`, 9],
+      ['high', a.hg?.v >= 150, `STILL TALKING ABOUT THAT ${a.hg?.v}.`, 3 + (a.hg?.v - 140) / 12], ['low', a.lg?.v < 80, `BOWLED A ${a.lg?.v} IN PUBLIC.`, 4 + (90 - a.lg?.v) / 8], ['few', a.nights <= 2 && g <= 6, a.nights === 1 ? 'ONLY SEEN ONCE.' : 'ONLY SEEN TWICE.', 6], ['strike', a.strikes >= 5, `${a.strikes} STRIKES. ALL LUCK.`, 3], ['open', a.open >= 10, `${a.open} OPEN FRAMES.`, 2.5], ['games', true, `${g} ${s(g, 'GAME', 'GAMES')}. NO REGRETS.`, 1]);
+    const best = o.filter(x => x[1]).sort((x, y) => (y[3] - 4 * (used[y[0]] || 0)) - (x[3] - 4 * (used[x[0]] || 0)))[0]; if (best) used[best[0]] = (used[best[0]] || 0) + 1;
+    out[pid] = { rows, bio: SLUR.test(p.bio) ? '' : String(p.bio || '').trim().replace(/\s+/g, ' ').replace(/^["“”]+|["“”]+$/g, ''), rap: best?.[2] || '' };
   }
   return out;
 }
 /* What it sounds like: effects sit under the song. `music` cues only play when the song isn't there. */
 export function moveCues(d) {
-  const n = d.line.length, S = slots(n), q = [];
-  q.push([at(0), 'music', at(PICKS) - at(0) - 0.05, 'sneak', 0.9], [at(PICKS), 'music', at(CHASE) - at(PICKS), 'chase', 0.75], [at(CHASE), 'music', at(STING) - at(CHASE), 'chaseUp', 0.72], [at(STING), 'hit']);
+  const cut = d.cut ??= plan(d), { at, when, S, G, seq, T } = cut, q = [];
+  q.push([at(0), 'music', at(PICKS) - at(0) - 0.05, 'sneak', 0.9], [when(STING), 'hit']);
+  for (let i = 4, last = seq.length - 2; i < last;) { const kind = seq[i] > 11; let z = i; while (z < last && z - i < 8 && (seq[z] > 11) === kind) z++; q.push([T[i], 'music', T[z] - T[i], kind ? 'chaseUp' : 'chase', kind ? 0.72 : 0.75]); i = z; }
   for (let i = 0; i < 4; i++) q.push([at(i), 'thud']); q.push([at(8), 'roll', 0.7], [at(9), 'roll', 0.7], [at(10.4), 'thud'], [at(12), 'siren', 1.7]);
-  S.forEach((b, i) => { const gap = (S[i + 1] ?? MOVE) - b; q.push([at(b), 'snapshot'], [at(b + (gap < 1.5 ? 0.35 : 0.58)), 'thud']); });
-  for (let i = 0; i < 3; i++) q.push([at(MOVE + i), 'thud']); q.push([at(CHASE), 'siren', 3.2], [at(CRASH), 'roll', 1.3], [at(CRASH + 3), 'crash'], [at(BOARD), 'thud'], [at(BOARD) + 0.7, 'cheer', 2], [at(STING), 'thud']);
+  S.forEach((b, i) => { const k = Math.min(1, G[i] / 8), f = d.people[d.line[i].pid].file; q.push([at(b), 'snapshot'], [at(b + 0.58), 'thud']); f?.rows.forEach((_, j) => q.push([at(b + (2 + j * 0.25) * k), 'tick'])); if (f?.bio && G[i] >= 8) q.push([at(b + 3 * k), 'tick']); q.push([at(b + (f?.bio && G[i] >= 8 ? 4.3 : 3.4) * k), 'thud']); });
+  q.push([at(S[S.length - 1] + G[G.length - 1] + 0.4), 'slide']);
+  for (let i = 0; i < 3; i++) q.push([when(MOVE + i), 'thud']); q.push([when(CHASE), 'siren', 3.2], [when(CRASH), 'roll', 1.3], [when(CRASH + 3), 'crash'], [when(BOARD), 'thud'], [when(BOARD) + 0.7, 'cheer', 2], [when(STING), 'thud']);
   return q.sort((a, b) => a[0] - b[0]);
 }

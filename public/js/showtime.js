@@ -117,7 +117,8 @@ let up = false;
 export const stageBusy = () => up;
 export const claimStage = () => !up && (up = true), freeStage = () => { up = false; }; // the hype video (hype.js) takes the same turn
 // song: a promise of a clip (ArrayBuffer or null) that starts with SONG_LEAD of silence and runs the length of the scene. With one, the `music` cues stay quiet.
-export async function stage(draw, length, { tapSkips = true, ready, cues = [], song, mount } = {}) {
+// edit: the clip re-cut to fit, as [scene second, clip second, seconds] pieces in order (sound.js joins them). Without it the clip plays straight through.
+export async function stage(draw, length, { tapSkips = true, ready, cues = [], song, edit, mount } = {}) {
   if (up) return; up = true;
   const el = document.createElement('div'); el.className = 'showtime'; el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#07040E;transition:opacity .35s;touch-action:manipulation';
   el.innerHTML = '<canvas aria-hidden="true" style="display:block;width:100%;height:100%"></canvas><button type="button" style="position:absolute;right:26px;bottom:max(26px,env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border:2px solid #FFE347;border-radius:12px;background:#0B0714;color:#FFE347;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer">Skip</button><button type="button" data-sound aria-pressed="false" style="position:absolute;right:26px;top:max(26px,env(safe-area-inset-top));min-height:44px;padding:0 14px;display:flex;align-items:center;gap:8px;border:2px solid #FFE347;border-radius:12px;background:#0B0714;color:#FFE347;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer"></button>';
@@ -130,7 +131,7 @@ export async function stage(draw, length, { tapSkips = true, ready, cues = [], s
   fit(); addEventListener('resize', fit);
   return new Promise(done => {
     let over = false, t0 = null, now2 = 0, clip = null, onClip = false; const fired = new Set(); song?.then?.(b => { clip = b; }, () => {});
-    const playSong = () => { onClip = !!clip; if (onClip) songOn(clip, () => (performance.now() - t0) / 1000).then(ok => { if (!ok && loud) onClip = false; }); };
+    const playSong = () => { onClip = !!clip; if (onClip) songOn(clip, () => (performance.now() - t0) / 1000, edit).then(ok => { if (!ok && loud) onClip = false; }); };
     snd.addEventListener('click', e => { e.stopPropagation(); loud = !loud && audioOn(); if (!loud) { audioOff(); onClip = false; } face(); if (loud && t0 != null) playSong(); if (loud && !onClip) for (const q of cues) if (/^(groove|music)$/.test(q[1]) && q[0] < now2 && q[0] + q[2] > now2) { fired.add(q); playCue(q, now2 - q[0]); } });
     const end = () => { if (over) return; over = true; up = false; audioEnd(); removeEventListener('resize', fit); document.removeEventListener('keydown', key); document.documentElement.style.overflow = was; el.style.opacity = 0; el.style.pointerEvents = 'none'; setTimeout(() => { el.remove(); done(); }, 350); };
     const key = e => { if (e.key === 'Escape') end(); };

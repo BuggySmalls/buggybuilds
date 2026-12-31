@@ -2023,7 +2023,12 @@
     {"date": "2026-12-30", "pid": "poopbird", "game": 2, "lane": 2, "score": 135, "frames": "9- X 7- X 72 X 81 S8- 9/ X71", "as": "POOPBIR"},
     {"date": "2026-12-30", "pid": "liam", "game": 2, "lane": 2, "score": 108, "frames": "51 9- X 7- 7- 17 7- X 3/ 81", "as": "LOT LIZ"},
     {"date": "2026-12-30", "pid": "fontes", "game": 2, "lane": 2, "score": 115, "frames": "72 33 X 9- X 41 X 16 8/ 9-", "as": "FONTES"},
-    {"date": "2026-12-30", "pid": "garrison", "game": 2, "lane": 2, "score": 120, "frames": "6/ 6- 53 7/ 1/ 7- 81 S81 X 9/7", "as": "GARBEA"}
+    {"date": "2026-12-30", "pid": "garrison", "game": 2, "lane": 2, "score": 120, "frames": "6/ 6- 53 7/ 1/ 7- 81 S81 X 9/7", "as": "GARBEA"},
+    {"date": "2026-12-30", "pid": "buggy", "game": 2, "lane": 1, "score": 103, "frames": "6- 8- 7/ 62 9- 36 -/ 61 X 7-", "as": "BUG"},
+    {"date": "2026-12-30", "pid": "tony", "game": 2, "lane": 1, "score": 89, "frames": "7- 6/ 34 7- S72 18 9- 3/ 54 31", "as": "TONY"},
+    {"date": "2026-12-30", "pid": "the-machine", "game": 2, "lane": 1, "score": 130, "frames": "X 9/ 63 7- 7- X 8/ 7- 71 X63", "as": "MACHIN"},
+    {"date": "2026-12-30", "pid": "way-2-butch", "game": 2, "lane": 1, "score": 91, "frames": "62 35 7- 44 3/ 25 81 X 1- 9/X", "as": "ALEC"},
+    {"date": "2026-12-30", "pid": "bob-ross", "game": 2, "lane": 1, "score": 104, "frames": "2- 3/ 9- 9- -- 63 S71 -/ X 9-", "as": "ZACK"}
   ],
   "athletes": {
     "note": "Cereal Athletes (Nick, Dec 21 2026). Golf pulled from 18Birdies; 9-hole rounds double, two same-day nines on one course add up; status scramble/partial rounds don't count.",

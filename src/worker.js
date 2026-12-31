@@ -258,7 +258,7 @@ export class Accounts extends DurableObject {
     const r = await this.env.ASSETS.fetch(new Request(origin + '/data/league.json'));
     if (!r.ok) throw new Error('league.json missing');
     const L = await r.json();
-    this.remapIds(L);
+    this.remapIds(L); this.dropBowlers(L);
     this.rejectSheets(L);
     try { this.promote(L); } catch (e) { console.error('promote failed', e); }
     return L;
@@ -330,6 +330,21 @@ export class Accounts extends DurableObject {
       this.sql.exec('UPDATE teamdraws SET teams = REPLACE(teams, ?, ?) WHERE teams LIKE ?', q, n, `%${q}%`);
       this.sql.exec('UPDATE lanedraws SET lanes = REPLACE(lanes, ?, ?) WHERE lanes LIKE ?', q, n, `%${q}%`);
       this.remapped.add(key);
+    }
+  }
+  // Taken off after the draw (Nick, Dec 30 2026): teamNights[date].remove = ["<pid>"] pulls that bowler out of the saved teams
+  // and lanes without redrawing anyone else. If they check in late afterwards, they go back in and stay.
+  dropBowlers(L) {
+    for (const [date, n] of Object.entries(L.teamNights || {})) for (const pid of Array.isArray(n?.remove) ? n.remove : []) {
+      const key = date + '>' + pid;
+      if ((this.dropped ??= new Set()).has(key)) continue;
+      this.dropped.add(key);
+      if (this.sql.exec('SELECT 1 FROM attendance t JOIN accounts a ON a.ukey = t.ukey WHERE t.date = ? AND a.player_id = ? AND t.going = 1 AND t.late = 1', date, pid).toArray().length) continue;
+      const cut = g => ({ ...g, pids: g.pids.filter(x => x !== pid) });
+      const td = this.sql.exec('SELECT teams FROM teamdraws WHERE date = ?', date).toArray()[0];
+      if (td) this.sql.exec('UPDATE teamdraws SET teams = ? WHERE date = ?', JSON.stringify(JSON.parse(td.teams).map(cut)), date);
+      const ld = this.sql.exec('SELECT lanes FROM lanedraws WHERE date = ?', date).toArray()[0];
+      if (ld) { const row = laneRow(ld.lanes); this.sql.exec('UPDATE lanedraws SET lanes = ? WHERE date = ?', JSON.stringify({ ...row, lanes: row.lanes.map(cut) }), date); }
     }
   }
   admin(L) { const a = L.accounts || {}; return { hidden: new Set((a.hidden || []).map(keyOf)), resets: Object.fromEntries(Object.entries(a.resets || {}).map(([k, v]) => [keyOf(k), v])) }; }

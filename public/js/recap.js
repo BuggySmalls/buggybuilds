@@ -53,7 +53,7 @@ function yourGame(x, own) {
     ${cells ? `<div class="rx-cells">${cells}</div>` : ''}
     ${a && a.gain >= 5 ? `<div class="rx-away"><b>The one that got away</b><p>${say(`Game ${a.game}, frame ${a.frame}: ${a.left} pin${a.left === 1 ? '' : 's'} left and the spare didn’t go. Make it and that ${a.from} is a ${a.to}`)}${a.moved ? say(a.place === 1 ? ', and you win the night.' : `, and you finish ${E.ordinal(a.place)} instead of ${E.ordinal(x.r.place)}.`) : '.'}</p></div>` : ''}
     ${g.levers.length ? `<h3>Work on this</h3><ol class="rx-tips">${g.levers.map(l => `<li><div><b>${say(l.title)}</b><p>${say(l.text)}</p></div><span class="rx-pins"><b>+${Math.round(l.pins)}</b>a ${l.per}</span></li>`).join('')}</ol>` : ''}
-    ${top ? `<h3>Keep doing this</h3><p class="rx-keep"><b>${esc(top.title)}.</b> ${spot}: ${esc(top.say)}.</p>` : ''}
+    ${top ? `<h3>Keep doing this</h3><p class="rx-keep"><b>${esc(top.title)}.</b> ${spot}: ${say(top.say)}.</p>` : ''}
     <p class="small muted">${g.levers.length ? say(`From your last ${g.games} games with frames, up to this night. The pin numbers are estimates.`) : `Tips start once there are 3 games with frames on file. ${g.games} so far.`}</p></section>`;
 }
 function shareText(x) {

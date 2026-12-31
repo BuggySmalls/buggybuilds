@@ -483,7 +483,7 @@ for (const f of readdirSync(new URL('../public/js/', import.meta.url)).filter(f 
   for (const d of ['2026-10-21', '2026-10-28']) z.events.push({ date: d, status: 'completed', scores: { amy: [T(open9), T(open9), T(open9)], ben: [T(spares), T(spares), T(spares)], cal: [T(gut), T(gut), T(gut)], dee: [100, 100, 100] }, frames: { amy: [open9, open9, open9], ben: [spares, spares, spares], cal: [gut, gut, gut] } });
   const nz = E.buildNights(z), of = (id, i = 1) => insights(z, nz, id, i);
   const has = (id, k) => of(id).levers.some(l => l.key === k);
-  ok(has('amy', 'single') && !has('amy', 'gutter') && has('cal', 'gutter') && !has('cal', 'single'), 'each bowler gets the tips for their own game');
+  ok(has('amy', 'single') && of('amy').levers.every(l => l.fam !== 'first') && !has('cal', 'single') && of('cal').levers.some(l => l.fam === 'first'), 'each bowler gets the tips for their own game');
   ok(!of('ben').levers.some(l => l.fam === 'spare') && !of('ben').away, 'nothing about spares for someone who never misses one');
   eq([of('amy').away.from, of('amy').away.to, of('amy', 0).games, of('amy').games], [90, 100, 3, 6], 'the one that got away; an old recap only sees games up to that night');
   eq(of('dee'), null, 'no frames, no tips');

@@ -68,7 +68,7 @@ export function insights(data, nights, pid, idx) {
     const add = o => levers.push(o);
     // spares they should be making: one pin, then two or three
     for (const [key, a, base, gains, what, it] of [['single', me.single, rate(L.single), me.gainSingle, 'one pin', 'it'], ['few', me.few, rate(L.few), me.gainFew, 'two or three pins', 'them']]) {
-      const miss = a.length - sum(a); if (a.length < 6 || !gains.length) continue;
+      const miss = a.length - sum(a); if (a.length < 6 || !gains.length || base == null) continue;
       const per = miss / G >= 1 ? 'game' : 'night', gain = mean(gains);
       add({ key, fam: 'spare', t: tRate(a, base), size: gain * miss / G, pins: gain, per,
         title: `Pick up one more ${key === 'single' ? 'single pin' : '2 or 3 pin spare'} a ${per}`,

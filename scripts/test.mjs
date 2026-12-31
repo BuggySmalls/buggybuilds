@@ -477,7 +477,7 @@ for (const f of readdirSync(new URL('../public/js/', import.meta.url)).filter(f 
 
 // --- Your game on the recap (Nick, Dec 31 2026)
 {
-  const open9 = '9- 9- 9- 9- 9- 9- 9- 9- 9- 9-', spares = '7/ 7/ 7/ 7/ 7/ 7/ 7/ 7/ 7/ 7/7', gut = '-8 -8 -8 81 81 81 81 81 81 81';
+  const open9 = '9- 9- 9- 9- 9- 9- 9- 9- 9- 9-', spares = '7/ 7/ 7/ 7/ 7/ 7/ 7/ 7/ 7/ 7/7', gut = '-- -3 -- 9/ 81 81 81 81 81 81';
   eq([rescore(open9, 3), rescore('X S7- 9- 9- 9- 9- 9- 9- 9- 9-', 1)], [100, 111], 'rescore: the spare, the ball after it and the strike before it all count');
   const z = base(), T = s => E.parseFrames(s).score;
   for (const d of ['2026-10-21', '2026-10-28']) z.events.push({ date: d, status: 'completed', scores: { amy: [T(open9), T(open9), T(open9)], ben: [T(spares), T(spares), T(spares)], cal: [T(gut), T(gut), T(gut)], dee: [100, 100, 100] }, frames: { amy: [open9, open9, open9], ben: [spares, spares, spares], cal: [gut, gut, gut] } });

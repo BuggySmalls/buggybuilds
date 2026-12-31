@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-31T02:52:44Z",
+  "fetchedAt": "2026-12-31T02:59:48Z",
   "poll": {
     "id": "champ-scoring-2026-11",
     "voters": 3,
@@ -598,6 +598,11 @@
         {
           "pid": "the-machine",
           "at": 1798673672455
+        },
+        {
+          "pid": "kate",
+          "at": 0,
+          "guest": true
         }
       ],
       "no": [

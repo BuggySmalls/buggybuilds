@@ -140,6 +140,17 @@ eq(agg.ben.strikePct, null, 'no strike % without frames');
 const nn = E.nextNight({ league: { seasons: [{ start: '2026-10-21' }], startTime: '19:15', timezone: 'America/New_York' }, events: [] }, new Date('2026-10-14T19:00:00Z'));
 eq(nn.start.toISOString(), '2026-10-21T23:15:00.000Z', '7:15 PM EDT on Oct 21');
 
+// --- every month is a season (Nick, Dec 31 2026)
+{
+  const L = { monthlySeasons: true, championship: { combine: [['2026-10', '2026-11']] }, seasons: [{ name: 'October–November 2026', start: '2026-10-21', end: '2026-11-30' }, { name: 'December 2026', start: '2026-12-02', end: null }] };
+  const z = { league: L, events: [{ date: '2026-12-30' }] }, list = E.seasonList(z);
+  eq(list.map(s => [s.name, s.start, s.end]), [['October–November 2026', '2026-10-21', '2026-11-30'], ['December 2026', '2026-12-02', '2026-12-31'], ['January 2027', '2027-01-06', '2027-01-31'], ['February 2027', '2027-02-03', '2027-02-28'], ['March 2027', '2027-03-03', '2027-03-31']], 'months roll into seasons');
+  eq(['2026-12-31', '2027-01-05', '2027-01-06', '2027-02-01', '2027-02-03'].map(t => E.currentSeason(z, t).name), ['December 2026', 'December 2026', 'January 2027', 'January 2027', 'February 2027'], 'a season lasts until the next one’s first night');
+  eq(E.scheduleDates(z).filter(d => d > '2026-12-30').slice(0, 5), ['2027-01-06', '2027-01-13', '2027-01-20', '2027-01-27', '2027-02-03'], 'schedule keeps stepping by week');
+  eq(E.seasonList({ league: { ...L, monthlySeasons: false } }).length, 2, 'off unless the league turns it on');
+  eq(E.seasonList({ league: L, events: [{ date: '2027-12-29' }] }).at(-1).name, 'March 2028', 'never runs out');
+}
+
 // --- handicap months rank weekly finish on handicap series
 d = base();
 d.league.handicap = { basis: 220, percent: 90 };

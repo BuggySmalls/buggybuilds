@@ -307,17 +307,25 @@ function q() { const [, query = ''] = location.hash.split('?'); return Object.fr
 function setQ(obj) { const [path] = location.hash.split('?'); const cur = q(); const next = new URLSearchParams({ ...cur, ...obj }); for (const [k, v] of [...next]) if (v === '' || v == null) next.delete(k); history.replaceState(null, '', `${path}?${next}`); route(); }
 const memo = (k, f) => (S.cache[k] ??= f());
 
-function standingsFor(view, live) {
-  const all = live ? live.nights : S.nights;
-  const lastN = all.at(-1);
-  const curMonth = lastN?.month;
-  const slices = {
-    week: lastN ? [lastN] : [],
-    month: all.filter(n => n.month === curMonth),
-    season: live ? live.seasonNights : S.seasonNights,
-    all,
-  };
-  return { nights: slices[view] || slices.season, label: { week: lastN ? `Week ${weekNo(lastN)}, ${fmtDate(lastN.date)}` : 'This week', month: curMonth ? E.monthName(curMonth) : 'This month', season: S.season?.name || 'Season', all: 'All-time' }[view] };
+/* Week / Season / All-time (Nick, Dec 31 2026: "each month is a season", so This month + Season became one Season button).
+ * One control for Standings, profiles, Statistics and Leaderboards: a picker next to Week or Season chooses which one.
+ * URL: ?view=week&wk=5 (week number), ?view=season&sn=1 (season number), ?view=all. Old view=month / period= links still work. */
+const seasonsBowled = (nights = S.nights) => E.seasonList(S.data).map((z, i) => ({ ...z, no: i + 1, nights: nights.filter(n => n.date >= z.start && (!z.end || n.date <= z.end)) })).filter(z => z.nights.length);
+const seasonShort = z => E.monthName(z.nights[0].month, true);
+function pickPeriod({ def = 'season', live = null, pid = null, reset = '' } = {}) {
+  const { view, period, wk, sn } = q(), v = view || period;
+  const all = live ? live.nights : S.nights, had = n => !pid || n.byPid[pid];
+  const seasons = seasonsBowled(all).filter(z => z.nights.some(had)), weeks = all.filter(had);
+  const kind = v === 'month' ? 'season' : ['week', 'season', 'all'].includes(v) ? v : wk ? 'week' : sn ? 'season' : def;
+  const week = kind === 'week' ? weeks.find(n => weekNo(n) === +wk) || weeks.at(-1) || null : null;
+  const season = (week ? seasons.find(z => z.nights.includes(week)) : kind === 'season' && seasons.find(z => z.no === +sn)) || seasons.at(-1) || null;
+  const nights = kind === 'week' ? (week ? [week] : []) : kind === 'season' ? season?.nights || [] : all;
+  const label = kind === 'week' ? (week ? `Week ${weekNo(week)}, ${fmtDate(week.date)}` : 'Week') : kind === 'season' ? (season ? `Season ${season.no}, ${season.name}` : 'Season') : 'All-time';
+  const pick = (name, key, opts) => `<label class="field">${name}<select data-qsel="${key}">${opts.map(([val, text, on]) => `<option value="${val}" ${on ? 'selected' : ''}>${esc(text)}</option>`).join('')}</select></label>`;
+  const controls = `<div class="seg" role="group" aria-label="Period">${[['week', 'Week'], ['season', 'Season'], ['all', 'All-time']].map(([k, t]) => `<button data-q="view=${k}&period=&wk=&sn=${reset}" aria-pressed="${kind === k}">${t}</button>`).join('')}</div>${
+    kind === 'week' && week ? pick('Week', 'wk', weeks.map(n => [weekNo(n), `Week ${weekNo(n)} · ${fmtDate(n.date)}`, n === week]))
+    : kind === 'season' && season ? pick('Season', 'sn', seasons.map(z => [z.no, `Season ${z.no} · ${z.name}`, z === season])) : ''}`;
+  return { kind, week, season, seasons, nights, label, controls };
 }
 const seasonTable = () => memo('seasonTable', () => E.standings(S.data, S.seasonNights, 'points').filter(r => r.games));
 function seasonRank(id) { const i = seasonTable().findIndex(r => r.id === id); return i < 0 ? null : i + 1; }
@@ -639,18 +647,16 @@ const move = (was, now) => !was ? '<span class="mv new">new</span>' : was === no
 pages.standings = () => {
   let { sort = 'points', live: liveQ, cum, fr } = q();
   if (!COLS.some(([k]) => k === sort)) sort = 'points';
-  // Week filter + running-total toggle (N8's ask, Oct 29 2026): only under "This week" (Nick); ?wk=N shows that one night; &cum=1 shows the season through that week
-  const wkN = +q().wk, wkNight = wkN ? S.nights[wkN - 1] : null;
-  const view = wkNight ? 'pick' : (q().view || 'season');
   // Live standings (Nick, Oct 28 2026): tonight's typed-in scores count as if the night ended now
-  const ld = liveDate(), L = !wkNight && ld && liveQ !== '0' ? liveCalc(ld) : null;
-  const { nights, label } = wkNight
-    ? (cum ? { nights: S.seasonNights.filter(n => n.idx <= wkNight.idx), label: `Running total through week ${wkN}, ${fmtDate(wkNight.date)}` } : { nights: [wkNight], label: `Week ${wkN}, ${fmtDate(wkNight.date)}` })
-    : standingsFor(view, L);
+  const ld = liveDate(), live = ld && liveQ !== '0' ? liveCalc(ld) : null;
+  const per = pickPeriod({ live, reset: '&cum=&fr=' }), view = per.kind, wkNight = per.week;
+  const L = live && per.nights.some(n => n.date === ld) ? live : null;
+  // Running total (N8's ask, Oct 29 2026): &cum=1 shows that week's season as it stood after that week
+  const isCum = !!(cum && wkNight && !L);
+  const nights = isCum ? per.season.nights.filter(n => n.idx <= wkNight.idx) : per.nights;
+  const label = isCum ? `Season ${per.season.no} running total through week ${weekNo(wkNight)}, ${fmtDate(wkNight.date)}` : per.label;
   // Power-ranking style ▲/▼ (Nick, Oct 29 2026): places moved since the week before (or since before tonight when live)
-  const prevNights = L ? standingsFor(view).nights
-    : wkNight ? (cum ? S.seasonNights.filter(n => n.idx < wkNight.idx) : null)
-    : view === 'week' ? null : nights.slice(0, -1);
+  const prevNights = view === 'week' && !isCum ? null : nights.slice(0, -1);
   const showMove = !!prevNights?.length && sort === 'points';
   const placeBefore = showMove ? Object.fromEntries(E.standings(S.data, prevNights, 'points').filter(r => r.games).map((r, i) => [r.id, i + 1])) : {};
   const lastMonth = S.nights.at(-1)?.month;
@@ -665,22 +671,24 @@ pages.standings = () => {
     strikePct: pct(r.strikePct), sparePct: pct(r.sparePct), pinsDown: r.hasFrames ? r.pinsDown.toLocaleString() : '—', streak: streakTag(r.streak), monthPts: monthPts[r.id] ?? 0,
   })[k];
   // Everyone's frames (Nick, Oct 29 2026): any single week can swap the table for every bowler's full frames, game by game
-  const frNight = !cum && nights.length === 1 && (view === 'week' || wkNight) && nights[0].rows.some(r => r.games.some(g => g?.str)) ? nights[0] : null;
+  const frNight = !isCum && nights.length === 1 && wkNight && nights[0].rows.some(r => r.games.some(g => g?.str)) ? nights[0] : null;
   const showFr = !!(fr && frNight);
-  const views = [['week', 'This week'], ['month', 'This month'], ['season', 'Season'], ['all', 'All-time']];
+  // A finished season says who won it: the title can go to someone other than the points leader (Oct–Nov went to N8 on average)
+  const race = view === 'season' && per.season ? S.champs.months.find(m => m.key === per.season.nights[0].month) : null;
+  const won = race?.champion && !L ? `<p class="szn-won">🏆 ${pl(race.champion.id)} won this season with ${race.champBy === 'average' ? `a ${race.champion.avg} average` : `${race.champion.points} points`}. <a href="#/championships?m=${race.key}">See the race</a></p>` : '';
   return `
-  <div><h1 class="page-title">Standings</h1><p class="page-intro">${esc(label)}${L ? ` · <b>● ${liveDone(ld, L) ? 'Tonight’s final scores counted' : 'Live, counting tonight'}</b>` : ''}</p></div>
+  <div><h1 class="page-title">Standings</h1>${L || isCum ? `<p class="page-intro">${esc(label)}${L ? ` · <b>● ${liveDone(ld, L) ? 'Tonight’s final scores counted' : 'Live, counting tonight'}</b>` : ''}</p>` : ''}</div>
   ${waitingOnNick()}
-  <div class="controls"><div class="seg" role="group" aria-label="Period">${views.map(([k, t]) => `<button data-q="view=${k}&wk=&cum=&fr=" aria-pressed="${view === k || (wkNight && k === 'week')}">${t}</button>`).join('')}</div>
-    ${(view === 'week' || wkNight) && S.nights.length ? `<label class="field">Week<select data-qsel="wk">${S.nights.map((x, i) => `<option value="${i + 1}" ${(wkNight || S.nights.at(-1)) === x ? 'selected' : ''}>Week ${i + 1} · ${fmtDate(x.date)}</option>`).join('')}</select></label>` : ''}
-    ${wkNight ? `<div class="seg" role="group" aria-label="Running total"><button data-q="cum=&fr=" aria-pressed="${!cum && !showFr}">Just that week</button><button data-q="cum=1&fr=" aria-pressed="${!!cum}">Running total</button></div>` : ''}
+  <div class="controls">${per.controls}
+    ${wkNight && !L ? `<div class="seg" role="group" aria-label="Running total"><button data-q="cum=&fr=" aria-pressed="${!isCum && !showFr}">Just that week</button><button data-q="cum=1&fr=" aria-pressed="${isCum}">Running total</button></div>` : ''}
     ${frNight ? `<div class="seg" role="group" aria-label="Show"><button data-q="fr=" aria-pressed="${!showFr}">Scoreboard</button><button data-q="fr=1&cum=" aria-pressed="${showFr}">Everyone’s frames</button></div>` : ''}</div>
+  ${won}
   ${showFr ? allFrames(frNight) : `<section class="panel">
     ${rows.some(r => r.games) ? `<div class="tbl stand-tbl"><table><thead><tr><th class="l">#</th><th class="l sticky">Bowler</th>${cols.map(([k, t]) => `<th><button data-q="sort=${k}" aria-sort="${sort === k ? 'descending' : 'none'}">${t}</button></th>`).join('')}</tr></thead><tbody>
     ${rows.map((r, i) => `<tr class="${i < 3 && r.games ? `top3 p${i + 1}` : ''}"><td class="l">${r.games ? `<div class="rk">${medal(i + 1)}${showMove ? rankMove(placeBefore[r.id], i + 1) : ''}</div>` : '<span class="rank">–</span>'}</td><td class="l sticky">${who(r.id, { size: 30, nick: false, flair: true })}</td>${cols.map(([k]) => `<td>${cell(r, k)}</td>`).join('')}</tr>`).join('')}
     </tbody></table></div>` : empty('Nothing bowled in this period yet', 'Check back after the next league night.')}
   </section>`}
-  ${ld && !wkNight ? `<div class="live-note">${L ? `${liveDone(ld, L) ? `<b>All scores in</b> These standings include tonight’s final scores and turn official within a minute.` : `<b>● Live</b> These standings include tonight’s unofficial scores, as if the night ended now.`} <a href="#/standings?view=${view}&live=0">Show before tonight</a>` : `Showing standings before tonight. <a href="#/standings?view=${view}">Show live</a>`}</div>` : ''}
+  ${ld && (L || (!live && !q().wk && !q().sn)) ? `<div class="live-note">${L ? `${liveDone(ld, L) ? `<b>All scores in</b> These standings include tonight’s final scores and turn official within a minute.` : `<b>● Live</b> These standings include tonight’s unofficial scores, as if the night ended now.`} <a href="#/standings?view=${view}&live=0">Show before tonight</a>` : `Showing standings before tonight. <a href="#/standings?view=${view}">Show live</a>`}</div>` : ''}
   ${liveNow()}
   <p class="small muted">Points come from where you finish each night on scratch series. Wins and losses count every game against every other bowler that night. Tap any column to sort. <a href="#/faq">How scoring works</a></p>
   ${!hasFrames && rows.some(r => r.games) ? '<p class="small muted">Strike and spare percentages appear once frame-by-frame scores are logged.</p>' : ''}
@@ -723,10 +731,46 @@ pages.players = () => {
 };
 
 /* ---------------- Player profile ---------------- */
+const slot = nights => nights.map(n => n.idx).join(',');
+const aggOf = nights => memo('agg:' + slot(nights), () => E.aggregate(S.data, nights));
+/** A bowler's place on points over some nights: {place, of} or null if they didn't bowl. */
+function placeIn(nights, id) {
+  const t = memo('tbl:' + slot(nights), () => E.standings(S.data, nights, 'points').filter(r => r.games).map(r => r.id)), i = t.indexOf(id);
+  return i < 0 ? null : { place: i + 1, of: t.length };
+}
+const recordText = r => `${r.w}-${r.l}${r.t ? '-' + r.t : ''}`;
+function statGrid(id, per) {
+  const s = aggOf(per.nights)[id], fr = s.hasFrames, wk = per.week, all = per.kind === 'all', att = S.attendance[id];
+  const team = E.teamRecord(per.nights, id, n => E.teamsFor(S.data, n.date, S.games)); // Nick, Dec 30 2026
+  const spot = all ? null : wk ? { place: wk.byPid[id].place, of: wk.rows.length } : placeIn(per.nights, id);
+  const champ = per.kind === 'season' && per.season && S.champs.months.find(m => m.key === per.season.nights[0].month)?.champion?.id === id;
+  const on = x => x && !wk ? fmtDate(x.date) : '';
+  const stat = (v, l, sub = '') => `<div><b>${v}</b><span>${l}</span>${sub ? `<em>${sub}</em>` : ''}</div>`;
+  return `<div class="statgrid">
+    ${stat(s.avg ?? '—', 'Average')}${spot ? stat(E.ordinal(spot.place), wk ? 'Finish' : 'Season rank', champ ? 'Season champion' : `of ${spot.of}`) : ''}${stat(s.points, 'Points')}
+    ${stat(s.hg?.v ?? '—', 'High game', on(s.hg))}${stat(s.lg?.v ?? '—', 'Low game', on(s.lg))}
+    ${wk ? '' : stat(s.hs?.v ?? '—', 'High series', on(s.hs))}${stat(s.games, 'Games bowled')}
+    ${stat(recordText(s), 'Game record vs field', pct(s.winPct))}
+    ${team.nights ? stat(recordText(team), 'Team record', `games won-lost${team.t ? '-tied' : ''}${wk ? '' : ` on ${team.nights} team night${team.nights === 1 ? '' : 's'}`}`) : ''}
+    ${stat(s.pins.toLocaleString(), wk ? 'Series' : 'Total score')}${fr ? stat(s.pinsDown.toLocaleString(), 'Pins knocked down', `${s.frameGames} game${s.frameGames === 1 ? '' : 's'} with frames`) + stat(s.bonusPins.toLocaleString(), 'Bonus pins', `${pct(s.bonusShare, 0)} of score from strikes and spares`) : ''}
+    ${all && S.purse.enabled ? stat(money(S.purse.totals[id].won), 'Purse winnings', `net ${money(S.purse.totals[id].net)}`) : ''}
+    ${wk ? '' : stat(s.nightWins, 'Winning nights')}${all ? stat(att.streak, 'Attendance streak', `best ${att.best}`) : ''}
+    ${fr ? stat(s.strikes, 'Strikes') + stat(s.spares, 'Spares') + stat(s.gutters, 'Gutter balls') + stat(pct(s.strikePct), 'Strike %') + stat(pct(s.sparePct), 'Spare %') + stat(s.longestStrikeRun, 'Most strikes in a row') : ''}
+  </div>`;
+}
+// Every season side by side, newest first, with the all-time line under it; tap one to load it in the stat grid right below
+function seasonTablePanel(id, per, list, career) {
+  const row = (name, s, spot, href, on) => `<tr${on ? ' class="on"' : ''}><td class="l"><button type="button" class="szn-pick" data-q="${href}">${name}</button></td><td class="big">${s.avg ?? '—'}</td><td>${spot ? E.ordinal(spot.place) : '—'}</td><td>${s.points}</td><td>${recordText(s)}</td><td>${s.hg?.v ?? '—'}</td><td>${s.hs?.v ?? '—'}</td><td>${s.games}</td></tr>`;
+  return `<section class="panel"><div class="panel-head"><h2>Season by season</h2><span class="small muted">Tap a season for the full stats</span></div>
+    <div class="tbl"><table class="szn-tbl"><thead><tr><th class="l">Season</th><th>Avg</th><th>Rank</th><th>Pts</th><th>W-L</th><th>High<br>game</th><th>High<br>series</th><th>Gms</th></tr></thead><tbody>
+    ${[...list].reverse().map(({ z, s }) => row(`<b>Season ${z.no}</b><small>${seasonShort(z)}</small>`, s, placeIn(z.nights, id), `view=season&sn=${z.no}&wk=&period=`, per.kind === 'season' && per.season === z)).join('')}
+    ${row('<b>All-time</b>', career, null, 'view=all&sn=&wk=&period=', per.kind === 'all')}
+    </tbody></table></div></section>`;
+}
 pages.player = id => {
   const p = S.players[id] || S.players[S.formerId?.[id]]; if (!p) return empty('No bowler by that name', '<a href="#/players">See all players</a>');
   const career = memo('aggAll', () => E.aggregate(S.data, S.nights))[id];
-  const season = memo('aggSeason', () => E.aggregate(S.data, S.seasonNights))[id];
+  const per = pickPeriod({ pid: id });   // Week / Season / All-time for this bowler (Nick, Dec 31 2026)
   const rank = seasonRank(id);
   const champs = S.champs.counts[id] || [];
   const streak = E.nightStreak(S.nights, id);
@@ -734,23 +778,20 @@ pages.player = id => {
   const myNights = S.nights.filter(n => n.byPid[id]);
   const earned = S.achievements[id] || {};
   const fr = career.hasFrames;
-  const team = E.teamRecord(S.nights, id, n => E.teamsFor(S.data, n.date, S.games)); // Nick, Dec 30 2026
   const nightsSorted = myNights.filter(n => n.byPid[id].n === 3).sort((a, b) => b.byPid[id].series - a.byPid[id].series);
 
   // charts
   let run = 0, cnt = 0;
   const runAvg = myNights.map(n => { const r = n.byPid[id]; run += r.series; cnt += r.n; return Math.floor(run / cnt); });
   const labels = myNights.map(n => fmtDate(n.date));
-  const rankHist = S.seasonNights.map((n, i) => rankBefore(i + 1)[id] ?? null);
-  const monthsList = [...new Set(myNights.map(n => n.month))];
-  const monthAvg = monthsList.map(k => { const ns = myNights.filter(n => n.month === k); return Math.floor(E.sum(ns.map(n => n.byPid[id].series)) / E.sum(ns.map(n => n.byPid[id].n))); });
+  const rankZ = per.season, rankHist = (rankZ?.nights || []).map((n, i) => placeIn(rankZ.nights.slice(0, i + 1), id)?.place ?? null);
+  const bySeason = per.seasons.map(z => ({ z, s: aggOf(z.nights)[id] }));
 
   const others = S.active.filter(o => o.id !== id).map(o => ({ o, h: E.headToHead(S.nights, id, o.id) })).filter(x => x.h.games).sort((a, b) => (b.h.w - b.h.l) - (a.h.w - a.h.l));
 
   // Known aliases: lane-screen name, account username, and any names Nick adds in league.json (players[].aliases).
   const seen = new Set([String(p.name).toLowerCase()]);
   const aliases = [p.sheetName, p.account, ...(p.aliases || [])].filter(a => a && !seen.has(String(a).toLowerCase()) && seen.add(String(a).toLowerCase()));
-  const stat = (v, l, sub = '') => `<div><b>${v}</b><span>${l}</span>${sub ? `<em>${sub}</em>` : ''}</div>`;
   return `
   <section class="profile-head" style="--av-bg:${colorOf(p)}">
     ${S.me?.playerId === id ? '<a class="edit-pill" href="#/me" aria-label="Edit my profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Edit</a>' : ''}
@@ -772,24 +813,16 @@ pages.player = id => {
   ${profileBets(id)}
   ${profileCallouts(id)}
 
-  <div class="statgrid">
-    ${stat(season.avg ?? '—', 'Season average')}${stat(career.avg ?? '—', 'Career average')}
-    ${stat(career.hg?.v ?? '—', 'High game', career.hg ? fmtDate(career.hg.date) : '')}${stat(career.lg?.v ?? '—', 'Low game', career.lg ? fmtDate(career.lg.date) : '')}
-    ${stat(career.hs?.v ?? '—', 'High series', career.hs ? fmtDate(career.hs.date) : '')}${stat(career.games, 'Games bowled')}
-    ${stat(`${career.w}-${career.l}${career.t ? '-' + career.t : ''}`, 'Game record vs field', pct(career.winPct))}${stat(season.points, 'Season points')}
-    ${team.nights ? stat(`${team.w}-${team.l}${team.t ? '-' + team.t : ''}`, 'Team record', `games won-lost${team.t ? '-tied' : ''} on ${team.nights} team night${team.nights === 1 ? '' : 's'}`) : ''}
-    ${stat(career.pins.toLocaleString(), 'Total score')}${fr ? stat(career.pinsDown.toLocaleString(), 'Pins knocked down', `${career.frameGames} games with frames`) + stat(career.bonusPins.toLocaleString(), 'Bonus pins', `${pct(career.bonusShare, 0)} of score from strikes and spares`) : ''}
-    ${S.purse.enabled ? stat(money(S.purse.totals[id].won), 'Purse winnings', `net ${money(S.purse.totals[id].net)}`) : ''}
-    ${stat(career.nightWins, 'Winning nights')}${stat(att.streak, 'Attendance streak', `best ${att.best}`)}
-    ${fr ? stat(career.strikes, 'Strikes') + stat(career.spares, 'Spares') + stat(career.gutters, 'Gutter balls') + stat(pct(career.strikePct), 'Strike %') + stat(pct(career.sparePct), 'Spare %') + stat(career.longestStrikeRun, 'Most strikes in a row') : ''}
-  </div>
+  ${bySeason.length ? seasonTablePanel(id, per, bySeason, career) : ''}
+  ${myNights.length ? `<div class="controls" id="stats">${per.controls}${per.week ? `<a class="btn" href="#/night/${per.week.date}">That night’s results</a>` : ''}</div>` : ''}
+  ${statGrid(id, per)}
   ${fr ? '' : '<p class="small muted">Strikes, spares and gutter balls show up once frame-by-frame scores are logged for this bowler.</p>'}
 
   <div class="grid g2">
     <section class="panel"><div class="panel-head"><h2>Average over time</h2></div>${lineChart({ labels, series: [{ name: 'Average', color: 'var(--red)', values: runAvg }], area: true })}</section>
     <section class="panel"><div class="panel-head"><h2>Series by week</h2></div>${barChart({ labels, values: myNights.map(n => n.byPid[id].series), highlight: myNights.indexOf(nightsSorted[0]) })}</section>
-    <section class="panel"><div class="panel-head"><h2>Season rank history</h2></div>${lineChart({ labels: S.seasonNights.map(n => fmtDate(n.date)), series: [{ name: 'Rank', color: 'var(--maple)', values: rankHist }], invert: true, minY: 1, fmt: v => `#${v}` })}</section>
-    <section class="panel"><div class="panel-head"><h2>Monthly average</h2></div>${barChart({ labels: monthsList.map(k => E.monthName(k, true)), values: monthAvg, color: 'var(--maple)' })}</section>
+    <section class="panel"><div class="panel-head"><h2>Season rank history</h2><span class="small muted">${rankZ ? esc(rankZ.name) : ''}</span></div>${lineChart({ labels: (rankZ?.nights || []).map(n => fmtDate(n.date)), series: [{ name: 'Rank', color: 'var(--maple)', values: rankHist }], invert: true, minY: 1, fmt: v => `#${v}` })}</section>
+    <section class="panel"><div class="panel-head"><h2>Average by season</h2></div>${barChart({ labels: bySeason.map(x => seasonShort(x.z)), values: bySeason.map(x => x.s.avg), color: 'var(--maple)' })}</section>
   </div>
 
   <div class="grid g2">
@@ -897,8 +930,8 @@ const LEADERS = [
   ['splits', 'Splits left', s => s.splits || null, v => v, 1, true],
 ];
 pages.stats = () => {
-  const { period = 'season', cat = 'avg', metric = 'night' } = q();
-  const nights = standingsFor(period === 'week' ? 'season' : period).nights;
+  const { cat = 'avg', metric = 'night' } = q();
+  const per = pickPeriod(), nights = per.nights;
   const agg = E.aggregate(S.data, nights);
   const anyFrames = Object.values(agg).some(s => s.hasFrames);
   const cats = LEADERS.filter(c => !c[5] || anyFrames);
@@ -908,22 +941,23 @@ pages.stats = () => {
   // chart players
   const table = seasonTable();
   const sel = (q().players || table.slice(0, 3).map(r => r.id).join(',')).split(',').filter(id => S.players[id]);
-  const labels = nights.map(n => fmtDate(n.date));
+  const chartNights = per.kind === 'week' ? per.season?.nights || [] : nights;   // one week is a single dot, so chart its season
+  const labels = chartNights.map(n => fmtDate(n.date));
   const metricFns = {
     night: (n, id) => n.byPid[id] ? Math.round(n.byPid[id].series / n.byPid[id].n) : null,
     running: (() => { const acc = {}; return (n, id) => { const r = n.byPid[id]; const a = acc[id] ||= { p: 0, g: 0 }; if (r) { a.p += r.series; a.g += r.n; } return a.g ? Math.floor(a.p / a.g) : null; }; })(),
     strike: (n, id) => { const r = n.byPid[id]; if (!r) return null; const s = E.sum(r.games.map(g => g?.frames?.strikes || 0)), o = E.sum(r.games.map(g => g?.frames?.strikeOpp || 0)); return o ? Math.round(s / o * 1000) / 10 : null; },
   };
   const mf = metricFns[metric] || metricFns.night;
-  const series = sel.map((id, i) => ({ name: P(id).name, color: PALETTE[i % PALETTE.length], values: nights.map(n => mf(n, id)) }));
-  const months = [...new Set(nights.map(n => n.month))];
-  const lastM = months.at(-1), prevM = months.at(-2);
-  const aggLast = lastM ? E.aggregate(S.data, nights.filter(n => n.month === lastM)) : {}, aggPrev = prevM ? E.aggregate(S.data, nights.filter(n => n.month === prevM)) : {};
-  const improve = prevM ? Object.values(aggLast).filter(s => s.games && aggPrev[s.id]?.games).map(s => ({ id: s.id, d: (s.avgExact - aggPrev[s.id].avgExact) / aggPrev[s.id].avgExact })).sort((a, b) => b.d - a.d) : [];
+  const series = sel.map((id, i) => ({ name: P(id).name, color: PALETTE[i % PALETTE.length], values: chartNights.map(n => mf(n, id)) }));
+  // This season against the one before it (the picked season, or the latest)
+  const thisZ = per.season, lastZ = thisZ && seasonsBowled().find(z => z.no === thisZ.no - 1);
+  const aggLast = thisZ ? E.aggregate(S.data, thisZ.nights) : {}, aggPrev = lastZ ? E.aggregate(S.data, lastZ.nights) : {};
+  const improve = lastZ ? Object.values(aggLast).filter(s => s.games && aggPrev[s.id]?.games).map(s => ({ id: s.id, d: (s.avgExact - aggPrev[s.id].avgExact) / aggPrev[s.id].avgExact })).sort((a, b) => b.d - a.d) : [];
 
   return `
   <div><h1 class="page-title">Statistics</h1><p class="page-intro">Every number is worked out from the scores as they were bowled. Stats that need frame-by-frame scoring only count games where frames were logged.</p></div>
-  <div class="controls"><div class="seg" role="group" aria-label="Period">${[['month', 'This month'], ['season', 'Season'], ['all', 'All-time']].map(([k, t]) => `<button data-q="period=${k}" aria-pressed="${period === k}">${t}</button>`).join('')}</div></div>
+  <div class="controls">${per.controls}</div>
 
   <section class="panel">
     <div class="panel-head"><h2>Leaderboard</h2>
@@ -941,8 +975,8 @@ pages.stats = () => {
 
   <div class="grid g2">
     ${roundsPanel(agg, nights)}
-    <section class="panel"><div class="panel-head"><h2>Monthly improvement</h2><span class="small muted">${lastM && prevM ? `${E.monthName(lastM, true)} vs ${E.monthName(prevM, true)}` : ''}</span></div>
-      ${improve.length ? `<div class="list">${improve.map(m => `<div class="list-row"><div class="grow">${who(m.id, { size: 26 })}</div><span class="val ${m.d >= 0 ? 'up' : 'down'}">${m.d >= 0 ? '+' : ''}${(m.d * 100).toFixed(1)}%</span></div>`).join('')}</div>` : empty('Needs two months of games', 'Shows each bowler’s average this month against last month.')}
+    <section class="panel"><div class="panel-head"><h2>Season improvement</h2><span class="small muted">${lastZ ? `${seasonShort(thisZ)} vs ${seasonShort(lastZ)}` : ''}</span></div>
+      ${improve.length ? `<div class="list">${improve.map(m => `<div class="list-row"><div class="grow">${who(m.id, { size: 26 })}</div><span class="val ${m.d >= 0 ? 'up' : 'down'}">${m.d >= 0 ? '+' : ''}${(m.d * 100).toFixed(1)}%</span></div>`).join('')}</div>` : empty(thisZ ? 'No season before this one' : 'No games yet', 'Shows each bowler’s average this season against the season before.')}
     </section>
   </div>`;
 };
@@ -985,8 +1019,8 @@ function countBoard(board, nights) {
     <p class="small faint">${note}${missing ? ` ${missing} game${missing === 1 ? ' has' : 's have'} only a final score on file, so ${missing === 1 ? 'it isn’t' : 'they aren’t'} counted here.` : ''}</p>`;
 }
 pages.leaderboards = () => {
-  const { board = 'games', period = 'all' } = q();
-  const nights = standingsFor(period).nights;
+  const { board = 'games' } = q();
+  const per = pickPeriod({ def: 'all' }), nights = per.nights;
   const games = nights.flatMap(n => n.rows.flatMap(r => r.totals.map((t, k) => t == null ? null : { pid: r.pid, v: t, date: n.date, k, n }))).filter(Boolean)
     .sort((a, b) => b.v - a.v || a.date.localeCompare(b.date));
   const series = nights.flatMap(n => n.rows.filter(r => r.n === 3).map(r => ({ pid: r.pid, v: r.series, date: n.date, totals: r.totals, n })))
@@ -1000,7 +1034,6 @@ pages.leaderboards = () => {
     }
     return out.reverse(); };
   const boards = [['games', 'Top games'], ['series', 'Top series'], ['history', 'Record history'], ['strikes', 'Strikes'], ['spares', 'Spares'], ['turkeys', 'Turkeys'], ['fifties', '150 games'], ['hundreds', '200 games']];
-  const periods = [['month', 'This month'], ['season', 'Season'], ['all', 'All-time']];
   // Phone-friendly rows (Nick, Oct 28 2026): rank, score, bowler, and the date + detail on a second line.
   const row = (x, i, extra) => `<div class="lb-row${i < 3 ? ` top3 p${i + 1}` : ''}"><span class="lb-rank">${medal(i + 1)}</span><span class="lb-score">${scoreSpan(x.v)}</span><div class="lb-who">${who(x.pid, { size: 30, nick: false })}<a class="lb-meta" href="#/night/${x.date}">${fmtDate(x.date, { month: 'short', day: 'numeric' })} · ${extra}</a></div></div>`;
   let body = '';
@@ -1020,7 +1053,7 @@ pages.leaderboards = () => {
   return `
   <div><h1 class="page-title">Leaderboards</h1><p class="page-intro">The highest scores ever bowled in the league, plus who has the most strikes, spares, Turkeys and 150 games. Scratch scores, no handicap.</p></div>
   <div class="controls lb-controls"><div class="seg" role="group" aria-label="Board">${boards.map(([k, t]) => `<button data-q="board=${k}" aria-pressed="${board === k}">${t}</button>`).join('')}</div>
-  ${board === 'history' ? '' : `<div class="seg" role="group" aria-label="Period">${periods.map(([k, t]) => `<button data-q="period=${k}" aria-pressed="${period === k}">${t}</button>`).join('')}</div>`}</div>
+  ${board === 'history' ? '' : per.controls}</div>
   <section class="panel">${body}</section>`;
 };
 
@@ -1096,6 +1129,7 @@ pages.faq = () => {
     qa('What do wins and losses mean?', `<p>Every game, you play everyone else who bowled that game. Beat someone and it's a win, lose to them and it's a loss, same score is a tie. Game 1 is compared with game 1, game 2 with game 2, and so on.</p><p>With ${S.active.length || 16} bowlers, that's up to ${opp} matchups a game and ${opp * 3} a night. Win % counts ties as half a win. A <b>winning night</b> means more wins than losses that night. Wins and losses are always scratch, with no handicap.</p>`),
     qa('How do league points work?', `<p>Each week everyone is ranked by series, and points go by finishing place:</p><p class="faq-points">${cfg.points.map((p, i) => `<span><b>${E.ordinal(i + 1)}</b>${p}</span>`).join('')}<span><b>${E.ordinal(cfg.points.length + 1)}+</b>${cfg.minimum}</span></p><p>Everyone who bowls gets at least ${cfg.minimum} point. If two people tie, they split the points for the places they share. Two bowlers tied for 2nd each get ${(cfg.points[1] + cfg.points[2]) / 2}.</p>`),
     qa('How does the monthly championship work?', `<p>Your points from every night in a calendar month add up. Most points after the last ${esc(L.weekday)} of the month wins the title and a trophy on the site. Ties are broken by game wins that month, then total pins. Points start from zero each month.</p>${(cfg.combine || []).length ? `<p>${cfg.combine.map(g => `<b>${esc(E.monthName(`${g[0]}/${g.at(-1).slice(5)}`))}</b> is one title race`).join('; ')}, since the season starts late in October.</p>` : ''}`),
+    qa('How do seasons work?', `<p>Every month is its own season, and points, the crown and the top hat start fresh on its first ${esc(L.weekday)}.${(cfg.combine || []).length ? ` The one exception is ${cfg.combine.map(g => `<b>${esc(E.monthName(`${g[0]}/${g.at(-1).slice(5)}`))}</b>`).join(' and ')}, which counts as one season.` : ''}</p><p>On <a href="#/standings">Standings</a>, Statistics, Leaderboards and every bowler’s profile you can switch between <b>Week</b>, <b>Season</b> and <b>All-time</b>, then pick which week or season you want. Old seasons never go away.</p>`),
     qa('What do the crown and top hat mean?', `<p>Two bragging rights show on your picture everywhere on the site, for the current season. The <b>gold crown 👑</b> goes to the <b>highest average</b> (you need at least 2 nights bowled, except after week 1 when everyone counts). The <b>silver top hat 🎩</b> goes to whoever has the <b>most points</b>. Have both and you wear the crown on top of the hat.</p>`),
     qa(hFrom ? `Is the first month scratch or handicap?` : `Is it scratch or handicap?`, hFrom ? `<p>${esc(firstMonth)} is <b>scratch</b>: weekly finishes and points go by actual pins. Starting in <b>${esc(hFrom)}</b>, weekly finishes and championship points go by <b>handicap series</b>. By then everyone has an average, so the handicap is fair.</p>` : `<p><b>Scratch.</b> Weekly finishes, championship points and standings all go by actual pins, with no handicap. Handicap is only used to keep team scores even on team nights.</p>`),
   ])}
@@ -1177,7 +1211,7 @@ pages.night = date => {
     ${broken.length ? `<h3 style="margin-top:6px">Records broken</h3><div class="rec-list">${broken.map(r => `<div class="rec stack"><div class="t">${esc(r.title)}</div>${who(r.holder, { size: 24 })}<div class="v">${esc(r.value)}</div></div>`).join('')}</div>` : ''}
     </section>
   <section class="panel"><div class="panel-head"><h2>Standings</h2><span class="small muted">${n.handicap ? 'Ranked on handicap series, which decides the points. ' : 'Ranked on scratch series. '}Tap “Frames” to see every frame.</span></div>
-    ${n.rows.some(r => r.games.some(g => g?.str)) ? `<p style="margin:0 0 10px"><a class="btn small" href="#/standings?wk=${weekNo(n)}&fr=1">See everyone’s frames at once →</a></p>` : ''}
+    ${n.rows.some(r => r.games.some(g => g?.str)) ? `<p style="margin:0 0 10px"><a class="btn small" href="#/standings?view=week&wk=${weekNo(n)}&fr=1">See everyone’s frames at once →</a></p>` : ''}
     ${resultCards(n, before)}
     <div class="tbl res-table"><table><thead><tr><th class="l">#</th><th class="l">Bowler</th><th class="l">Games and series</th>${n.handicap ? '<th>Hdcp</th><th>Hdcp series</th>' : ''}<th>W-L</th><th>Pts</th><th>vs avg</th></tr></thead><tbody>
     ${[...n.rows].sort((a, b) => a.pointsPlace - b.pointsPlace || b.series - a.series).map(r => { const avg = before[r.pid]?.avgExact; const d = avg != null ? Math.round(r.series - avg * r.n) : null; const hasFr = r.games.some(g => g?.str); const pl = r.pointsPlace; return `

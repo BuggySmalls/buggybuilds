@@ -23,6 +23,7 @@
         "end": null
       }
     ],
+    "monthlySeasons": true,
     "skipDates": [],
     "handicap": {
       "basis": 200,

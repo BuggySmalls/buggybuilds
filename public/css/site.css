@@ -2210,3 +2210,11 @@ svg.lk{flex:none;width:18px;height:18px;color:#8A82A0}
 .bd-pic>b{position:absolute;right:-4px;bottom:0;padding:2px 7px;border-radius:99px;background:#111;color:var(--lime);font:400 16px/1.1 var(--pixel)}
 /* team board projections (Dec 30 2026) */
 .tb-proj{display:block;margin-top:6px;font-weight:700;font-size:.86rem}.tb-proj b{font-size:1.15em}.tb-who.tb-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:2px 18px;width:100%;opacity:1;margin-top:4px}.tb-pl{display:flex;justify-content:space-between;gap:8px;min-width:0}.tb-pl .plink{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb-pl b{font-weight:800}
+
+/* Week / Season / All-time picker + Season by season table (Nick, Dec 31 2026) */
+.szn-won{margin:0;align-self:flex-start;padding:10px 14px;border-radius:12px;background:rgba(17,17,17,.88);font:600 14px/1.4 var(--body)}
+.szn-tbl th,.szn-tbl td{white-space:nowrap}
+.szn-pick{display:block;width:100%;min-height:44px;padding:4px 0;border:0;background:none;color:#7B2FF7;font:600 14px/1.2 var(--body);text-align:left;cursor:pointer}
+.szn-pick b{display:block;font-weight:800}
+.szn-pick small{display:block;font-weight:600;color:#6B5E85}
+.tbl .szn-tbl tbody tr.on td{background:#FFF7C2}

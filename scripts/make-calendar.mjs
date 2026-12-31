@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { scheduleDates, zonedTime, monthName, periodKey } from '../public/js/engine.js';
 
 const SITE = 'https://cerealbowlers.org';
-const REVISION = 2, REVISED_AT = '20261021T110000Z'; // Oct 21 2026: Oct + Nov combined into one title race
+const REVISION = 3, REVISED_AT = '20261231T140000Z'; // Dec 31 2026: seasons run by month, so the schedule goes to the end of March and that month's championship night moved
 
 export function buildCalendar() {
   const raw = JSON.parse(readFileSync(new URL('../public/data/league.json', import.meta.url)));

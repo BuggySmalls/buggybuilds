@@ -4,7 +4,7 @@
 // Only add to the list: bowlers' picks are saved by key, so never rename or reuse a key. Retired keys: comboMeal, allYouCanEat, slingshot,
 // jekyllHyde, spareChange, podiumRegular, kingslayer, dejaVu, heavyHitter, spareParts, solidGold,
 // whoHurtYou (pulled by Nick Dec 22 2026).
-import { BADGES, LEVELS, badgeLevel, teamResults, sum, parseFrames, betWinnerFix, betSettled, betPurse, betAmount, months, monthName, standings, seasonOf } from './engine.js';
+import { BADGES, LEVELS, badgeLevel, teamResults, sum, parseFrames, betWinnerFix, betSettled, betPurse, betAmount, months, monthName, standings, seasonOf, seasonList } from './engine.js';
 
 const shameKeys = new Set(BADGES.filter(b => b.tone === 'shame').map(b => b.key));
 const EASY = [1, 3, 5, 10, 25], HARD = [1, 2, 3, 5, 10], COMMON = [5, 10, 25, 50, 100];
@@ -210,7 +210,7 @@ export function unlocks(data, nights, achievements, bets = [], attendance = {}, 
   // finished title races: who was last (Last Place Has a Pool)
   const today = new Date().toISOString().slice(0, 10), races = nights.length ? months(data, nights, today).filter(m => m.done).map(m => {
     const need = Math.ceil(m.nights.length / 2), q = m.table.filter(r => r.nights >= need);
-    const end = m.nights.at(-1).date, szn = (data.league?.seasons || []).findIndex(z => end >= z.start && (!z.end || end <= z.end)) + 1;
+    const end = m.nights.at(-1).date, szn = seasonList(data).findIndex(z => end >= z.start && (!z.end || end <= z.end)) + 1;
     return { ...m, szn: szn || null, lastId: q.length >= 4 ? q.at(-1).id : null }; }) : [];
   // Golden Parachute: place in the season standings (points) after each night vs the night before
   const falls = {};
@@ -220,7 +220,7 @@ export function unlocks(data, nights, achievements, bets = [], attendance = {}, 
         if (prev) for (const [pid, was] of Object.entries(prev)) if (rank[pid] && rank[pid] - was >= 3) (falls[pid] ||= []).push({ date: n.date, detail: `${ordinalish(was)} to ${ordinalish(rank[pid])}` });
         prev = rank; }); } }
   // finished seasons for Nowhere Else to Be
-  const doneSeasons = (data.league?.seasons || []).filter(z => z.end && z.end < today).map(z => ({ name: z.name, nights: nights.filter(n => n.date >= z.start && n.date <= z.end) })).filter(z => z.nights.length >= 4);
+  const doneSeasons = seasonList(data).filter(z => z.end && z.end < today).map(z => ({ name: z.name, nights: nights.filter(n => n.date >= z.start && n.date <= z.end) })).filter(z => z.nights.length >= 4);
   const pairs = (data.teamPairs || []).filter(x => Array.isArray(x) && x[0] !== x[1]);
   for (const p of data.players) {
     const ach = achievements[p.id] || {}, byNight = {};

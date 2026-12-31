@@ -288,12 +288,28 @@ export function longestNightStreak(nights, pid, want) {
 /* ------------------------------------------------------------------ *
  * Season slices
  * ------------------------------------------------------------------ */
+/** Every season in order. With league.monthlySeasons (Nick, Dec 31 2026: "each month is a season") the open-ended last
+ *  season stops at the end of its month and every month after it is a season of its own, starting on that month's first
+ *  league night. Nobody has to add them. Always reaches at least 11 weeks past the last logged night. */
+export function seasonList(data) {
+  const L = data.league || {}, list = L.seasons || [], last = list.at(-1);
+  if (!L.monthlySeasons || !last || last.end) return list;
+  const out = list.slice(0, -1), logged = (data.events || []).reduce((m, e) => (e.date > m ? e.date : m), last.start);
+  const a = addDays(last.start, 7 * 15), b = addDays(logged, 7 * 11), until = a > b ? a : b;
+  for (let d = last.start, key = null; d <= until; d = addDays(d, 7)) {
+    const k = periodKey(data, d); if (k === key) continue;
+    const [y, m, m2] = k.split(/[-/]/).map(Number);
+    out.push({ name: key ? monthName(k) : last.name || monthName(k), start: d, end: new Date(Date.UTC(y, m2 || m, 0)).toISOString().slice(0, 10) });
+    key = k;
+  }
+  return out;
+}
 export function seasonOf(data, date) {
-  const seasons = data.league?.seasons || [];
+  const seasons = seasonList(data);
   return seasons.find(s => date >= s.start && (!s.end || date <= s.end)) || null;
 }
 export function currentSeason(data, today) {
-  const seasons = data.league?.seasons || [];
+  const seasons = seasonList(data);
   return seasons.find(s => today >= s.start && (!s.end || today <= s.end)) || [...seasons].reverse().find(s => s.start <= today) || seasons[0] || null;
 }
 
@@ -349,7 +365,7 @@ export function championships(data, nights, today) {
 export function scheduleDates(data) {
   const L = data.league || {};
   const out = [];
-  for (const s of L.seasons || []) {
+  for (const s of seasonList(data)) {
     const start = new Date(s.start + 'T12:00:00Z');
     const end = new Date((s.end || addDays(s.start, 7 * 15)) + 'T12:00:00Z');
     for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 7)) {

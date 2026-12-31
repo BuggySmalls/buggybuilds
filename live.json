@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-31T01:45:02Z",
+  "fetchedAt": "2026-12-31T01:52:52Z",
   "live": [
     {
       "date": "2026-12-16",
@@ -350,6 +350,56 @@
       "ok": true,
       "at": 1798678660173,
       "sheet": 26
+    },
+    {
+      "date": "2026-12-30",
+      "pid": "curran",
+      "game": 2,
+      "lane": 2,
+      "score": 128,
+      "ok": true,
+      "at": 1798681625577,
+      "sheet": 27
+    },
+    {
+      "date": "2026-12-30",
+      "pid": "poopbird",
+      "game": 2,
+      "lane": 2,
+      "score": 135,
+      "ok": true,
+      "at": 1798681625577,
+      "sheet": 27
+    },
+    {
+      "date": "2026-12-30",
+      "pid": "liam",
+      "game": 2,
+      "lane": 2,
+      "score": 108,
+      "ok": true,
+      "at": 1798681625577,
+      "sheet": 27
+    },
+    {
+      "date": "2026-12-30",
+      "pid": "fontes",
+      "game": 2,
+      "lane": 2,
+      "score": 115,
+      "ok": true,
+      "at": 1798681625577,
+      "sheet": 27
+    },
+    {
+      "date": "2026-12-30",
+      "pid": "garrison",
+      "game": 2,
+      "lane": 2,
+      "score": 120,
+      "ok": true,
+      "at": 1798681625577,
+      "sheet": 27
     }
   ],
   "teams": {
@@ -1093,6 +1143,27 @@
         "liam": 91,
         "fontes": 88,
         "garrison": 116
+      },
+      "status": "approved"
+    },
+    {
+      "id": 27,
+      "date": "2026-12-30",
+      "lane": 2,
+      "game": 2,
+      "pids": [
+        "curran",
+        "poopbird",
+        "liam",
+        "fontes",
+        "garrison"
+      ],
+      "scores": {
+        "curran": 128,
+        "poopbird": 135,
+        "liam": 108,
+        "fontes": 115,
+        "garrison": 120
       },
       "status": "approved"
     },

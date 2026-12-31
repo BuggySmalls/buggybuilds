@@ -4,6 +4,7 @@
 // No bell item on purpose (Nick: notifications are only for things that need an answer).
 import { settleRoles } from './games.js';
 import { teamColor } from './attend.js';
+import { insights } from './insights.js';
 let C; // { S, E, pages, esc, avatar, pl, P, empty, fmtDate, weekNo, awardsFor, scoreSpan }
 const plus = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`;
 const pins = v => `${v} pin${v === 1 ? '' : 's'}`, pts = v => `${v} point${v === 1 ? '' : 's'}`;
@@ -39,6 +40,22 @@ function highlights(x) {
   if (x.dn && x.dn.series < r.series) out.push(['Held off', `${name(x.dn.pid)} by ${pins(r.series - x.dn.series)}`]);
   return out;
 }
+// "Your game" (Nick, Dec 31 2026): what to work on, from this bowler's own frames (insights.js)
+const they = t => t.replace(/You’re/g, 'They’re').replace(/Yours/g, 'Theirs').replace(/\bYour\b/g, 'Their').replace(/\byour\b/g, 'their').replace(/\bYou\b/g, 'They').replace(/\byou\b/g, 'they');
+function yourGame(x, own) {
+  const { S, E, esc, P } = C, g = insights(S.data, S.nights, x.pid, x.n.idx); if (!g) return '';
+  const say = t => esc(own ? t : they(t)), now = g.compare?.now, was = g.compare?.was, one = v => (Math.round(v * 10) / 10).toFixed(1), pc = v => `${Math.round(v * 100)}%`;
+  const cell = (name, k, fmt) => { if (now?.[k] == null) return ''; const a = fmt(now[k]), b = was?.[k] == null ? null : fmt(was[k]), d = b == null || a === b ? 0 : now[k] - was[k];
+    return `<div><span>${name}</span><b>${a}</b>${b == null ? '' : `<em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '▲ ' : d < 0 ? '▼ ' : ''}usually ${b}</em>`}</div>`; };
+  const cells = cell('First ball', 'first', one) + cell('Strikes', 'strike', pc) + cell('Spares', 'spare', pc), a = g.away;
+  const top = g.strength, spot = top && (top.rank === 1 ? 'Best in the league' : `${E.ordinal(top.rank)} best in the league`);
+  return `<section class="panel rx-in"><div class="panel-head"><h2>${own ? 'Your game' : `${esc(P(x.pid).name)}’s game`}</h2></div>
+    ${cells ? `<div class="rx-cells">${cells}</div>` : ''}
+    ${a && a.gain >= 5 ? `<div class="rx-away"><b>The one that got away</b><p>${say(`Game ${a.game}, frame ${a.frame}: ${a.left} pin${a.left === 1 ? '' : 's'} left and the spare didn’t go. Make it and that ${a.from} is a ${a.to}`)}${a.moved ? say(a.place === 1 ? ', and you win the night.' : `, and you finish ${E.ordinal(a.place)} instead of ${E.ordinal(x.r.place)}.`) : '.'}</p></div>` : ''}
+    ${g.levers.length ? `<h3>Work on this</h3><ol class="rx-tips">${g.levers.map(l => `<li><div><b>${say(l.title)}</b><p>${say(l.text)}</p></div><span class="rx-pins"><b>+${Math.round(l.pins)}</b>a ${l.per}</span></li>`).join('')}</ol>` : ''}
+    ${top ? `<h3>Keep doing this</h3><p class="rx-keep"><b>${esc(top.title)}.</b> ${spot}: ${esc(top.say)}.</p>` : ''}
+    <p class="small muted">${g.levers.length ? say(`From your last ${g.games} games with frames, up to this night. The pin numbers are estimates.`) : `Tips start once there are 3 games with frames on file. ${g.games} so far.`}</p></section>`;
+}
 function shareText(x) {
   const { P, E, S } = C, { r, n } = x, L = [];
   L.push(`🎳 ${P(x.pid).name}, week ${C.weekNo(n)}: ${r.totals.map(v => v ?? '–').join(' / ')} = ${r.series}`, `${E.ordinal(r.place)} of ${n.rows.length}, ${plus(r.points)} pts, now ${E.ordinal(x.cur.rank)} in the league`);
@@ -63,6 +80,7 @@ function page(id) {
     <div><span>Average</span><b>${avgWas != null ? `${avgWas} <i>→</i> ` : ''}${avgNow}</b><em class="${avgWas == null || avgNow === avgWas ? '' : avgNow > avgWas ? 'up' : 'down'}">${avgWas == null || avgNow === avgWas ? `${cur.points} points total` : `${plus(avgNow - avgWas)} · ${cur.points} points total`}</em></div></div>
     ${x.above ? `<p class="small muted">${x.above.points === cur.points ? `Tied on points with ${pl(x.above.id)}.` : `${pts(Math.round((x.above.points - cur.points) * 10) / 10)} behind ${pl(x.above.id)} for ${E.ordinal(cur.rank - 1)}.`}</p>` : '<p class="small muted">Top of the league.</p>'}
     <p class="small muted">Beat the field ${r.w} time${r.w === 1 ? '' : 's'}, lost ${r.l}${r.t ? `, tied ${r.t}` : ''}, game by game.</p></section>
+  ${yourGame(x, pid === me)}
   ${hl.length ? `<section class="panel"><div class="panel-head"><h2>Highlights</h2></div><ul class="rx-hl">${hl.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></section>` : ''}
   <section class="panel"><div class="panel-head"><h2>Badges</h2><span class="small muted">${x.badges.length ? `${E.sum(x.badges.map(q => q.times))} that night` : ''}</span></div>${x.badges.length ? `<div class="rx-bd">${x.badges.map(({ b, times }) => `<button type="button" class="${b.tone === 'shame' ? 'shame' : ''}" data-badge="${esc(pid)}:${esc(b.key)}"><i>${esc(b.icon || '')}</i>${esc(b.name)}${times > 1 ? ` <b>×${times}</b>` : ''}</button>`).join('')}</div>` : '<p class="small muted">None that night.</p>'}</section>
   <div class="controls rx-foot"><button type="button" class="btn primary" data-recap-share="${esc(pid)}:${n.date}">Share this recap</button><a class="btn" href="#/night/${n.date}">Full results</a>${at > 0 ? `<a class="btn" href="${link(mine[at - 1])}">← Week ${C.weekNo(mine[at - 1])}</a>` : ''}${at < mine.length - 1 ? `<a class="btn" href="${link(mine[at + 1])}">Week ${C.weekNo(mine[at + 1])} →</a>` : ''}</div>`;

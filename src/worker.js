@@ -6,7 +6,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { handleMcp } from './mcp.js';
 import { parseFrames, nightDone, nightFromRows, liveRows } from '../public/js/engine.js';
-import { learnNames, matchNames, settleGame } from '../public/js/lane-names.js';
+import { learnNames, matchNames, norm, settleGame } from '../public/js/lane-names.js';
 import { hookLabel } from '../public/js/nudge-hooks.js';
 import { cleanRules } from '../public/js/clique-rules.js';
 // Nights from this date on turn official by themselves (earlier ones are all in league.json events)
@@ -1386,6 +1386,8 @@ export class Accounts extends DurableObject {
   matchScreen(L, date, lane, seen) {
     const learned = learnNames(this.sql.exec("SELECT date, lane, read, scores FROM sheets WHERE test = 0 AND status = 'approved' AND read IS NOT NULL ORDER BY COALESCE(decided_at, created_at), id").toArray().map(r => ({ date: r.date, lane: r.lane, read: JSON.parse(r.read), scores: JSON.parse(r.scores || '{}') })));
     const yes = new Set(this.withGuests(L, date, this.sql.exec('SELECT a.player_id AS pid FROM attendance t JOIN accounts a ON a.ukey = t.ukey WHERE t.date = ? AND t.going = 1', date).toArray().map(r => r.pid)));
+    // Names Nick settled in chat: liveAdd rows carry what the screen said in `as` (Dec 30 2026: ZACK on lane 1 = Bob Ross, not ZB)
+    for (const r of L.liveAdd || []) if (r.as) learned.push({ name: norm(r.as), pid: r.pid, date: r.date, lane: r.lane });
     return matchNames(seen, { people: this.merged(L).filter(p => p.active !== false), yes, learned, date, lane });
   }
   // A photo still waiting gets its names matched again, so fixing a name in game 1 also fixes the game 2 photo behind it

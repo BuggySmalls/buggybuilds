@@ -233,6 +233,7 @@
       "active": true,
       "aliases": [
         "Alek",
+        "Alec",
         "Butch",
         "W2B"
       ]
@@ -282,6 +283,12 @@
       "aliases": [
         "KDOT"
       ]
+    },
+    {
+      "id": "bob-ross",
+      "name": "Bob Ross",
+      "joined": "2026-12-28",
+      "active": true
     },
     {
       "id": "the-machine",
@@ -2001,7 +2008,12 @@
     {"date": "2026-12-23", "pid": "nick", "game": 3, "lane": 2, "score": 131, "frames": "6- X 1/ 7/ 8- 9- 72 8- 5/ X6-"},
     {"date": "2026-12-30", "pid": "james", "game": 1, "lane": null, "score": 113, "frames": "34 12 S8- -/ 7/ 7/ 9- X -7 9-"},
     {"date": "2026-12-30", "pid": "james", "game": 2, "lane": null, "score": 80, "frames": "18 61 35 1- -- 7- 8- -1 8/ X72"},
-    {"date": "2026-12-30", "pid": "james", "game": 3, "lane": null, "score": 98}
+    {"date": "2026-12-30", "pid": "james", "game": 3, "lane": null, "score": 98},
+    {"date": "2026-12-30", "pid": "buggy", "game": 1, "lane": 1, "score": 139, "frames": "4/ 7/ 6/ 7/ S8- 81 X 63 X 62", "as": "BUG"},
+    {"date": "2026-12-30", "pid": "tony", "game": 1, "lane": 1, "score": 123, "frames": "71 9/ X 35 9- X 9- 6- 33 X6/", "as": "TONY"},
+    {"date": "2026-12-30", "pid": "the-machine", "game": 1, "lane": 1, "score": 141, "frames": "6- X X S72 S8- -9 X 7- 5/ X9-", "as": "MACHIN"},
+    {"date": "2026-12-30", "pid": "way-2-butch", "game": 1, "lane": 1, "score": 94, "frames": "36 -3 6- 63 51 3- -7 3/ X 9/1", "as": "ALEC"},
+    {"date": "2026-12-30", "pid": "bob-ross", "game": 1, "lane": 1, "score": 122, "frames": "-- 7- 9- X 7/ 2- 6/ X X 62", "as": "ZACK"}
   ],
   "athletes": {
     "note": "Cereal Athletes (Nick, Dec 21 2026). Golf pulled from 18Birdies; 9-hole rounds double, two same-day nines on one course add up; status scramble/partial rounds don't count.",

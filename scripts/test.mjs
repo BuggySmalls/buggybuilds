@@ -20,7 +20,7 @@ const base = () => ({
 // --- matching a scoreboard photo to bowlers (real screen names from Dec 16 + 23 2026)
 { const people = JSON.parse(readFileSync(new URL('../public/data/league.json', import.meta.url))).players;
   const yes = new Set(['curran', 'poopbird', 'queue', 'nick', 'n8', 'natehasboobs', 'kayleigh', 'buggy', 'liam', 'james']);
-  const m = (names, o = {}) => matchNames(names.map(([name, total]) => ({ name, total })), { people: [...people, { id: 'nick', name: 'Nick' }], yes, date: '2026-12-30', lane: 2, ...o }).map(r => r.pid + (r.unsure ? '?' : ''));
+  const m = (names, o = {}) => matchNames(names.map(([name, total]) => ({ name, total })), { people, yes, date: '2026-12-30', lane: 2, ...o }).map(r => r.pid + (r.unsure ? '?' : ''));
   eq(m([['CURRAN', 177], ['POOPBIR', 113], ['Q', 105], ['NICK', 94]]), ['curran', 'poopbird', 'queue', 'nick'], 'every name on Dec 23 lane 2');
   eq(m([['SCOOT', 110], ['J', 98], ['KAY', 72]]), ['n8', 'natehasboobs', 'kayleigh?'], 'every name on Dec 23 lane 4');
   eq(m([['BUG', 111], ['LOTLIZ', 121], ['JAMES', 79]]), ['buggy?', 'liam', 'james'], 'every name on Dec 23 lane 1');

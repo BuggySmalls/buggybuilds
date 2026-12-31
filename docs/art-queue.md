@@ -2,7 +2,7 @@
 
 The daily art run (a scheduled task) works top to bottom: **at least 2 new titles and 2 new emblems every day**, built, checked and live on cerealbowlers.org. Nick greenlights every idea before it goes on this list (Dec 19 2026 list of 50); never build something that isn't here.
 
-When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #116), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
+When an item ships, move it to **Done** with the date and keys. Every run also pitches **1–3 new title/emblem ideas** (Nick, Dec 21 2026), numbered on from the last one (next is #119), and logs them under **Pitched** so they're never repeated. Nick tells Claude in any chat which ones he greenlights, and they move to Up next.
 
 ## Artist notes (Nick, Dec 19 2026 — follow every one)
 - Title jokes in the voice of Norm Macdonald, Shane Gillis, Dave Chappelle or Mitch Hedberg: dry, edgy, a little sideways. Names below are approved; don't rename.
@@ -93,6 +93,11 @@ Dec 30 2026 (queue still empty, nothing shipped):
 - **#113 Kept the Receipt** — win a betcha against a bowler who beat you in an earlier betcha. Emblem: a long thermal receipt curling off the counter, one line item "1 PIN", a red RETURNED stamp across it, bold ink with one flat red. Banner: a customer-service counter under a fluorescent RETURNS sign.
 - **#114 Left on Read** — you offer a betcha and the other bowler never takes it or chickens out before first ball (still open at the lock, from the stored betchas). Emblem: a phone face-up on a bar napkin next to a sweating, untouched pint, one sent bubble on the screen and "Delivered" under it, Blender night shot.
 - **#115 New Year, Same Guy** — your first league game of a calendar year lands within 5 pins of your last game of the year before. Emblem: a gym key-tag card with a pin logo, still sealed in its shrink-wrap, Blender plastic study (the resolution, unopened).
+
+Dec 31 2026 (queue still empty, nothing shipped):
+- **#116 Dry January** — not one strike in any game you bowl in January (month finished, 2+ January nights). Emblem: a champagne bottle still in its foil and wire cage, the cork shaped like a pin's head, standing in an ice bucket that has melted to water, Blender glass and condensation study. Banner: a black-tie party table at 1 a.m., confetti, everyone gone, the one sealed bottle at the right.
+- **#117 Mailed It In** — all three games of a night within 3 pins of each other, every one under your average coming in. Emblem: a manila interoffice envelope with the red string tie, every routing line crossed out, the last one says "PIN", bold ink with one flat manila color. Banner: a wall of steel office mail slots, one slot stuffed.
+- **#118 Rolled Over and Went to Sleep** — a 10th frame of X then two zeros (`X--`): finished strong, then nothing. Emblem: a DO NOT DISTURB door hanger hung on a pin's neck, crisp hotel cardstock, Blender. Banner: a dim motel corridor at night, the hanger on the one closed door at the right.
 
 ## Done
 - 2026-12-30 · Nick: "110 YES make it now". #110 Two in the Pink, One in the Stink (`pinkStink`, two strikes in a row then a gutter (0 on the first ball, not a foul) the very next frame, one per game, HARD, Hall of Shame; Liam Nov 4 and Sydney Dec 9 already have it). Emblem `emPinkStink` "Custom Drilled" = Blender macro in ball-ad studio light (strip softboxes, magenta/cyan rims): black-teal pearl coverstock, glossy pink urethane finger inserts, a crusted brown thumb slug, circle crop with a gunmetal bezel. Banner = a pro-shop drilling spec sheet, navy ink on vellum, the grip drawn sideways at the right (thumb left, fingers stacked, so it never reads as a face), centre lines, SPAN 4¼", callouts F1 · PINK / F2 · PINK / T · STINK, a red DO NOT CLEAN stamp, `cls: 'drill'`, Saira Condensed. Scripts: art-src/pinkStink/ (grip.py, crop.py, spec.py)

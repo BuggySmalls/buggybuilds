@@ -809,9 +809,7 @@ pages.player = id => {
     <div class="head-badges"><span class="hb-label">Badges <b>${Object.values(earned).reduce((a, e) => a + e.count, 0)}</b></span>${miniBadges(id, 16, true)}</div>
   </section>
 
-  <div class="controls">${S.me?.playerId !== id && !S.apiDown ? `<a class="btn primary" href="#/player/${esc(id)}?betcha">Betcha</a>` : ''}<a class="btn" href="#/rivalries?a=${esc(id)}">Compare with another bowler</a>${recapLink(id)}${!p.claimed && !S.apiDown && !S.me ? `<a class="btn" href="#/join?claim=${esc(id)}">This is me</a>` : ''}</div>
-  ${profileBets(id)}
-  ${profileCallouts(id)}
+  <div class="controls">${S.me?.playerId !== id && !S.apiDown ? `<a class="btn primary" href="#/player/${esc(id)}?betcha">Betcha</a>` : S.games?.bets?.some(b => b.from === id || b.to === id) ? `<a class="btn" href="#/player/${esc(id)}?betcha">My betchas</a>` : ''}<a class="btn" href="#/rivalries?a=${esc(id)}">Compare with another bowler</a>${recapLink(id)}${!p.claimed && !S.apiDown && !S.me ? `<a class="btn" href="#/join?claim=${esc(id)}">This is me</a>` : ''}</div>
 
   ${bySeason.length ? seasonTablePanel(id, per, bySeason, career) : ''}
   ${myNights.length ? `<div class="controls" id="stats">${per.controls}${per.week ? `<a class="btn" href="#/night/${per.week.date}">That night’s results</a>` : ''}</div>` : ''}
@@ -846,7 +844,10 @@ pages.player = id => {
     ${others.length ? `<div class="tbl"><table><thead><tr><th class="l">Opponent</th><th>W-L-T</th><th>Games</th><th>Avg margin</th><th></th></tr></thead><tbody>
     ${others.map(({ o, h }) => `<tr><td class="l">${who(o.id, { size: 28 })}</td><td><b class="${h.w > h.l ? 'up' : h.w < h.l ? 'down' : ''}">${h.w}-${h.l}-${h.t}</b></td><td>${h.games}</td><td>${(h.aAvg - h.bAvg > 0 ? '+' : '') + n1(h.aAvg - h.bAvg)}</td><td class="txt"><a href="#/rivalries?a=${esc(id)}&b=${esc(o.id)}">Rivalry</a></td></tr>`).join('')}
     </tbody></table></div>` : empty('No matchups yet')}
-  </section>`;
+  </section>
+
+  ${profileBets(id)}
+  ${profileCallouts(id)}`;   // last on the page (Nick, Dec 31 2026); the Betcha button up top jumps here
 };
 
 // Up to two badges a bowler picks to show off next to their name (only ones they've earned).
@@ -1479,8 +1480,11 @@ window.addEventListener('hashchange', () => {
   if (/[?&]results\b/.test(location.hash)) requestAnimationFrame(() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   for (const k of ['chat', 'achievements']) if (new RegExp(`[?&]${k}\\b`).test(location.hash)) requestAnimationFrame(() => document.getElementById(k)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   if (/[?&]settle\b/.test(location.hash)) requestAnimationFrame(() => document.getElementById('settle')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  if (/[?&]betcha\b/.test(location.hash)) requestAnimationFrame(() => { const el = document.getElementById('betcha'); if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.querySelector('input')?.focus({ preventScroll: true }); });
+  if (/[?&]betcha\b/.test(location.hash)) requestAnimationFrame(toBetcha);
 });
+function toBetcha() { const el = document.getElementById('betcha'); if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.querySelector('input')?.focus({ preventScroll: true }); }
+// Tapping Betcha again when the address already ends in ?betcha doesn't change the page, so jump by hand
+document.addEventListener('click', e => { const a = e.target.closest('a[href$="?betcha"]'); if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); toBetcha(); } });
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-q],[data-toggle-player],[data-share],[data-recap]'); if (!b) return;

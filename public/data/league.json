@@ -291,6 +291,24 @@
       "active": true
     },
     {
+      "id": "katiesears",
+      "name": "katiesears",
+      "joined": "2026-12-28",
+      "active": true
+    },
+    {
+      "id": "bella",
+      "name": "Bella",
+      "joined": "2026-12-30",
+      "active": true
+    },
+    {
+      "id": "garrison",
+      "name": "Garrison",
+      "joined": "2026-12-30",
+      "active": true
+    },
+    {
       "id": "the-machine",
       "name": "The Machine",
       "joined": "2026-11-25",
@@ -1726,7 +1744,7 @@
       }
     },
     "2026-12-16": { "guests": ["k8lyn"], "add": { "k8lyn": "Team Blue" }, "avgs": { "k8lyn": 73 }, "scene": "ufo", "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
-    "2026-12-30": { "scene": "move", "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00", "guests": ["liam"], "remove": ["vinny"] },
+    "2026-12-30": { "scene": "move", "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00", "guests": ["liam", "kate"], "add": { "kate": "Team Blue" }, "remove": ["vinny"] },
     "2027-01-13": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
     "2027-01-27": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
     "2027-02-10": { "teams": 2, "names": ["Team Red", "Team Blue"], "drawTime": "19:00" },
@@ -2033,7 +2051,22 @@
     {"date": "2026-12-30", "pid": "tony", "game": 2, "lane": 1, "score": 89, "frames": "7- 6/ 34 7- S72 18 9- 3/ 54 31", "as": "TONY"},
     {"date": "2026-12-30", "pid": "the-machine", "game": 2, "lane": 1, "score": 130, "frames": "X 9/ 63 7- 7- X 8/ 7- 71 X63", "as": "MACHIN"},
     {"date": "2026-12-30", "pid": "way-2-butch", "game": 2, "lane": 1, "score": 91, "frames": "62 35 7- 44 3/ 25 81 X 1- 9/X", "as": "ALEC"},
-    {"date": "2026-12-30", "pid": "bob-ross", "game": 2, "lane": 1, "score": 104, "frames": "2- 3/ 9- 9- -- 63 S71 -/ X 9-", "as": "ZACK"}
+    {"date": "2026-12-30", "pid": "bob-ross", "game": 2, "lane": 1, "score": 104, "frames": "2- 3/ 9- 9- -- 63 S71 -/ X 9-", "as": "ZACK"},
+    {"date": "2026-12-30", "pid": "buggy", "game": 3, "lane": 1, "score": 131, "frames": "72 63 7- 7/ X 2/ 7/ 61 27 9/7", "as": "BUG"},
+    {"date": "2026-12-30", "pid": "tony", "game": 3, "lane": 1, "score": 106, "frames": "-9 36 3/ 3- 43 9/ X 9- 9- 8-", "as": "TONY"},
+    {"date": "2026-12-30", "pid": "the-machine", "game": 3, "lane": 1, "score": 102, "frames": "9- 42 9- S81 9/ 1/ 72 9/ 71 16", "as": "MACHIN"},
+    {"date": "2026-12-30", "pid": "way-2-butch", "game": 3, "lane": 1, "score": 141, "frames": "2/ 9- 7- S81 9/ X X 35 S81 6/9", "as": "ALEC"},
+    {"date": "2026-12-30", "pid": "bob-ross", "game": 3, "lane": 1, "score": 122, "frames": "9/ 7- 4/ 6/ 3/ 8/ 8- 7/ 32 7-", "as": "ZACK"},
+    {"date": "2026-12-30", "pid": "vcosta99", "game": 1, "lane": 3, "score": 90, "frames": "18 9- -6 63 8- 72 32 8/ 8- 72", "as": "VIC"},
+    {"date": "2026-12-30", "pid": "deedra", "game": 1, "lane": 3, "score": 120, "frames": "81 S7- X S72 8- X 6- 9- 9- XX8", "as": "DEEDRA"},
+    {"date": "2026-12-30", "pid": "katiesears", "game": 1, "lane": 3, "score": 82, "as": "KATIE"},
+    {"date": "2026-12-30", "pid": "bella", "game": 1, "lane": 3, "score": 98, "as": "BELLA"},
+    {"date": "2026-12-30", "pid": "kate", "game": 1, "lane": 3, "score": 88, "as": "K8"},
+    {"date": "2026-12-30", "pid": "vcosta99", "game": 2, "lane": 3, "score": 102, "frames": "3- 7- 5- 34 -6 63 -/ 9/ X 17", "as": "VIC"},
+    {"date": "2026-12-30", "pid": "deedra", "game": 2, "lane": 3, "score": 158, "frames": "4/ 5/ 9- X 9- 9/ X X 18 8/8", "as": "DEEDRA"},
+    {"date": "2026-12-30", "pid": "katiesears", "game": 2, "lane": 3, "score": 88, "frames": "7- -7 -1 16 52 4- 1- X X S8-", "as": "KATIE"},
+    {"date": "2026-12-30", "pid": "bella", "game": 2, "lane": 3, "score": 118, "frames": "9- 9- 62 X 9/ 9/ 8- 9- 7/ 16", "as": "BELLA"},
+    {"date": "2026-12-30", "pid": "kate", "game": 2, "lane": 3, "score": 116, "frames": "X 7- 9/ 17 X S8/ 81 27 8- 81", "as": "K8"}
   ],
   "athletes": {
     "note": "Cereal Athletes (Nick, Dec 21 2026). Golf pulled from 18Birdies; 9-hole rounds double, two same-day nines on one course add up; status scramble/partial rounds don't count.",
